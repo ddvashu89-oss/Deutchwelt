@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { requireAuth } from '../../middleware/auth.js';
+import { UserRole } from '@deutschwelt/shared';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
 import {
   createTeacherExam,
   getExamAttempt,
@@ -16,11 +17,11 @@ import {
 const router = Router();
 router.use(requireAuth);
 
-router.get('/', getStudentExams);
-router.post('/:examId/start', startExam);
-router.get('/attempts/:attemptId', getExamAttempt);
-router.put('/attempts/:attemptId/answers', saveExamAnswers);
-router.post('/attempts/:attemptId/submit', submitExam);
+router.get('/', requireRole(UserRole.STUDENT), getStudentExams);
+router.post('/:examId/start', requireRole(UserRole.STUDENT), startExam);
+router.get('/attempts/:attemptId', requireRole(UserRole.STUDENT), getExamAttempt);
+router.put('/attempts/:attemptId/answers', requireRole(UserRole.STUDENT), saveExamAnswers);
+router.post('/attempts/:attemptId/submit', requireRole(UserRole.STUDENT), submitExam);
 
 router.get('/teacher', getTeacherExams);
 router.post('/teacher', createTeacherExam);

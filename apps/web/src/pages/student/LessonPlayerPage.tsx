@@ -167,7 +167,7 @@ export function LessonPlayerPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-germanRed">
           {unit?.title || 'Lesson Unit'}
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+        <h1 className="page-title text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
           {lesson.title}
         </h1>
         <p className="text-sm text-dark-muted">{lesson.description}</p>
@@ -332,7 +332,7 @@ export function LessonPlayerPage() {
                     <div className="flex items-center gap-4">
                       <div className="p-3 rounded-xl bg-navy text-white text-center">
                         <p className="text-xl font-extrabold">{exerciseResult.percentage}%</p>
-                        <p className="text-[10px] text-gray-300 uppercase">Score</p>
+                        <p className="text-[11px] text-gray-300 uppercase">Score</p>
                       </div>
                       <div>
                         <p className={`text-sm font-bold ${exerciseResult.passed ? 'text-emerald-600' : 'text-germanRed'}`}>

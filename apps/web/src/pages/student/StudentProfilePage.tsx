@@ -55,7 +55,7 @@ export function StudentProfilePage() {
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-16">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">Student Profile & Settings</h1>
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Student Profile & Settings</h1>
         <p className="text-xs text-dark-muted">Manage your personal details, CEFR proficiency level, and study goals.</p>
       </div>
 

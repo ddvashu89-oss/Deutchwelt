@@ -125,10 +125,10 @@ export function VocabularyTrainerPage() {
       {/* 1. HEADER & MODE TOGGLE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Badge variant="default" className="uppercase font-bold tracking-wider text-[10px]">
+          <Badge variant="default" className="uppercase font-bold tracking-wider text-[11px]">
             Spaced Repetition Engine
           </Badge>
-          <h1 className="text-3xl font-extrabold text-navy tracking-tight mt-1">
+          <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight mt-1">
             German Vocabulary Trainer
           </h1>
           <p className="text-xs text-dark-muted">
@@ -136,10 +136,10 @@ export function VocabularyTrainerPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-full self-start sm:self-auto border border-gray-200/70">
+        <div className="grid grid-cols-2 max-w-full items-stretch gap-1.5 bg-gray-100 p-1 rounded-full self-start sm:self-auto border border-gray-200/70">
           <button
             onClick={() => setMode('flashcards')}
-            className={`px-5 py-2 rounded-full text-xs font-bold transition-all ${
+            className={`px-3 py-2 rounded-md text-xs font-bold transition-all ${
               mode === 'flashcards' ? 'bg-forest-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-950'
             }`}
           >
@@ -147,7 +147,7 @@ export function VocabularyTrainerPage() {
           </button>
           <button
             onClick={() => setMode('bank')}
-            className={`px-5 py-2 rounded-full text-xs font-bold transition-all ${
+            className={`px-3 py-2 rounded-md text-xs font-bold transition-all ${
               mode === 'bank' ? 'bg-forest-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-950'
             }`}
           >
@@ -157,10 +157,10 @@ export function VocabularyTrainerPage() {
       </div>
 
       {/* 2. LEITNER BOX PROGRESSION VISUALIZER */}
-      <div className="grid grid-cols-5 gap-2 sm:gap-4 p-4 rounded-2xl bg-white border border-gray-200/90 shadow-subtle text-center">
+      <div className="grid grid-cols-3 min-[460px]:grid-cols-5 gap-2 sm:gap-4 p-4 rounded-2xl bg-white border border-gray-200/90 shadow-subtle text-center">
         {[1, 2, 3, 4, 5].map(b => (
           <div key={b} className={`p-2.5 rounded-xl border ${b === 5 ? 'bg-emerald-50/70 border-emerald-200' : 'bg-gray-50 border-gray-200'}`}>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-dark-muted block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-dark-muted block">
               Box {b} {b === 5 ? '★' : ''}
             </span>
             <span className="text-xl sm:text-2xl font-black text-navy">{boxCounts[b as keyof typeof boxCounts]}</span>
@@ -184,7 +184,7 @@ export function VocabularyTrainerPage() {
           />
         </form>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <select
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
@@ -317,7 +317,7 @@ export function VocabularyTrainerPage() {
                 className="font-bold text-red-700 border-red-200 hover:bg-red-50 flex flex-col py-3 h-auto"
               >
                 <span>Again (Reset)</span>
-                <span className="text-[10px] font-normal text-red-500">Box 1 • Review Soon</span>
+                <span className="text-[11px] font-normal text-red-500">Box 1 • Review Soon</span>
               </Button>
 
               <Button
@@ -328,7 +328,7 @@ export function VocabularyTrainerPage() {
                 className="font-bold text-blue-700 border-blue-200 hover:bg-blue-50 flex flex-col py-3 h-auto"
               >
                 <span>Good (Advance)</span>
-                <span className="text-[10px] font-normal text-blue-500">+1 Box</span>
+                <span className="text-[11px] font-normal text-blue-500">+1 Box</span>
               </Button>
 
               <Button
@@ -339,7 +339,7 @@ export function VocabularyTrainerPage() {
                 className="font-bold text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex flex-col py-3 h-auto"
               >
                 <span>Easy (Mastered)</span>
-                <span className="text-[10px] font-normal text-emerald-600">Advance to Box 5</span>
+                <span className="text-[11px] font-normal text-emerald-600">Advance to Box 5</span>
               </Button>
             </div>
           </div>
@@ -373,7 +373,7 @@ export function VocabularyTrainerPage() {
                     <td className="p-4 font-medium">{w.english}</td>
                     <td className="p-4 text-gray-500 font-sans">{w.hindi || '—'}</td>
                     <td className="p-4">
-                      <Badge variant="outline" className="text-[10px] font-bold">{w.level}</Badge>
+                      <Badge variant="outline" className="text-[11px] font-bold">{w.level}</Badge>
                     </td>
                     <td className="p-4">
                       <span className="inline-flex items-center gap-1 font-bold text-navy text-xs">

@@ -234,8 +234,8 @@ export function AdminStudentsPage() {
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">Student Directory</h1>
-            <Badge variant="outline" className="border-navy-300 text-[10px] font-bold text-navy">
+            <h1 className="page-title text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">Student Directory</h1>
+            <Badge variant="outline" className="border-navy-300 text-[11px] font-bold text-navy">
               Admin Full Control
             </Badge>
           </div>
@@ -332,7 +332,7 @@ export function AdminStudentsPage() {
                         <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-800">{s.studentProfile.registrationStatus.replace('_', ' ')}</span>
                       )}
                     </div>
-                    <p className="mt-1 font-mono text-[10px] font-semibold tracking-wide text-forest-800">{getStudentCode(s.id)}</p>
+                    <p className="mt-1 font-mono text-[11px] font-semibold tracking-wide text-forest-800">{getStudentCode(s.id)}</p>
                     {s.studentProfile?.learningGoal && <p className="mt-1 break-words text-xs text-gray-500">{s.studentProfile.learningGoal}</p>}
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export function AdminStudentsPage() {
                   <button
                     type="button"
                     onClick={() => handleToggleBlock(s.id, `${s.firstName} ${s.lastName}`, s.isActive)}
-                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-colors ${s.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'}`}
+                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-bold transition-colors ${s.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'}`}
                     title={s.isActive ? 'Click to Block Student Access' : 'Click to Restore Student Access'}
                   >
                     {s.isActive ? <><CheckCircle2 className="h-3.5 w-3.5" /> Active</> : <><XCircle className="h-3.5 w-3.5" /> Blocked</>}
@@ -409,11 +409,11 @@ export function AdminStudentsPage() {
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 font-mono text-[10px] font-semibold tracking-wide text-forest-800">
+                        <div className="mt-1 font-mono text-[11px] font-semibold tracking-wide text-forest-800">
                           {getStudentCode(s.id)}
                         </div>
                         {s.studentProfile?.learningGoal && (
-                          <div className="text-[10px] text-gray-400 font-normal truncate max-w-[180px]">
+                          <div className="text-[11px] text-gray-400 font-normal truncate max-w-[180px]">
                             {s.studentProfile.learningGoal}
                           </div>
                         )}
@@ -430,7 +430,7 @@ export function AdminStudentsPage() {
                         </div>
                       )}
                       {s.address && (
-                        <div className="flex items-center gap-1 text-[10px] text-gray-400 truncate max-w-[200px]">
+                        <div className="flex items-center gap-1 text-[11px] text-gray-400 truncate max-w-[200px]">
                           <MapPin className="w-3 h-3 text-gray-400 shrink-0" /> {s.address}
                         </div>
                       )}
@@ -446,7 +446,7 @@ export function AdminStudentsPage() {
                     <td className="p-4">
                       <button
                         onClick={() => handleToggleBlock(s.id, `${s.firstName} ${s.lastName}`, s.isActive)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
                           s.isActive
                             ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                             : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'

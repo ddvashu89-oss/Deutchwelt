@@ -79,8 +79,8 @@ export function TeacherBatchesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-3xl font-extrabold text-navy tracking-tight">My Assigned Batches & Students</h1>
-            <Badge variant="success" className="text-[10px]">Strict Teacher Scoping</Badge>
+            <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">My Assigned Batches & Students</h1>
+            <Badge variant="success" className="text-[11px]">Strict Teacher Scoping</Badge>
           </div>
           <p className="text-xs text-dark-muted">
             You have authorization to manage only the students enrolled in your assigned cohorts.
@@ -103,10 +103,10 @@ export function TeacherBatchesPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-black uppercase">
+                    <span className="px-2 py-0.5 rounded bg-navy text-white text-[11px] font-black uppercase">
                       Level {batch.level}
                     </span>
-                    <Badge variant="success" className="text-[10px]">Active Cohort</Badge>
+                    <Badge variant="success" className="text-[11px]">Active Cohort</Badge>
                   </div>
                   <h3 className="text-xl font-bold text-navy">{batch.name}</h3>
                   <p className="text-xs text-dark-muted mt-0.5">{batch.description}</p>
@@ -152,7 +152,7 @@ export function TeacherBatchesPage() {
                             </td>
                             <td className="p-3 text-dark-muted">{m.user?.email}</td>
                             <td className="p-3">
-                              <Badge variant="outline" className="font-bold text-[10px]">
+                              <Badge variant="outline" className="font-bold text-[11px]">
                                 {m.user?.studentProfile?.currentLevel || batch.level}
                               </Badge>
                             </td>

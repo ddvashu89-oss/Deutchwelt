@@ -110,7 +110,7 @@ export function StudentDashboard() {
       {/* ============================================================== */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-heading font-black tracking-tight text-gray-950">
+          <h1 className="page-title text-3xl sm:text-4xl font-heading font-bold tracking-tight text-gray-950">
             {t('sdash.title')}
           </h1>
           <p className="text-sm font-medium text-gray-500 mt-1">
@@ -144,7 +144,7 @@ export function StudentDashboard() {
       {/* ============================================================== */}
       {/* 2. STATS ROW: 4 Cards (Card 1 Dark Forest Green, 3 White Cards)*/}
       {/* ============================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Card 1: Featured Forest Green Card */}
         <div className="relative rounded-3xl bg-forest-900 text-white p-6 shadow-sm border border-forest-800 flex flex-col justify-between overflow-hidden group hover:shadow-md transition-all">
           <div className="flex items-start justify-between">
@@ -161,7 +161,7 @@ export function StudentDashboard() {
           </div>
 
           <div className="mt-4 mb-2">
-            <div className="text-4xl font-heading font-black tracking-tight text-white">
+            <div className="text-4xl font-heading font-bold tracking-tight text-white">
               {completedLessons}
             </div>
             <div className="flex items-center gap-2 mt-2">
@@ -187,7 +187,7 @@ export function StudentDashboard() {
           </div>
 
           <div className="mt-4 mb-2">
-            <div className="text-4xl font-heading font-black tracking-tight text-gray-950 flex items-baseline gap-2">
+            <div className="text-4xl font-heading font-bold tracking-tight text-gray-950 flex items-baseline gap-2">
               {streakDays}
               <span className="text-base font-bold text-gray-400">{t('sdash.streakUnit')}</span>
             </div>
@@ -210,7 +210,7 @@ export function StudentDashboard() {
           </div>
 
           <div className="mt-4 mb-2">
-            <div className="text-4xl font-heading font-black tracking-tight text-gray-950 flex items-baseline gap-2">
+            <div className="text-4xl font-heading font-bold tracking-tight text-gray-950 flex items-baseline gap-2">
               {minutesToday}
               <span className="text-base font-bold text-gray-400">/ {dailyGoal} Min</span>
             </div>
@@ -238,7 +238,7 @@ export function StudentDashboard() {
           </div>
 
           <div className="mt-4 mb-2">
-            <div className="text-4xl font-heading font-black tracking-tight text-gray-950 flex items-baseline gap-2">
+            <div className="text-4xl font-heading font-bold tracking-tight text-gray-950 flex items-baseline gap-2">
               {certCount}
               <span className="text-base font-bold text-gray-400">{t('sdash.certUnit')}</span>
             </div>

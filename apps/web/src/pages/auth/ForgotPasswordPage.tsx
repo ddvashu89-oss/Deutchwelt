@@ -35,7 +35,7 @@ export function ForgotPasswordPage() {
         <div className="flex justify-center">
           <Logo size="lg" />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-gray-950 tracking-tight pt-2">
+        <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-950 tracking-tight pt-2">
           Passwort zurücksetzen
         </h2>
         <p className="text-xs text-gray-500 font-medium">
@@ -44,7 +44,7 @@ export function ForgotPasswordPage() {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl sm:rounded-4xl sm:px-10 border border-gray-200/80 space-y-6">
+        <div className="bg-white py-8 px-6 shadow-card sm:rounded-4xl sm:px-10 border border-gray-200/80 space-y-6">
           {submitted ? (
             <div className="text-center space-y-4">
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
@@ -130,13 +130,13 @@ export function ResetPasswordPage() {
         <div className="flex justify-center">
           <Logo size="lg" />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-gray-950 tracking-tight pt-2">
+        <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-950 tracking-tight pt-2">
           {de ? 'Neues Passwort vergeben' : 'Set a new password'}
         </h2>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl sm:rounded-4xl sm:px-10 border border-gray-200/80 space-y-6">
+        <div className="bg-white py-8 px-6 shadow-card sm:rounded-4xl sm:px-10 border border-gray-200/80 space-y-6">
           {success ? (
             <div className="text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />

@@ -166,7 +166,7 @@ export function StudentCoursesPage() {
                 try { await api.post('/payments/verify', response); resolve(); } catch (error) { reject(error); }
               },
               modal: { ondismiss: () => reject(new Error('Payment was cancelled.')) },
-              theme: { color: '#14243a' }
+              theme: { color: '#254c65' }
             });
             checkout.open();
           };
@@ -262,7 +262,7 @@ export function StudentCoursesPage() {
     <div className="space-y-8 pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-navy text-white px-5 py-3.5 rounded-xl shadow-xl border border-navy-700 flex items-center gap-3 animate-slide-up">
+        <div className="fixed top-20 right-6 z-50 bg-navy text-white px-5 py-3.5 rounded-xl shadow-card border border-navy-700 flex items-center gap-3 animate-slide-up">
           <Sparkles className="w-5 h-5 text-germanRed shrink-0" />
           <p className="text-sm font-semibold">{toastMessage}</p>
         </div>
@@ -273,12 +273,12 @@ export function StudentCoursesPage() {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant="germanRed" className="uppercase font-bold tracking-wider text-[10px]">
+              <Badge variant="germanRed" className="uppercase font-bold tracking-wider text-[11px]">
                 Student Learning Path
               </Badge>
               <span className="text-xs text-gray-300">CEFR Target: Level {currentLevel}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="page-title text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Meine Deutschkurse & Lehrplan
             </h1>
             <p className="text-sm text-gray-300 max-w-xl">
@@ -434,7 +434,7 @@ export function StudentCoursesPage() {
                         {course.level}
                       </span>
                       {isEnrolled && (
-                        <Badge variant="success" className="text-[10px]">
+                        <Badge variant="success" className="text-[11px]">
                           Eingeschrieben (Enrolled)
                         </Badge>
                       )}
@@ -611,7 +611,7 @@ export function StudentCoursesPage() {
                                         {isSampleCompleted && (
                                           <Badge
                                             variant="success"
-                                            className="text-[10px] hidden sm:inline-flex"
+                                            className="text-[11px] hidden sm:inline-flex"
                                           >
                                             Abgeschlossen
                                           </Badge>

@@ -1296,8 +1296,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = __require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = __require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -17912,8 +17912,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = __require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = __require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -18631,8 +18631,8 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = __require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = __require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19107,17 +19107,17 @@ var require_router = __commonJS({
     var toString = Object.prototype.toString;
     var proto = module.exports = function(options) {
       var opts = options || {};
-      function router18(req, res, next) {
-        router18.handle(req, res, next);
+      function router19(req, res, next) {
+        router19.handle(req, res, next);
       }
-      setPrototypeOf(router18, proto);
-      router18.params = {};
-      router18._params = [];
-      router18.caseSensitive = opts.caseSensitive;
-      router18.mergeParams = opts.mergeParams;
-      router18.strict = opts.strict;
-      router18.stack = [];
-      return router18;
+      setPrototypeOf(router19, proto);
+      router19.params = {};
+      router19._params = [];
+      router19.caseSensitive = opts.caseSensitive;
+      router19.mergeParams = opts.mergeParams;
+      router19.strict = opts.strict;
+      router19.stack = [];
+      return router19;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -19526,7 +19526,7 @@ var require_view = __commonJS({
     "use strict";
     var debug = require_src3()("express:view");
     var path7 = __require("path");
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     var dirname = path7.dirname;
     var basename = path7.basename;
     var extname = path7.extname;
@@ -19592,7 +19592,7 @@ var require_view = __commonJS({
     function tryStat(path8) {
       debug('stat "%s"', path8);
       try {
-        return fs4.statSync(path8);
+        return fs5.statSync(path8);
       } catch (e) {
         return void 0;
       }
@@ -20197,8 +20197,8 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = __require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = __require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -20250,14 +20250,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports, module) {
     "use strict";
     module.exports = etag;
-    var crypto3 = __require("crypto");
+    var crypto4 = __require("crypto");
     var Stats = __require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash2 = crypto3.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash2 = crypto4.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash2 + '"';
     }
@@ -20371,7 +20371,7 @@ var require_types = __commonJS({
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports, module) {
     var path7 = __require("path");
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -20392,7 +20392,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs4.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs5.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -20630,7 +20630,7 @@ var require_send = __commonJS({
     var escapeHtml3 = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
@@ -20963,7 +20963,7 @@ var require_send = __commonJS({
       var i = 0;
       var self2 = this;
       debug('stat "%s"', path8);
-      fs4.stat(path8, function onstat(err, stat) {
+      fs5.stat(path8, function onstat(err, stat) {
         if (err && err.code === "ENOENT" && !extname(path8) && path8[path8.length - 1] !== sep) {
           return next(err);
         }
@@ -20978,7 +20978,7 @@ var require_send = __commonJS({
         }
         var p = path8 + "." + self2._extensions[i++];
         debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
+        fs5.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -20996,7 +20996,7 @@ var require_send = __commonJS({
         }
         var p = join(path8, self2._index[i]);
         debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
+        fs5.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -21008,7 +21008,7 @@ var require_send = __commonJS({
     SendStream.prototype.stream = function stream(path8, options) {
       var self2 = this;
       var res = this.res;
-      var stream2 = fs4.createReadStream(path8, options);
+      var stream2 = fs5.createReadStream(path8, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -22150,7 +22150,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports, module) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -22215,7 +22215,7 @@ var require_application = __commonJS({
     };
     app2.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router19({
+        this._router = new Router20({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -22224,17 +22224,17 @@ var require_application = __commonJS({
       }
     };
     app2.handle = function handle(req, res, callback) {
-      var router18 = this._router;
+      var router19 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router18) {
+      if (!router19) {
         debug("no routes defined on app");
         done();
         return;
       }
-      router18.handle(req, res, done);
+      router19.handle(req, res, done);
     };
     app2.use = function use(fn) {
       var offset = 0;
@@ -22254,15 +22254,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router18 = this._router;
+      var router19 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router18.use(path7, fn2);
+          return router19.use(path7, fn2);
         }
         debug(".use app under %s", path7);
         fn2.mountpath = path7;
         fn2.parent = this;
-        router18.use(path7, function mounted_app(req, res, next) {
+        router19.use(path7, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23166,11 +23166,11 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports) {
-    var crypto3 = __require("crypto");
+    var crypto4 = __require("crypto");
     exports.sign = function(val, secret) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if ("string" != typeof secret) throw new TypeError("Secret string must be provided.");
-      return val + "." + crypto3.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto4.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports.unsign = function(val, secret) {
       if ("string" != typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -23179,7 +23179,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto3.createHash("sha1").update(str).digest("hex");
+      return crypto4.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -24079,7 +24079,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -24102,7 +24102,7 @@ var require_express = __commonJS({
     exports.request = req;
     exports.response = res;
     exports.Route = Route;
-    exports.Router = Router19;
+    exports.Router = Router20;
     exports.json = bodyParser.json;
     exports.query = require_query();
     exports.raw = bodyParser.raw;
@@ -24999,8 +24999,8 @@ var require_node5 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = __require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = __require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -25476,10 +25476,10 @@ var require_package = __commonJS({
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports, module) {
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     var path7 = __require("path");
-    var os = __require("os");
-    var crypto3 = __require("crypto");
+    var os2 = __require("os");
+    var crypto4 = __require("crypto");
     var packageJson = require_package();
     var version = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
@@ -25585,7 +25585,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs4.existsSync(filepath)) {
+            if (fs5.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -25595,13 +25595,13 @@ var require_main = __commonJS({
       } else {
         possibleVaultPath = path7.resolve(process.cwd(), ".env.vault");
       }
-      if (fs4.existsSync(possibleVaultPath)) {
+      if (fs5.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path7.join(os.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path7.join(os2.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = Boolean(options && options.debug);
@@ -25644,7 +25644,7 @@ var require_main = __commonJS({
       const parsedAll = {};
       for (const path8 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs4.readFileSync(path8, { encoding }));
+          const parsed = DotenvModule.parse(fs5.readFileSync(path8, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
@@ -25698,7 +25698,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto3.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto4.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -29951,7 +29951,7 @@ var require_make_middleware = __commonJS({
 var require_mkdirp = __commonJS({
   "node_modules/mkdirp/index.js"(exports, module) {
     var path7 = __require("path");
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     var _0777 = parseInt("0777", 8);
     module.exports = mkdirP.mkdirp = mkdirP.mkdirP = mkdirP;
     function mkdirP(p, opts, f, made) {
@@ -29962,7 +29962,7 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs4;
+      var xfs = opts.fs || fs5;
       if (mode === void 0) {
         mode = _0777;
       }
@@ -30001,7 +30001,7 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs4;
+      var xfs = opts.fs || fs5;
       if (mode === void 0) {
         mode = _0777;
       }
@@ -30038,18 +30038,18 @@ var require_mkdirp = __commonJS({
 // node_modules/multer/storage/disk.js
 var require_disk = __commonJS({
   "node_modules/multer/storage/disk.js"(exports, module) {
-    var fs4 = __require("fs");
-    var os = __require("os");
+    var fs5 = __require("fs");
+    var os2 = __require("os");
     var path7 = __require("path");
-    var crypto3 = __require("crypto");
+    var crypto4 = __require("crypto");
     var mkdirp = require_mkdirp();
     function getFilename(req, file, cb) {
-      crypto3.randomBytes(16, function(err, raw) {
+      crypto4.randomBytes(16, function(err, raw) {
         cb(err, err ? void 0 : raw.toString("hex"));
       });
     }
     function getDestination(req, file, cb) {
-      cb(null, os.tmpdir());
+      cb(null, os2.tmpdir());
     }
     function DiskStorage(opts) {
       this.getFilename = opts.filename || getFilename;
@@ -30069,7 +30069,7 @@ var require_disk = __commonJS({
         that.getFilename(req, file, function(err2, filename) {
           if (err2) return cb(err2);
           var finalPath = path7.join(destination, filename);
-          var outStream = fs4.createWriteStream(finalPath);
+          var outStream = fs5.createWriteStream(finalPath);
           file.stream.pipe(outStream);
           outStream.on("error", cb);
           outStream.on("finish", function() {
@@ -30088,7 +30088,7 @@ var require_disk = __commonJS({
       delete file.destination;
       delete file.filename;
       delete file.path;
-      fs4.unlink(path8, cb);
+      fs5.unlink(path8, cb);
     };
     module.exports = function(opts) {
       return new DiskStorage(opts);
@@ -32907,7 +32907,7 @@ var require_multer = __commonJS({
 });
 
 // apps/api/src/app.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 
 // node_modules/helmet/index.mjs
@@ -33626,6 +33626,25 @@ var StudentRegistrationStatus;
   StudentRegistrationStatus2["APPROVED"] = "APPROVED";
   StudentRegistrationStatus2["REJECTED"] = "REJECTED";
 })(StudentRegistrationStatus || (StudentRegistrationStatus = {}));
+var TeacherApplicationStatus;
+(function(TeacherApplicationStatus2) {
+  TeacherApplicationStatus2["SUBMITTED"] = "SUBMITTED";
+  TeacherApplicationStatus2["IN_REVIEW"] = "IN_REVIEW";
+  TeacherApplicationStatus2["INTERVIEW_SCHEDULED"] = "INTERVIEW_SCHEDULED";
+  TeacherApplicationStatus2["INTERVIEWED"] = "INTERVIEWED";
+  TeacherApplicationStatus2["HIRED"] = "HIRED";
+  TeacherApplicationStatus2["DECLINED"] = "DECLINED";
+})(TeacherApplicationStatus || (TeacherApplicationStatus = {}));
+var GermanProficiency;
+(function(GermanProficiency2) {
+  GermanProficiency2["A1"] = "A1";
+  GermanProficiency2["A2"] = "A2";
+  GermanProficiency2["B1"] = "B1";
+  GermanProficiency2["B2"] = "B2";
+  GermanProficiency2["C1"] = "C1";
+  GermanProficiency2["C2"] = "C2";
+  GermanProficiency2["NATIVE"] = "NATIVE";
+})(GermanProficiency || (GermanProficiency = {}));
 var GermanLevel;
 (function(GermanLevel2) {
   GermanLevel2["BEGINNER"] = "BEGINNER";
@@ -37978,6 +37997,22 @@ var vocabularyQuerySchema = external_exports.object({
   limit: external_exports.coerce.number().int().min(1).max(100).default(20)
 });
 
+// packages/shared/dist/schemas/teacherApplication.js
+var teacherApplicationSchema = external_exports.object({
+  firstName: external_exports.string().trim().min(1).max(60),
+  lastName: external_exports.string().trim().min(1).max(60),
+  email: external_exports.string().trim().email().max(254).toLowerCase(),
+  phone: external_exports.string().trim().max(40).optional().default(""),
+  germanProficiency: external_exports.enum(["A1", "A2", "B1", "B2", "C1", "C2", "NATIVE"]),
+  teachingExperienceYears: external_exports.coerce.number().int().min(0).max(60),
+  qualifications: external_exports.string().trim().min(2).max(4e3),
+  specialization: external_exports.string().trim().min(2).max(2e3),
+  availability: external_exports.string().trim().min(2).max(2e3),
+  motivation: external_exports.string().trim().min(20).max(5e3),
+  preferredLanguage: external_exports.enum(["en", "de"]).default("en"),
+  consentToPrivacy: external_exports.literal(true)
+});
+
 // packages/shared/dist/constants/levels.js
 var GERMAN_LEVELS_INFO = {
   [GermanLevel.BEGINNER]: {
@@ -39773,6 +39808,8 @@ var DataStore = class {
   teacherProfiles = [];
   sessions = [];
   emailVerificationTokens = [];
+  passwordResetTokens = [];
+  teacherApplications = [];
   courses = [];
   units = [];
   lessons = [];
@@ -40429,7 +40466,7 @@ Elena Rostova`,
         id: "batch-1",
         name: "Goethe A1 Intensive \u2014 Winter 2026",
         level: GermanLevel.A1,
-        description: "Morning intensive batch meeting Mon-Thu 10:00-11:30 CET for Goethe-Zertifikat A1 candidates.",
+        description: "Morning intensive batch meeting Mon-Thu 10:00-11:30 IST for Goethe-Zertifikat A1 candidates.",
         startDate: (/* @__PURE__ */ new Date()).toISOString(),
         endDate: new Date(Date.now() + 60 * 864e5).toISOString(),
         maxStudents: 15,
@@ -40441,7 +40478,7 @@ Elena Rostova`,
         id: "batch-2",
         name: "Goethe B1/B2 Mastery \u2014 Abendkurs",
         level: GermanLevel.B1,
-        description: "Evening advanced batch meeting Tue & Thu 19:00-20:30 CET focusing on complex grammar and exam simulations.",
+        description: "Evening advanced batch meeting Tue & Thu 19:00-20:30 IST focusing on complex grammar and exam simulations.",
         startDate: (/* @__PURE__ */ new Date()).toISOString(),
         endDate: new Date(Date.now() + 90 * 864e5).toISOString(),
         maxStudents: 12,
@@ -42256,13 +42293,32 @@ async function forgotPassword(req, res, next) {
     const resetToken = crypto2.randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 60 * 60 * 1e3);
     const message = "If an account exists with this email address, password reset instructions have been issued.";
-    if (env.isDev) {
-      console.log(`[Dev Password Reset] Token for ${normalizedEmail}: ${resetToken}`);
+    let user;
+    if (isDatabaseConnected) {
+      user = await prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true, email: true } });
+      if (user) {
+        await prisma.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: /* @__PURE__ */ new Date() } });
+        await prisma.passwordResetToken.create({ data: { userId: user.id, tokenHash: hashVerificationToken(resetToken), expiresAt } });
+      }
+    } else {
+      user = store.users.find((item) => item.email === normalizedEmail);
+      if (user) {
+        store.passwordResetTokens = store.passwordResetTokens.filter((item) => item.userId !== user.id || item.usedAt);
+        store.passwordResetTokens.push({ id: `reset-${Date.now()}`, userId: user.id, tokenHash: hashVerificationToken(resetToken), expiresAt, usedAt: null, createdAt: /* @__PURE__ */ new Date() });
+      }
+    }
+    if (user) {
+      try {
+        const resetUrl = `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(resetToken)}`;
+        await sendTransactionalEmail(user.email, "Set or reset your DeutschWelt password", "Choose a new password", "Use this secure link within one hour to set your DeutschWelt password.", "Set password", resetUrl);
+      } catch (error) {
+        console.error("[Password Reset] Delivery failed:", error);
+      }
     }
     return res.json({
       success: true,
       message,
-      ...env.isDev ? { devResetToken: resetToken } : {}
+      ...env.isDev && user ? { devResetToken: resetToken } : {}
     });
   } catch (error) {
     next(error);
@@ -42271,6 +42327,33 @@ async function forgotPassword(req, res, next) {
 async function resetPassword(req, res, next) {
   try {
     const { token, password } = req.body;
+    const tokenHash = hashVerificationToken(token);
+    const now = /* @__PURE__ */ new Date();
+    const passwordHash = await bcryptjs_default.hash(password, 10);
+    if (isDatabaseConnected) {
+      const reset = await prisma.$transaction(async (tx) => {
+        const record = await tx.passwordResetToken.findUnique({ where: { tokenHash } });
+        if (!record || record.usedAt || record.expiresAt <= now) return null;
+        const consumed = await tx.passwordResetToken.updateMany({
+          where: { id: record.id, usedAt: null, expiresAt: { gt: now } },
+          data: { usedAt: now }
+        });
+        if (!consumed.count) return null;
+        await tx.user.update({ where: { id: record.userId }, data: { passwordHash } });
+        await tx.session.deleteMany({ where: { userId: record.userId } });
+        return true;
+      });
+      if (!reset) return next(new AppError("This password link is invalid or expired. Request a new one.", 400, "RESET_TOKEN_INVALID"));
+    } else {
+      const record = store.passwordResetTokens.find((item) => item.tokenHash === tokenHash && !item.usedAt && new Date(item.expiresAt) > now);
+      if (!record) return next(new AppError("This password link is invalid or expired. Request a new one.", 400, "RESET_TOKEN_INVALID"));
+      const user = store.users.find((item) => item.id === record.userId);
+      if (!user) return next(new AppError("This password link is invalid or expired. Request a new one.", 400, "RESET_TOKEN_INVALID"));
+      user.passwordHash = passwordHash;
+      user.updatedAt = now.toISOString();
+      record.usedAt = now;
+      store.sessions = store.sessions.filter((session) => session.userId !== user.id);
+    }
     return res.json({
       success: true,
       message: "Your password has been successfully reset. You can now log in with your new credentials."
@@ -43450,7 +43533,7 @@ async function uploadDriveFile(localPath, originalName, mimeType) {
   const folder = await getSelectedDriveFolder();
   if (!folder) throw new GoogleDriveError("Select the Google Drive storage folder from Admin settings first.", 503);
   const safeName = path2.basename(originalName.replace(/\\/g, "/")).replace(/[\u0000-\u001f]/g, "_");
-  const stat = await import("node:fs/promises").then((fs4) => fs4.stat(localPath));
+  const stat = await import("node:fs/promises").then((fs5) => fs5.stat(localPath));
   const token = await getDriveAccessToken();
   const start = await fetch(`${DRIVE_UPLOAD_API}/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,mimeType,size`, {
     method: "POST",
@@ -43787,6 +43870,7 @@ Learner transcript: ${transcript}` }], "You are a patient German tutor. You cann
 var import_multer = __toESM(require_multer(), 1);
 import path4 from "path";
 import fs3 from "fs";
+import os from "node:os";
 var uploadDir = env.UPLOAD_DIR;
 var audioDir = path4.join(uploadDir, "audio");
 var videoDir = path4.join(uploadDir, "videos");
@@ -43940,6 +44024,30 @@ var uploadMaterial = (0, import_multer.default)({
     cb(new AppError(`File format (${ext || file.mimetype}) is not permitted. Please upload a PDF, Word, PowerPoint, Excel, or Text document.`, 400));
   }
 });
+var applicationTempDir = path4.join(os.tmpdir(), "deutschwelt-teacher-applications");
+try {
+  fs3.mkdirSync(applicationTempDir, { recursive: true });
+} catch (error) {
+  console.warn("[Application Upload] Could not prepare temporary directory:", error);
+}
+var applicationStorage = import_multer.default.diskStorage({
+  destination: (_req, _file, cb) => cb(null, applicationTempDir),
+  filename: (_req, file, cb) => {
+    const ext = path4.extname(file.originalname).toLowerCase();
+    cb(null, `application-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+  }
+});
+var applicationExtensions = /* @__PURE__ */ new Set([".pdf", ".doc", ".docx", ".odt", ".jpg", ".jpeg", ".png"]);
+var uploadApplicationDocuments = (0, import_multer.default)({
+  storage: applicationStorage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 4 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path4.extname(file.originalname).toLowerCase();
+    const allowedMime = file.mimetype === "application/pdf" || file.mimetype === "application/msword" || file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || file.mimetype === "application/vnd.oasis.opendocument.text" || ["image/jpeg", "image/png"].includes(file.mimetype);
+    if (applicationExtensions.has(ext) && allowedMime) return cb(null, true);
+    cb(new AppError("Upload a PDF, Word document, ODT, JPG, or PNG file.", 400));
+  }
+}).fields([{ name: "cv", maxCount: 1 }, { name: "certificates", maxCount: 3 }]);
 
 // apps/api/src/modules/speaking/speakingRoutes.ts
 var router6 = (0, import_express6.Router)();
@@ -45911,6 +46019,7 @@ async function recordAuditLog(input) {
 // apps/api/src/modules/admin/adminController.ts
 async function getAdminAnalytics(req, res, next) {
   try {
+    if (env.isProd && !isDatabaseConnected) throw new AppError("Analytics unavailable.", 503);
     if (isDatabaseConnected) {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 864e5);
       const [
@@ -45941,16 +46050,16 @@ async function getAdminAnalytics(req, res, next) {
         prisma.studentProfile.groupBy({ by: ["currentLevel"], _count: { _all: true } }),
         prisma.enrollment.groupBy({ by: ["courseId"], _count: { _all: true } })
       ]);
-      const avgScore = exerciseAttempts.length > 0 ? Math.round(exerciseAttempts.reduce((acc, c) => acc + c.percentage, 0) / exerciseAttempts.length) : 0;
+      const avgScore = exerciseAttempts.length > 0 ? Math.round(exerciseAttempts.reduce((acc, c) => acc + c.percentage, 0) / exerciseAttempts.length) : null;
       const dateMap = {};
       for (let i = 6; i >= 0; i--) {
         const d = /* @__PURE__ */ new Date();
         d.setDate(d.getDate() - i);
-        const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const key = d.toISOString().slice(0, 10);
         dateMap[key] = 0;
       }
       for (const u of recentUsers) {
-        const key = u.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const key = u.createdAt.toISOString().slice(0, 10);
         if (dateMap[key] !== void 0) dateMap[key]++;
       }
       const registrationTrend = Object.entries(dateMap).map(([date, count]) => ({ date, count }));
@@ -45986,7 +46095,7 @@ async function getAdminAnalytics(req, res, next) {
           totalCourses: store.courses.length,
           totalEnrollments: store.enrollments.length,
           totalCompletedLessons: store.lessonProgress.filter((progress) => progress.isCompleted).length,
-          averageExerciseScore: store.attempts.length ? Math.round(store.attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) / store.attempts.length) : 0,
+          averageExerciseScore: store.attempts.length ? Math.round(store.attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) / store.attempts.length) : null,
           enquiriesCount: store.enquiries.length,
           registrationTrend: [],
           levelDistribution: [],
@@ -47136,11 +47245,705 @@ async function saveGoogleDriveFolder(req, res, next) {
   }
 }
 
+// apps/api/src/modules/teacherApplications/teacherApplicationController.ts
+import crypto3 from "node:crypto";
+import fs4 from "node:fs/promises";
+var activeStatuses = [
+  TeacherApplicationStatus.SUBMITTED,
+  TeacherApplicationStatus.IN_REVIEW,
+  TeacherApplicationStatus.INTERVIEW_SCHEDULED,
+  TeacherApplicationStatus.INTERVIEWED
+];
+function languageText(language, en, de) {
+  return language === "de" ? de : en;
+}
+function publicApplication(application) {
+  const { documents, ...safe } = application;
+  return {
+    ...safe,
+    documents: documents ? {
+      cv: { fileName: documents.cv?.fileName, sizeBytes: documents.cv?.sizeBytes },
+      certificates: (documents.certificates || []).map((item) => ({ fileName: item.fileName, sizeBytes: item.sizeBytes }))
+    } : void 0
+  };
+}
+async function sendApplicationEmail(email, language, subject, enHeading, deHeading, enMessage, deMessage, actionLabel, actionUrl) {
+  try {
+    return await sendTransactionalEmail(email, subject, languageText(language, enHeading, deHeading), languageText(language, enMessage, deMessage), actionLabel, actionUrl);
+  } catch (error) {
+    console.error("[Teacher Application Email] Delivery failed:", error);
+    return false;
+  }
+}
+async function removeTemporaryFiles(files) {
+  for (const file of [...files.cv || [], ...files.certificates || []]) {
+    await fs4.unlink(file.path).catch(() => void 0);
+  }
+}
+async function persistApplicationDocuments(files) {
+  const cv = files.cv?.[0];
+  if (!cv) throw new AppError("Upload your CV to submit the application.", 400, "CV_REQUIRED");
+  const certificates = files.certificates || [];
+  if (!isDatabaseConnected) {
+    const saveInMemory = async (file) => ({
+      fileName: file.originalname,
+      mimeType: file.mimetype,
+      sizeBytes: file.size,
+      localData: (await fs4.readFile(file.path)).toString("base64")
+    });
+    return { cv: await saveInMemory(cv), certificates: await Promise.all(certificates.map(saveInMemory)) };
+  }
+  if (!isGoogleDriveConfigured() || !await getSelectedDriveFolder()) {
+    throw new AppError("Teacher application document storage is not configured. Please try again later.", 503, "APPLICATION_STORAGE_UNAVAILABLE");
+  }
+  const savedIds = [];
+  try {
+    const saveToDrive = async (file) => {
+      const stored = await uploadDriveFile(file.path, file.originalname, file.mimetype);
+      savedIds.push(stored.driveFileId);
+      return { driveFileId: stored.driveFileId, fileName: stored.fileName, mimeType: stored.mimeType, sizeBytes: stored.sizeBytes };
+    };
+    const savedCv = await saveToDrive(cv);
+    const savedCertificates = [];
+    for (const certificate of certificates) savedCertificates.push(await saveToDrive(certificate));
+    return { cv: savedCv, certificates: savedCertificates };
+  } catch (error) {
+    await Promise.all(savedIds.map((id) => trashDriveFile(id).catch(() => void 0)));
+    throw error;
+  }
+}
+async function submitTeacherApplication(req, res, next) {
+  const files = req.files || {};
+  let documents;
+  try {
+    let payload;
+    try {
+      payload = JSON.parse(String(req.body.application || ""));
+    } catch {
+      return next(new AppError("Application details are missing or invalid.", 400, "APPLICATION_INVALID"));
+    }
+    const parsed = teacherApplicationSchema.safeParse(payload);
+    if (!parsed.success) return next(new AppError(parsed.error.issues[0]?.message || "Check the application form.", 400, "APPLICATION_INVALID"));
+    if (!files.cv?.[0]) return next(new AppError("Upload your CV to submit the application.", 400, "CV_REQUIRED"));
+    const application = parsed.data;
+    if (isDatabaseConnected) {
+      const [existingUser, existingApplication] = await Promise.all([
+        prisma.user.findUnique({ where: { email: application.email }, select: { id: true } }),
+        prisma.teacherApplication.findFirst({ where: { email: application.email, status: { in: activeStatuses } }, select: { id: true } })
+      ]);
+      if (existingUser) return next(new AppError("An account already uses this email address. Please contact the academy team.", 409, "EMAIL_ALREADY_REGISTERED"));
+      if (existingApplication) return next(new AppError("An application with this email is already being reviewed.", 409, "APPLICATION_ALREADY_EXISTS"));
+    } else if (store.users.some((user) => user.email === application.email)) {
+      return next(new AppError("An account already uses this email address. Please contact the academy team.", 409, "EMAIL_ALREADY_REGISTERED"));
+    } else if (store.teacherApplications.some((item) => item.email === application.email && activeStatuses.includes(item.status))) {
+      return next(new AppError("An application with this email is already being reviewed.", 409, "APPLICATION_ALREADY_EXISTS"));
+    }
+    documents = await persistApplicationDocuments(files);
+    const recordData = {
+      ...application,
+      consentToPrivacy: void 0,
+      phone: application.phone || null,
+      privacyConsentAt: /* @__PURE__ */ new Date(),
+      documents,
+      status: TeacherApplicationStatus.SUBMITTED
+    };
+    let created;
+    if (isDatabaseConnected) {
+      created = await prisma.teacherApplication.create({ data: recordData });
+    } else {
+      created = { id: `application-${crypto3.randomUUID()}`, ...recordData, createdAt: /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date(), adminNotes: null, interviewAt: null, interviewTimezone: null, interviewLocation: null, interviewNotes: null, decisionNote: null, teacherUserId: null, invitationSentAt: null };
+      store.teacherApplications.unshift(created);
+    }
+    const emailSent = await sendApplicationEmail(
+      application.email,
+      application.preferredLanguage,
+      languageText(application.preferredLanguage, "We received your DeutschWelt teaching application", "Wir haben Ihre DeutschWelt-Bewerbung erhalten"),
+      "Application received",
+      "Bewerbung eingegangen",
+      "Thank you for applying to teach German at DeutschWelt. Our team will review your profile and contact you about the next steps.",
+      "Vielen Dank f\xFCr Ihre Bewerbung als Deutschlehrkraft bei DeutschWelt. Unser Team pr\xFCft Ihr Profil und meldet sich zu den n\xE4chsten Schritten.",
+      languageText(application.preferredLanguage, "Visit DeutschWelt", "DeutschWelt besuchen"),
+      env.FRONTEND_URL
+    );
+    return res.status(201).json({ success: true, message: "Application received.", emailSent });
+  } catch (error) {
+    if (documents && isDatabaseConnected) {
+      const ids = [documents.cv, ...documents.certificates].map((item) => item.driveFileId).filter((id) => Boolean(id));
+      await Promise.all(ids.map((id) => trashDriveFile(id).catch(() => void 0)));
+    }
+    next(error);
+  } finally {
+    await removeTemporaryFiles(files);
+  }
+}
+async function listTeacherApplications(req, res, next) {
+  try {
+    const status = typeof req.query.status === "string" && Object.values(TeacherApplicationStatus).includes(req.query.status) ? req.query.status : void 0;
+    const applications = isDatabaseConnected ? await prisma.teacherApplication.findMany({ where: status ? { status } : void 0, orderBy: { createdAt: "desc" } }) : store.teacherApplications.filter((item) => !status || item.status === status).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+    return res.json({ success: true, applications: applications.map(publicApplication) });
+  } catch (error) {
+    next(error);
+  }
+}
+async function getTeacherApplication(req, res, next) {
+  try {
+    const application = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!application) return next(new AppError("Teacher application not found.", 404));
+    return res.json({ success: true, application: publicApplication(application) });
+  } catch (error) {
+    next(error);
+  }
+}
+async function updateTeacherApplication(req, res, next) {
+  try {
+    const status = req.body?.status;
+    if (![TeacherApplicationStatus.IN_REVIEW, TeacherApplicationStatus.INTERVIEWED].includes(status)) {
+      return next(new AppError("Choose a valid review status.", 400));
+    }
+    const adminNotes = typeof req.body.adminNotes === "string" ? req.body.adminNotes.trim().slice(0, 4e3) : void 0;
+    const existing = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!existing) return next(new AppError("Teacher application not found.", 404));
+    if ([TeacherApplicationStatus.HIRED, TeacherApplicationStatus.DECLINED].includes(existing.status)) return next(new AppError("A final decision has already been recorded.", 409));
+    const updated = isDatabaseConnected ? await prisma.teacherApplication.update({ where: { id: existing.id }, data: { status, adminNotes, reviewedById: req.user.id } }) : Object.assign(existing, { status, adminNotes: adminNotes ?? existing.adminNotes, reviewedById: req.user.id, updatedAt: /* @__PURE__ */ new Date() });
+    return res.json({ success: true, application: publicApplication(updated) });
+  } catch (error) {
+    next(error);
+  }
+}
+async function scheduleTeacherInterview(req, res, next) {
+  try {
+    const interviewAt = new Date(req.body?.interviewAt);
+    const timezone = typeof req.body?.timezone === "string" ? req.body.timezone.trim() : "";
+    const location = typeof req.body?.location === "string" ? req.body.location.trim().slice(0, 1e3) : "";
+    const interviewNotes = typeof req.body?.notes === "string" ? req.body.notes.trim().slice(0, 3e3) : "";
+    if (!Number.isFinite(interviewAt.getTime()) || interviewAt.getTime() < Date.now() - 6e4) return next(new AppError("Choose an upcoming interview date and time.", 400));
+    if (!timezone || timezone.length > 100 || !validTimezone(timezone)) return next(new AppError("Enter a valid time zone, such as Asia/Kolkata.", 400));
+    const existing = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!existing) return next(new AppError("Teacher application not found.", 404));
+    if ([TeacherApplicationStatus.HIRED, TeacherApplicationStatus.DECLINED].includes(existing.status)) return next(new AppError("A final decision has already been recorded.", 409));
+    const updated = isDatabaseConnected ? await prisma.teacherApplication.update({ where: { id: existing.id }, data: { status: TeacherApplicationStatus.INTERVIEW_SCHEDULED, interviewAt, interviewTimezone: timezone, interviewLocation: location || null, interviewNotes: interviewNotes || null, reviewedById: req.user.id } }) : Object.assign(existing, { status: TeacherApplicationStatus.INTERVIEW_SCHEDULED, interviewAt, interviewTimezone: timezone, interviewLocation: location || null, interviewNotes: interviewNotes || null, reviewedById: req.user.id, updatedAt: /* @__PURE__ */ new Date() });
+    const formattedDate = new Intl.DateTimeFormat(updated.preferredLanguage === "de" ? "de-DE" : "en-GB", { dateStyle: "full", timeStyle: "short", timeZone: timezone }).format(interviewAt);
+    const emailSent = await sendApplicationEmail(
+      updated.email,
+      updated.preferredLanguage,
+      languageText(updated.preferredLanguage, "DeutschWelt teacher interview scheduled", "DeutschWelt-Interview vereinbart"),
+      "Your interview is scheduled",
+      "Ihr Vorstellungsgespr\xE4ch ist geplant",
+      `We would like to meet with you on ${formattedDate} (${timezone}). ${location ? `Interview details: ${location}.` : ""} ${interviewNotes ? `Note: ${interviewNotes}` : ""}`,
+      `Wir m\xF6chten Sie am ${formattedDate} (${timezone}) kennenlernen. ${location ? `Details zum Gespr\xE4ch: ${location}.` : ""} ${interviewNotes ? `Hinweis: ${interviewNotes}` : ""}`,
+      languageText(updated.preferredLanguage, "Open DeutschWelt", "DeutschWelt \xF6ffnen"),
+      env.FRONTEND_URL
+    );
+    return res.json({ success: true, application: publicApplication(updated), emailSent });
+  } catch (error) {
+    next(error);
+  }
+}
+function validTimezone(timezone) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timezone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function createTeacherAccount(application, adminId) {
+  const passwordHash = await bcryptjs_default.hash(crypto3.randomBytes(32).toString("base64url"), 10);
+  if (isDatabaseConnected) {
+    const existingUser = await prisma.user.findUnique({ where: { email: application.email }, select: { id: true } });
+    if (existingUser) throw new AppError("This applicant email already belongs to an account. Review the existing account before hiring.", 409, "EMAIL_ALREADY_REGISTERED");
+    return prisma.$transaction(async (tx) => {
+      const user2 = await tx.user.create({
+        data: {
+          firstName: application.firstName,
+          lastName: application.lastName,
+          email: application.email,
+          phone: application.phone || null,
+          passwordHash,
+          role: UserRole.TEACHER,
+          isActive: true,
+          isEmailVerified: true,
+          teacherProfile: { create: { bio: application.motivation, qualifications: application.qualifications, specialization: application.specialization, maxBatches: 5 } }
+        }
+      });
+      const updated2 = await tx.teacherApplication.update({ where: { id: application.id }, data: { status: TeacherApplicationStatus.HIRED, teacherUserId: user2.id, reviewedById: adminId } });
+      return { userId: user2.id, updated: updated2 };
+    });
+  }
+  if (store.users.some((user2) => user2.email === application.email)) throw new AppError("This applicant email already belongs to an account. Review the existing account before hiring.", 409, "EMAIL_ALREADY_REGISTERED");
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const user = { id: `teacher-${crypto3.randomUUID()}`, firstName: application.firstName, lastName: application.lastName, email: application.email, phone: application.phone, passwordHash, role: UserRole.TEACHER, isActive: true, isEmailVerified: true, createdAt: now, updatedAt: now };
+  const profile = { id: `profile-${crypto3.randomUUID()}`, userId: user.id, bio: application.motivation, qualifications: application.qualifications, specialization: application.specialization, maxBatches: 5, createdAt: now, updatedAt: now };
+  store.users.push(user);
+  store.teacherProfiles.push(profile);
+  const updated = Object.assign(application, { status: TeacherApplicationStatus.HIRED, teacherUserId: user.id, reviewedById: adminId, updatedAt: now });
+  return { userId: user.id, updated };
+}
+async function issueTeacherPasswordInvite(userId, application) {
+  const token = crypto3.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1e3);
+  const tokenHash = crypto3.createHash("sha256").update(token).digest("hex");
+  if (isDatabaseConnected) {
+    await prisma.passwordResetToken.updateMany({ where: { userId, usedAt: null }, data: { usedAt: /* @__PURE__ */ new Date() } });
+    await prisma.passwordResetToken.create({ data: { userId, tokenHash, expiresAt } });
+  } else {
+    store.passwordResetTokens = store.passwordResetTokens.filter((item) => item.userId !== userId || item.usedAt);
+    store.passwordResetTokens.push({ id: `reset-${Date.now()}`, userId, tokenHash, expiresAt, usedAt: null, createdAt: /* @__PURE__ */ new Date() });
+  }
+  const resetUrl = `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(token)}`;
+  const emailSent = await sendApplicationEmail(
+    application.email,
+    application.preferredLanguage,
+    languageText(application.preferredLanguage, "Welcome to the DeutschWelt teaching team", "Willkommen im DeutschWelt-Lehrteam"),
+    "You have been hired",
+    "Sie wurden eingestellt",
+    "Welcome to the DeutschWelt teaching team. Set your password using the secure link below. It expires in one hour.",
+    "Willkommen im DeutschWelt-Lehrteam. Legen Sie Ihr Passwort \xFCber den sicheren Link fest. Er l\xE4uft in einer Stunde ab.",
+    languageText(application.preferredLanguage, "Set your password", "Passwort festlegen"),
+    resetUrl
+  );
+  if (emailSent && isDatabaseConnected) await prisma.teacherApplication.update({ where: { id: application.id }, data: { invitationSentAt: /* @__PURE__ */ new Date() } });
+  if (emailSent && !isDatabaseConnected) application.invitationSentAt = /* @__PURE__ */ new Date();
+  return { emailSent, devResetToken: env.isDev ? token : void 0 };
+}
+async function decideTeacherApplication(req, res, next) {
+  try {
+    const decision = req.body?.decision;
+    if (decision !== TeacherApplicationStatus.HIRED && decision !== TeacherApplicationStatus.DECLINED) return next(new AppError("Choose hired or declined.", 400));
+    const decisionNote = typeof req.body.note === "string" ? req.body.note.trim().slice(0, 4e3) : "";
+    const application = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!application) return next(new AppError("Teacher application not found.", 404));
+    if ([TeacherApplicationStatus.HIRED, TeacherApplicationStatus.DECLINED].includes(application.status)) return next(new AppError("A final decision has already been recorded.", 409));
+    let updated;
+    let invite;
+    if (decision === TeacherApplicationStatus.HIRED) {
+      const created = await createTeacherAccount(application, req.user.id);
+      updated = created.updated;
+      if (isDatabaseConnected) updated = await prisma.teacherApplication.update({ where: { id: updated.id }, data: { decisionNote: decisionNote || null } });
+      else updated.decisionNote = decisionNote || null;
+      invite = await issueTeacherPasswordInvite(created.userId, updated);
+      await recordAuditLog({ userId: req.user.id, action: "HIRE_TEACHER_APPLICATION", entityType: "TeacherApplication", entityId: updated.id, details: { teacherUserId: created.userId } });
+    } else {
+      updated = isDatabaseConnected ? await prisma.teacherApplication.update({ where: { id: application.id }, data: { status: decision, decisionNote: decisionNote || null, reviewedById: req.user.id } }) : Object.assign(application, { status: decision, decisionNote: decisionNote || null, reviewedById: req.user.id, updatedAt: /* @__PURE__ */ new Date() });
+      await sendApplicationEmail(
+        updated.email,
+        updated.preferredLanguage,
+        languageText(updated.preferredLanguage, "Update on your DeutschWelt teaching application", "Aktualisierung zu Ihrer DeutschWelt-Bewerbung"),
+        "Application update",
+        "Aktualisierung Ihrer Bewerbung",
+        "Thank you for taking the time to apply and meet with us. We are unable to offer you a teaching role at this time.",
+        "Vielen Dank f\xFCr Ihre Bewerbung und das Gespr\xE4ch. Leider k\xF6nnen wir Ihnen derzeit keine Lehrt\xE4tigkeit anbieten.",
+        languageText(updated.preferredLanguage, "Visit DeutschWelt", "DeutschWelt besuchen"),
+        env.FRONTEND_URL
+      );
+      await recordAuditLog({ userId: req.user.id, action: "DECLINE_TEACHER_APPLICATION", entityType: "TeacherApplication", entityId: updated.id, details: {} });
+    }
+    return res.json({ success: true, application: publicApplication(updated), invitationSent: invite?.emailSent || false, devResetToken: invite?.devResetToken });
+  } catch (error) {
+    next(error);
+  }
+}
+async function resendTeacherInvitation(req, res, next) {
+  try {
+    const application = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!application || application.status !== TeacherApplicationStatus.HIRED || !application.teacherUserId) return next(new AppError("A hired teacher account was not found for this application.", 404));
+    const invite = await issueTeacherPasswordInvite(application.teacherUserId, application);
+    return res.json({ success: true, invitationSent: invite.emailSent, devResetToken: invite.devResetToken });
+  } catch (error) {
+    next(error);
+  }
+}
+async function downloadTeacherApplicationDocument(req, res, next) {
+  try {
+    const application = isDatabaseConnected ? await prisma.teacherApplication.findUnique({ where: { id: req.params.applicationId } }) : store.teacherApplications.find((item) => item.id === req.params.applicationId);
+    if (!application) return next(new AppError("Teacher application not found.", 404));
+    const documents = application.documents;
+    const document2 = req.params.documentType === "cv" ? documents?.cv : req.params.documentType === "certificate" && /^\d+$/.test(req.params.index || "") ? documents?.certificates?.[Number(req.params.index)] : void 0;
+    if (!document2) return next(new AppError("Application document not found.", 404));
+    let data;
+    if (document2.driveFileId) {
+      const upstream = await streamDriveFile(document2.driveFileId);
+      data = Buffer.from(await upstream.arrayBuffer());
+    } else if (document2.localData && !isDatabaseConnected) {
+      data = Buffer.from(document2.localData, "base64");
+    } else return next(new AppError("Application document is unavailable.", 404));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Type", document2.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${document2.fileName.replace(/[\r\n"\\]/g, "_")}"`);
+    return res.send(data);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// apps/api/src/modules/exams/eligibility.ts
+function eligibility(exam, membership, attempts, now) {
+  if (exam.status !== "PUBLISHED") return { visible: false, action: exam.status === "ARCHIVED" ? "archived" : "draft" };
+  if (!membership) return { visible: false, action: "wrongBatch" };
+  if (membership !== "ACTIVE") return { visible: false, action: "inactive" };
+  if (exam.opensAt && exam.opensAt > now) return { visible: true, action: "scheduled" };
+  if (exam.closesAt && exam.closesAt <= now) return { visible: true, action: "closed" };
+  if (attempts.some((a) => a.status === "IN_PROGRESS" && a.expiresAt > now)) return { visible: true, action: "resume" };
+  return { visible: true, action: attempts.length >= exam.maxAttempts ? "exhausted" : "start" };
+}
+
+// apps/api/src/modules/exams/examController.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+import { ExamAttemptStatus } from "@prisma/client";
+var SECTIONS = ["LISTENING", "READING", "WRITING", "SPEAKING", "LANGUAGE_USE"];
+var QUESTION_TYPES = ["MULTIPLE_CHOICE", "SHORT_ANSWER", "WRITING", "SPEAKING"];
+function requireDatabase() {
+  if (!isDatabaseConnected) throw new AppError("The exam system is unavailable while the database is disconnected.", 503);
+}
+function requestUser(req) {
+  if (!req.user) throw new AppError("Please sign in to access exams.", 401);
+  return req.user;
+}
+async function teacherProfile(req) {
+  requireDatabase();
+  const user = requestUser(req);
+  const profile = await prisma.teacherProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
+  if (!profile) throw new AppError("A teacher profile is required to manage exams.", 403);
+  return profile.id;
+}
+async function assignedBatchIds(profileId) {
+  const assignments = await prisma.teacherBatchAssignment.findMany({ where: { teacherId: profileId }, select: { batchId: true } });
+  return assignments.map((item) => item.batchId);
+}
+function asQuestions(value, strict = false) {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 200) throw new AppError("Add between 1 and 200 exam questions.", 400);
+  return value.map((raw, index) => {
+    const section = String(raw.section || "").toUpperCase();
+    const type = String(raw.type || "").toUpperCase();
+    const prompt = typeof raw.prompt === "string" ? raw.prompt.trim() : "";
+    const points = Number(raw.points);
+    const options = Array.isArray(raw.options) ? raw.options.map((option) => String(option).trim()).filter(Boolean) : [];
+    const answerKey = Array.isArray(raw.answerKey) ? raw.answerKey.map((answer) => String(answer).trim()).filter(Boolean) : typeof raw.answerKey === "string" && raw.answerKey.trim() ? [raw.answerKey.trim()] : [];
+    if (!SECTIONS.includes(section)) throw new AppError(`Question ${index + 1}: choose a valid exam section.`, 400);
+    if (!QUESTION_TYPES.includes(type)) throw new AppError(`Question ${index + 1}: choose a supported question type.`, 400);
+    if (prompt.length < 2 || prompt.length > 4e3) throw new AppError(`Question ${index + 1}: add a prompt (max 4,000 characters).`, 400);
+    if (!Number.isInteger(points) || points < 1 || points > 100) throw new AppError(`Question ${index + 1}: points must be between 1 and 100.`, 400);
+    if (type === "MULTIPLE_CHOICE" && (options.length < 2 || options.length > 8)) throw new AppError(`Question ${index + 1}: multiple choice needs 2\u20138 options.`, 400);
+    if (strict && ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) && answerKey.length === 0) throw new AppError(`Question ${index + 1}: add the correct answer before publishing.`, 400);
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : randomUUID2(),
+      section,
+      part: typeof raw.part === "string" ? raw.part.trim().slice(0, 80) || void 0 : void 0,
+      type,
+      prompt,
+      instructions: typeof raw.instructions === "string" ? raw.instructions.slice(0, 2e3) : void 0,
+      passage: typeof raw.passage === "string" ? raw.passage.slice(0, 12e3) : void 0,
+      audioUrl: typeof raw.audioUrl === "string" ? raw.audioUrl.slice(0, 2e3) : void 0,
+      options: type === "MULTIPLE_CHOICE" ? options : void 0,
+      answerKey: ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) ? answerKey : void 0,
+      points,
+      rubric: typeof raw.rubric === "string" ? raw.rubric.slice(0, 2e3) : void 0
+    };
+  });
+}
+function safeQuestions(questions2) {
+  return questions2.map(({ answerKey: _answerKey, rubric: _rubric, ...question }) => question);
+}
+function maxPoints(questions2) {
+  return questions2.reduce((sum, question) => sum + Number(question.points || 0), 0);
+}
+function comparable(value) {
+  return String(value ?? "").trim().normalize("NFKC").replace(/\s+/g, " ").toLocaleLowerCase();
+}
+function gradeObjective(questions2, answers) {
+  return questions2.reduce((sum, question) => {
+    if (!["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(question.type)) return sum;
+    const submitted = comparable(answers[question.id]);
+    const correct = (question.answerKey || []).some((answer) => comparable(answer) === submitted);
+    return sum + (correct ? question.points : 0);
+  }, 0);
+}
+async function finishAttempt(attemptId, exam) {
+  const attempt = await prisma.examAttempt.findUnique({ where: { id: attemptId } });
+  if (!attempt || attempt.status !== ExamAttemptStatus.IN_PROGRESS) return attempt;
+  const questions2 = asQuestions(exam.questions);
+  const answers = attempt.answers || {};
+  const score = gradeObjective(questions2, answers);
+  const subjectiveAnswered = questions2.some((question) => ["WRITING", "SPEAKING"].includes(question.type) && String(answers[question.id] || "").trim());
+  const total = maxPoints(questions2);
+  const percent = total ? score / total * 100 : 0;
+  return prisma.examAttempt.update({
+    where: { id: attemptId },
+    data: {
+      status: subjectiveAnswered ? ExamAttemptStatus.NEEDS_REVIEW : ExamAttemptStatus.GRADED,
+      submittedAt: /* @__PURE__ */ new Date(),
+      score,
+      maxScore: total,
+      percentage: percent,
+      passed: subjectiveAnswered ? null : percent >= exam.passPercent
+    }
+  });
+}
+function availability(exam, now = /* @__PURE__ */ new Date()) {
+  return (!exam.opensAt || new Date(exam.opensAt) <= now) && (!exam.closesAt || new Date(exam.closesAt) > now);
+}
+async function studentCanAccessExam(examId, userId) {
+  const exam = await prisma.exam.findUnique({ where: { id: examId }, include: { batch: { select: { id: true, name: true } } } });
+  if (!exam || exam.status !== PublicationStatus.PUBLISHED) throw new AppError("Exam not found.", 404);
+  const membership = await prisma.batchMembership.findFirst({ where: { batchId: exam.batchId, userId, status: "ACTIVE" }, select: { id: true } });
+  if (!membership) throw new AppError("This exam is only available to students in its assigned batch.", 403);
+  return exam;
+}
+async function getStudentExams(req, res, next) {
+  try {
+    requireDatabase();
+    const user = requestUser(req);
+    if (user.role !== UserRole.STUDENT) throw new AppError("Student access is required.", 403);
+    const memberships = await prisma.batchMembership.findMany({ where: { userId: user.id, status: "ACTIVE" }, select: { batchId: true } });
+    const exams = await prisma.exam.findMany({
+      where: { status: PublicationStatus.PUBLISHED, batchId: { in: memberships.map((item) => item.batchId) } },
+      orderBy: [{ opensAt: "asc" }, { createdAt: "desc" }],
+      include: { batch: { select: { id: true, name: true } }, attempts: { where: { userId: user.id }, orderBy: { attemptNumber: "desc" }, select: { id: true, attemptNumber: true, status: true, startedAt: true, expiresAt: true, submittedAt: true, percentage: true, passed: true } } }
+    });
+    const now = /* @__PURE__ */ new Date();
+    return res.json({ success: true, exams: exams.map((exam) => ({
+      ...exam,
+      questions: void 0,
+      questionCount: Array.isArray(exam.questions) ? exam.questions.length : 0,
+      eligibility: eligibility(exam, "ACTIVE", exam.attempts, now),
+      available: availability(exam, now),
+      latestAttempt: exam.attempts[0] || null,
+      attemptsUsed: exam.attempts.length,
+      attempts: void 0
+    })) });
+  } catch (error) {
+    next(error);
+  }
+}
+async function startExam(req, res, next) {
+  try {
+    requireDatabase();
+    const user = requestUser(req);
+    const exam = await studentCanAccessExam(req.params.examId, user.id);
+    const now = /* @__PURE__ */ new Date();
+    const attempts = await prisma.examAttempt.findMany({ where: { examId: exam.id, userId: user.id }, orderBy: { attemptNumber: "desc" } });
+    const { action } = eligibility(exam, "ACTIVE", attempts, now);
+    if (action === "scheduled" || action === "closed") throw new AppError("This exam is outside its scheduled availability window.", 403);
+    const existing = attempts.find((attempt2) => attempt2.status === ExamAttemptStatus.IN_PROGRESS);
+    if (action === "resume") return res.json({ success: true, attempt: existing, resumed: true });
+    if (existing) await finishAttempt(existing.id, exam);
+    if (action !== "start") throw new AppError("You have used all attempts for this exam.", 409);
+    const expiresAt = new Date(now.getTime() + exam.durationMinutes * 6e4);
+    if (exam.closesAt && expiresAt > exam.closesAt) expiresAt.setTime(new Date(exam.closesAt).getTime());
+    const attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts.length + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
+    return res.status(201).json({ success: true, attempt, resumed: false });
+  } catch (error) {
+    next(error);
+  }
+}
+async function getExamAttempt(req, res, next) {
+  try {
+    requireDatabase();
+    const user = requestUser(req);
+    let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: { include: { batch: { select: { id: true, name: true } } } } } });
+    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
+    if (attempt.status === ExamAttemptStatus.IN_PROGRESS && attempt.expiresAt <= /* @__PURE__ */ new Date()) {
+      await finishAttempt(attempt.id, attempt.exam);
+      attempt = await prisma.examAttempt.findUnique({ where: { id: attempt.id }, include: { exam: { include: { batch: { select: { id: true, name: true } } } } } });
+    }
+    const { exam, ...record } = attempt;
+    await studentCanAccessExam(exam.id, user.id);
+    return res.json({ success: true, attempt: record, exam: { ...exam, questions: safeQuestions(asQuestions(exam.questions)) } });
+  } catch (error) {
+    next(error);
+  }
+}
+async function saveExamAnswers(req, res, next) {
+  try {
+    requireDatabase();
+    const user = requestUser(req);
+    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
+    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) throw new AppError("This exam has already been submitted.", 409);
+    if (attempt.expiresAt <= /* @__PURE__ */ new Date()) {
+      await finishAttempt(attempt.id, attempt.exam);
+      throw new AppError("The exam time has ended. Your saved answers have been submitted.", 409);
+    }
+    const payload = req.body?.answers;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new AppError("Answers must be provided as a question-to-response map.", 400);
+    const questions2 = asQuestions(attempt.exam.questions);
+    const ids = new Set(questions2.map((question) => question.id));
+    const previous = attempt.answers || {};
+    const next2 = { ...previous };
+    for (const [id, raw] of Object.entries(payload)) {
+      if (!ids.has(id)) throw new AppError("An answer references a question outside this exam.", 400);
+      if (typeof raw !== "string" || raw.length > 12e3) throw new AppError("Each answer must be text under 12,000 characters.", 400);
+      next2[id] = raw;
+    }
+    const updated = await prisma.examAttempt.update({ where: { id: attempt.id }, data: { answers: next2 } });
+    return res.json({ success: true, savedAt: /* @__PURE__ */ new Date(), attempt: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+async function submitExam(req, res, next) {
+  try {
+    requireDatabase();
+    const user = requestUser(req);
+    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
+    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) {
+      const { exam: _exam, ...record } = attempt;
+      return res.json({ success: true, attempt: record });
+    }
+    const updated = await finishAttempt(attempt.id, attempt.exam);
+    return res.json({ success: true, attempt: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+async function getTeacherExams(req, res, next) {
+  try {
+    const profileId = await teacherProfile(req);
+    const exams = await prisma.exam.findMany({ where: { teacherProfileId: profileId }, orderBy: { createdAt: "desc" }, include: { batch: { select: { id: true, name: true } }, _count: { select: { attempts: true } } } });
+    return res.json({ success: true, exams });
+  } catch (error) {
+    next(error);
+  }
+}
+async function createTeacherExam(req, res, next) {
+  try {
+    const profileId = await teacherProfile(req);
+    const { title, description, batchId, format, level, durationMinutes, passPercent, maxAttempts, opensAt, closesAt, status } = req.body || {};
+    const batches = await assignedBatchIds(profileId);
+    if (typeof batchId !== "string" || !batches.includes(batchId)) throw new AppError("Choose one of your assigned batches.", 403);
+    if (typeof title !== "string" || title.trim().length < 3 || title.length > 160) throw new AppError("Add an exam title between 3 and 160 characters.", 400);
+    if (typeof description !== "string" || description.trim().length < 5 || description.length > 4e3) throw new AppError("Add exam instructions (5\u20134,000 characters).", 400);
+    if (!["GOETHE", "TELC"].includes(String(format).toUpperCase())) throw new AppError("Choose Goethe or telc exam style.", 400);
+    if (!Object.values(GermanLevel).includes(level)) throw new AppError("Choose a CEFR exam level.", 400);
+    if (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 10 || Number(durationMinutes) > 360) throw new AppError("Exam duration must be between 10 and 360 minutes.", 400);
+    if (!Number.isFinite(Number(passPercent)) || Number(passPercent) < 0 || Number(passPercent) > 100) throw new AppError("Pass threshold must be between 0 and 100%.", 400);
+    if (!Number.isInteger(Number(maxAttempts)) || Number(maxAttempts) < 1 || Number(maxAttempts) > 10) throw new AppError("Allow between 1 and 10 attempts.", 400);
+    const questions2 = asQuestions(req.body.questions, status === PublicationStatus.PUBLISHED);
+    const opens = opensAt ? new Date(opensAt) : null;
+    const closes = closesAt ? new Date(closesAt) : null;
+    if (opensAt && Number.isNaN(opens.getTime()) || closesAt && Number.isNaN(closes.getTime()) || opens && closes && closes <= opens) throw new AppError("Check the exam open and close times.", 400);
+    const exam = await prisma.exam.create({ data: {
+      teacherProfileId: profileId,
+      batchId,
+      title: title.trim(),
+      description: description.trim(),
+      format: String(format).toUpperCase(),
+      level,
+      durationMinutes: Number(durationMinutes),
+      passPercent: Number(passPercent),
+      maxAttempts: Number(maxAttempts),
+      opensAt: opens,
+      closesAt: closes,
+      status: status === PublicationStatus.PUBLISHED ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT,
+      questions: questions2
+    }, include: { batch: { select: { id: true, name: true } } } });
+    return res.status(201).json({ success: true, exam });
+  } catch (error) {
+    next(error);
+  }
+}
+async function updateTeacherExamStatus(req, res, next) {
+  try {
+    const profileId = await teacherProfile(req);
+    const status = req.body?.status;
+    if (![PublicationStatus.PUBLISHED, PublicationStatus.ARCHIVED, PublicationStatus.DRAFT].includes(status)) throw new AppError("Choose Draft, Published, or Archived.", 400);
+    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId } });
+    if (!exam) throw new AppError("Exam not found.", 404);
+    if (status === PublicationStatus.PUBLISHED) asQuestions(exam.questions, true);
+    const updated = await prisma.exam.update({ where: { id: exam.id }, data: { status } });
+    return res.json({ success: true, exam: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+async function getTeacherExamAttempts(req, res, next) {
+  try {
+    const profileId = await teacherProfile(req);
+    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId }, select: { id: true, questions: true } });
+    if (!exam) throw new AppError("Exam not found.", 404);
+    const attempts = await prisma.examAttempt.findMany({ where: { examId: exam.id }, orderBy: { startedAt: "desc" }, include: { user: { select: { firstName: true, lastName: true, email: true } } } });
+    return res.json({ success: true, questions: asQuestions(exam.questions), attempts });
+  } catch (error) {
+    next(error);
+  }
+}
+async function gradeTeacherExamAttempt(req, res, next) {
+  try {
+    const profileId = await teacherProfile(req);
+    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+    if (!attempt || attempt.exam.teacherProfileId !== profileId) throw new AppError("Exam attempt not found.", 404);
+    if (attempt.status === ExamAttemptStatus.IN_PROGRESS) throw new AppError("The student must submit the exam before grading.", 409);
+    const questions2 = asQuestions(attempt.exam.questions);
+    const subjective = questions2.filter((question) => ["WRITING", "SPEAKING"].includes(question.type) && String(attempt.answers?.[question.id] || "").trim());
+    const submittedScores = Array.isArray(req.body?.scores) ? req.body.scores : [];
+    const scores = {};
+    for (const entry of submittedScores) {
+      const question = subjective.find((item) => item.id === entry.questionId);
+      if (!question) throw new AppError("A grade references a question that is not awaiting manual review.", 400);
+      const points = Number(entry.points);
+      if (!Number.isFinite(points) || points < 0 || points > question.points) throw new AppError(`Score for a question must be between 0 and ${question.points}.`, 400);
+      scores[question.id] = { points, feedback: typeof entry.feedback === "string" ? entry.feedback.slice(0, 2e3) : void 0 };
+    }
+    if (Object.keys(scores).length !== subjective.length) throw new AppError("Grade every written and speaking response before finalizing the result.", 400);
+    const objectiveScore = gradeObjective(questions2, attempt.answers);
+    const score = objectiveScore + Object.values(scores).reduce((sum, result) => sum + result.points, 0);
+    const total = maxPoints(questions2);
+    const percentage = total ? score / total * 100 : 0;
+    const updated = await prisma.examAttempt.update({ where: { id: attempt.id }, data: {
+      status: ExamAttemptStatus.GRADED,
+      manualScores: scores,
+      score,
+      maxScore: total,
+      percentage,
+      passed: percentage >= attempt.exam.passPercent,
+      teacherFeedback: typeof req.body?.teacherFeedback === "string" ? req.body.teacherFeedback.slice(0, 4e3) : null
+    } });
+    return res.json({ success: true, attempt: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+async function getExamOverview(req, res, next) {
+  try {
+    requireDatabase();
+    const userId = req.params.studentId;
+    const student = await prisma.user.findFirst({ where: { id: userId, role: UserRole.STUDENT }, select: { id: true } });
+    if (!student) throw new AppError("Student not found.", 404);
+    const [memberships, exams] = await Promise.all([
+      prisma.batchMembership.findMany({ where: { userId }, select: { status: true, batch: { select: { id: true, name: true } } } }),
+      prisma.exam.findMany({
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          opensAt: true,
+          closesAt: true,
+          maxAttempts: true,
+          batch: { select: { id: true, name: true } },
+          attempts: { where: { userId }, select: { status: true, expiresAt: true } }
+        }
+      })
+    ]);
+    const now = /* @__PURE__ */ new Date();
+    return res.json({ memberships, exams: exams.map((exam) => ({
+      ...exam,
+      attempts: void 0,
+      ...eligibility(exam, memberships.find((m) => m.batch.id === exam.batch.id)?.status, exam.attempts, now)
+    })) });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // apps/api/src/modules/admin/adminRoutes.ts
 var router10 = (0, import_express10.Router)();
 router10.use(requireAuth);
 router10.use(requireRole(UserRole.ADMIN));
 router10.get("/analytics", getAdminAnalytics);
+router10.get("/exam-overview/:studentId", getExamOverview);
 router10.get("/students", getStudents);
 router10.post("/students/:studentId/registration-review", reviewStudentRegistration);
 router10.post("/students", createStudent);
@@ -47152,6 +47955,13 @@ router10.put("/teachers/:teacherId", updateTeacher);
 router10.delete("/teachers/:teacherId", deleteTeacher);
 router10.post("/teachers/:teacherId/batches", assignTeacherToBatch);
 router10.delete("/teachers/:teacherId/batches/:batchId", unassignTeacherFromBatch);
+router10.get("/teacher-applications", listTeacherApplications);
+router10.get("/teacher-applications/:applicationId/documents/:documentType/:index?", downloadTeacherApplicationDocument);
+router10.get("/teacher-applications/:applicationId", getTeacherApplication);
+router10.patch("/teacher-applications/:applicationId", updateTeacherApplication);
+router10.post("/teacher-applications/:applicationId/interview", scheduleTeacherInterview);
+router10.post("/teacher-applications/:applicationId/decision", decideTeacherApplication);
+router10.post("/teacher-applications/:applicationId/invite", resendTeacherInvitation);
 router10.get("/courses", getAdminCourses);
 router10.post("/courses", createCourse);
 router10.put("/courses/:courseId", updateCourse);
@@ -47688,325 +48498,13 @@ var paymentRoutes_default = router16;
 
 // apps/api/src/modules/exams/examRoutes.ts
 var import_express17 = __toESM(require_express2(), 1);
-
-// apps/api/src/modules/exams/examController.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
-import { ExamAttemptStatus } from "@prisma/client";
-var SECTIONS = ["LISTENING", "READING", "WRITING", "SPEAKING", "LANGUAGE_USE"];
-var QUESTION_TYPES = ["MULTIPLE_CHOICE", "SHORT_ANSWER", "WRITING", "SPEAKING"];
-function requireDatabase() {
-  if (!isDatabaseConnected) throw new AppError("The exam system is unavailable while the database is disconnected.", 503);
-}
-function requestUser(req) {
-  if (!req.user) throw new AppError("Please sign in to access exams.", 401);
-  return req.user;
-}
-async function teacherProfile(req) {
-  requireDatabase();
-  const user = requestUser(req);
-  const profile = await prisma.teacherProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
-  if (!profile) throw new AppError("A teacher profile is required to manage exams.", 403);
-  return profile.id;
-}
-async function assignedBatchIds(profileId) {
-  const assignments = await prisma.teacherBatchAssignment.findMany({ where: { teacherId: profileId }, select: { batchId: true } });
-  return assignments.map((item) => item.batchId);
-}
-function asQuestions(value, strict = false) {
-  if (!Array.isArray(value) || value.length === 0 || value.length > 200) throw new AppError("Add between 1 and 200 exam questions.", 400);
-  return value.map((raw, index) => {
-    const section = String(raw.section || "").toUpperCase();
-    const type = String(raw.type || "").toUpperCase();
-    const prompt = typeof raw.prompt === "string" ? raw.prompt.trim() : "";
-    const points = Number(raw.points);
-    const options = Array.isArray(raw.options) ? raw.options.map((option) => String(option).trim()).filter(Boolean) : [];
-    const answerKey = Array.isArray(raw.answerKey) ? raw.answerKey.map((answer) => String(answer).trim()).filter(Boolean) : typeof raw.answerKey === "string" && raw.answerKey.trim() ? [raw.answerKey.trim()] : [];
-    if (!SECTIONS.includes(section)) throw new AppError(`Question ${index + 1}: choose a valid exam section.`, 400);
-    if (!QUESTION_TYPES.includes(type)) throw new AppError(`Question ${index + 1}: choose a supported question type.`, 400);
-    if (prompt.length < 2 || prompt.length > 4e3) throw new AppError(`Question ${index + 1}: add a prompt (max 4,000 characters).`, 400);
-    if (!Number.isInteger(points) || points < 1 || points > 100) throw new AppError(`Question ${index + 1}: points must be between 1 and 100.`, 400);
-    if (type === "MULTIPLE_CHOICE" && (options.length < 2 || options.length > 8)) throw new AppError(`Question ${index + 1}: multiple choice needs 2\u20138 options.`, 400);
-    if (strict && ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) && answerKey.length === 0) throw new AppError(`Question ${index + 1}: add the correct answer before publishing.`, 400);
-    return {
-      id: typeof raw.id === "string" && raw.id ? raw.id : randomUUID2(),
-      section,
-      type,
-      prompt,
-      instructions: typeof raw.instructions === "string" ? raw.instructions.slice(0, 2e3) : void 0,
-      passage: typeof raw.passage === "string" ? raw.passage.slice(0, 12e3) : void 0,
-      audioUrl: typeof raw.audioUrl === "string" ? raw.audioUrl.slice(0, 2e3) : void 0,
-      options: type === "MULTIPLE_CHOICE" ? options : void 0,
-      answerKey: ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) ? answerKey : void 0,
-      points,
-      rubric: typeof raw.rubric === "string" ? raw.rubric.slice(0, 2e3) : void 0
-    };
-  });
-}
-function safeQuestions(questions2) {
-  return questions2.map(({ answerKey: _answerKey, rubric: _rubric, ...question }) => question);
-}
-function maxPoints(questions2) {
-  return questions2.reduce((sum, question) => sum + Number(question.points || 0), 0);
-}
-function comparable(value) {
-  return String(value ?? "").trim().normalize("NFKC").replace(/\s+/g, " ").toLocaleLowerCase();
-}
-function gradeObjective(questions2, answers) {
-  return questions2.reduce((sum, question) => {
-    if (!["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(question.type)) return sum;
-    const submitted = comparable(answers[question.id]);
-    const correct = (question.answerKey || []).some((answer) => comparable(answer) === submitted);
-    return sum + (correct ? question.points : 0);
-  }, 0);
-}
-async function finishAttempt(attemptId, exam) {
-  const attempt = await prisma.examAttempt.findUnique({ where: { id: attemptId } });
-  if (!attempt || attempt.status !== ExamAttemptStatus.IN_PROGRESS) return attempt;
-  const questions2 = asQuestions(exam.questions);
-  const answers = attempt.answers || {};
-  const score = gradeObjective(questions2, answers);
-  const subjectiveAnswered = questions2.some((question) => ["WRITING", "SPEAKING"].includes(question.type) && String(answers[question.id] || "").trim());
-  const total = maxPoints(questions2);
-  const percent = total ? score / total * 100 : 0;
-  return prisma.examAttempt.update({
-    where: { id: attemptId },
-    data: {
-      status: subjectiveAnswered ? ExamAttemptStatus.NEEDS_REVIEW : ExamAttemptStatus.GRADED,
-      submittedAt: /* @__PURE__ */ new Date(),
-      score,
-      maxScore: total,
-      percentage: percent,
-      passed: subjectiveAnswered ? null : percent >= exam.passPercent
-    }
-  });
-}
-function availability(exam, now = /* @__PURE__ */ new Date()) {
-  return (!exam.opensAt || new Date(exam.opensAt) <= now) && (!exam.closesAt || new Date(exam.closesAt) > now);
-}
-async function studentCanAccessExam(examId, userId) {
-  const exam = await prisma.exam.findUnique({ where: { id: examId }, include: { batch: { select: { id: true, name: true } } } });
-  if (!exam || exam.status !== PublicationStatus.PUBLISHED) throw new AppError("Exam not found.", 404);
-  const membership = await prisma.batchMembership.findFirst({ where: { batchId: exam.batchId, userId, status: "ACTIVE" }, select: { id: true } });
-  if (!membership) throw new AppError("This exam is only available to students in its assigned batch.", 403);
-  return exam;
-}
-async function getStudentExams(req, res, next) {
-  try {
-    requireDatabase();
-    const user = requestUser(req);
-    if (user.role !== UserRole.STUDENT) throw new AppError("Student access is required.", 403);
-    const memberships = await prisma.batchMembership.findMany({ where: { userId: user.id, status: "ACTIVE" }, select: { batchId: true } });
-    const exams = await prisma.exam.findMany({
-      where: { status: PublicationStatus.PUBLISHED, batchId: { in: memberships.map((item) => item.batchId) } },
-      orderBy: [{ opensAt: "asc" }, { createdAt: "desc" }],
-      include: { batch: { select: { id: true, name: true } }, attempts: { where: { userId: user.id }, orderBy: { attemptNumber: "desc" }, select: { id: true, attemptNumber: true, status: true, startedAt: true, expiresAt: true, submittedAt: true, percentage: true, passed: true } } }
-    });
-    const now = /* @__PURE__ */ new Date();
-    return res.json({ success: true, exams: exams.map(({ questions: questions2, ...exam }) => ({
-      ...exam,
-      questionCount: Array.isArray(questions2) ? questions2.length : 0,
-      available: availability(exam, now),
-      latestAttempt: exam.attempts[0] || null,
-      attemptsUsed: exam.attempts.length,
-      attempts: void 0
-    })) });
-  } catch (error) {
-    next(error);
-  }
-}
-async function startExam(req, res, next) {
-  try {
-    requireDatabase();
-    const user = requestUser(req);
-    const exam = await studentCanAccessExam(req.params.examId, user.id);
-    const now = /* @__PURE__ */ new Date();
-    if (!availability(exam, now)) throw new AppError("This exam is outside its scheduled availability window.", 403);
-    const existing = await prisma.examAttempt.findFirst({ where: { examId: exam.id, userId: user.id, status: ExamAttemptStatus.IN_PROGRESS }, orderBy: { attemptNumber: "desc" } });
-    if (existing && existing.expiresAt > now) return res.json({ success: true, attempt: existing, resumed: true });
-    if (existing) await finishAttempt(existing.id, exam);
-    const attempts = await prisma.examAttempt.count({ where: { examId: exam.id, userId: user.id } });
-    if (attempts >= exam.maxAttempts) throw new AppError("You have used all attempts for this exam.", 409);
-    const expiresAt = new Date(now.getTime() + exam.durationMinutes * 6e4);
-    if (exam.closesAt && expiresAt > exam.closesAt) expiresAt.setTime(new Date(exam.closesAt).getTime());
-    const attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
-    return res.status(201).json({ success: true, attempt, resumed: false });
-  } catch (error) {
-    next(error);
-  }
-}
-async function getExamAttempt(req, res, next) {
-  try {
-    requireDatabase();
-    const user = requestUser(req);
-    let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: { include: { batch: { select: { id: true, name: true } } } } } });
-    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
-    if (attempt.status === ExamAttemptStatus.IN_PROGRESS && attempt.expiresAt <= /* @__PURE__ */ new Date()) {
-      await finishAttempt(attempt.id, attempt.exam);
-      attempt = await prisma.examAttempt.findUnique({ where: { id: attempt.id }, include: { exam: { include: { batch: { select: { id: true, name: true } } } } } });
-    }
-    const { answerKey: _hidden, ...exam } = attempt.exam;
-    return res.json({ success: true, attempt, exam: { ...exam, questions: safeQuestions(asQuestions(exam.questions)) } });
-  } catch (error) {
-    next(error);
-  }
-}
-async function saveExamAnswers(req, res, next) {
-  try {
-    requireDatabase();
-    const user = requestUser(req);
-    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
-    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
-    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) throw new AppError("This exam has already been submitted.", 409);
-    if (attempt.expiresAt <= /* @__PURE__ */ new Date()) {
-      await finishAttempt(attempt.id, attempt.exam);
-      throw new AppError("The exam time has ended. Your saved answers have been submitted.", 409);
-    }
-    const payload = req.body?.answers;
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new AppError("Answers must be provided as a question-to-response map.", 400);
-    const questions2 = asQuestions(attempt.exam.questions);
-    const ids = new Set(questions2.map((question) => question.id));
-    const previous = attempt.answers || {};
-    const next2 = { ...previous };
-    for (const [id, raw] of Object.entries(payload)) {
-      if (!ids.has(id)) throw new AppError("An answer references a question outside this exam.", 400);
-      if (typeof raw !== "string" || raw.length > 12e3) throw new AppError("Each answer must be text under 12,000 characters.", 400);
-      next2[id] = raw;
-    }
-    const updated = await prisma.examAttempt.update({ where: { id: attempt.id }, data: { answers: next2 } });
-    return res.json({ success: true, savedAt: /* @__PURE__ */ new Date(), attempt: updated });
-  } catch (error) {
-    next(error);
-  }
-}
-async function submitExam(req, res, next) {
-  try {
-    requireDatabase();
-    const user = requestUser(req);
-    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
-    if (!attempt || attempt.userId !== user.id) throw new AppError("Exam attempt not found.", 404);
-    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) return res.json({ success: true, attempt });
-    const updated = await finishAttempt(attempt.id, attempt.exam);
-    return res.json({ success: true, attempt: updated });
-  } catch (error) {
-    next(error);
-  }
-}
-async function getTeacherExams(req, res, next) {
-  try {
-    const profileId = await teacherProfile(req);
-    const exams = await prisma.exam.findMany({ where: { teacherProfileId: profileId }, orderBy: { createdAt: "desc" }, include: { batch: { select: { id: true, name: true } }, _count: { select: { attempts: true } } } });
-    return res.json({ success: true, exams });
-  } catch (error) {
-    next(error);
-  }
-}
-async function createTeacherExam(req, res, next) {
-  try {
-    const profileId = await teacherProfile(req);
-    const { title, description, batchId, format, level, durationMinutes, passPercent, maxAttempts, opensAt, closesAt, status } = req.body || {};
-    const batches = await assignedBatchIds(profileId);
-    if (typeof batchId !== "string" || !batches.includes(batchId)) throw new AppError("Choose one of your assigned batches.", 403);
-    if (typeof title !== "string" || title.trim().length < 3 || title.length > 160) throw new AppError("Add an exam title between 3 and 160 characters.", 400);
-    if (typeof description !== "string" || description.trim().length < 5 || description.length > 4e3) throw new AppError("Add exam instructions (5\u20134,000 characters).", 400);
-    if (!["GOETHE", "TELC"].includes(String(format).toUpperCase())) throw new AppError("Choose Goethe or telc exam style.", 400);
-    if (!Object.values(GermanLevel).includes(level)) throw new AppError("Choose a CEFR exam level.", 400);
-    if (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 10 || Number(durationMinutes) > 360) throw new AppError("Exam duration must be between 10 and 360 minutes.", 400);
-    if (!Number.isFinite(Number(passPercent)) || Number(passPercent) < 0 || Number(passPercent) > 100) throw new AppError("Pass threshold must be between 0 and 100%.", 400);
-    if (!Number.isInteger(Number(maxAttempts)) || Number(maxAttempts) < 1 || Number(maxAttempts) > 10) throw new AppError("Allow between 1 and 10 attempts.", 400);
-    const questions2 = asQuestions(req.body.questions, status === PublicationStatus.PUBLISHED);
-    const opens = opensAt ? new Date(opensAt) : null;
-    const closes = closesAt ? new Date(closesAt) : null;
-    if (opensAt && Number.isNaN(opens.getTime()) || closesAt && Number.isNaN(closes.getTime()) || opens && closes && closes <= opens) throw new AppError("Check the exam open and close times.", 400);
-    const exam = await prisma.exam.create({ data: {
-      teacherProfileId: profileId,
-      batchId,
-      title: title.trim(),
-      description: description.trim(),
-      format: String(format).toUpperCase(),
-      level,
-      durationMinutes: Number(durationMinutes),
-      passPercent: Number(passPercent),
-      maxAttempts: Number(maxAttempts),
-      opensAt: opens,
-      closesAt: closes,
-      status: status === PublicationStatus.PUBLISHED ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT,
-      questions: questions2
-    }, include: { batch: { select: { id: true, name: true } } } });
-    return res.status(201).json({ success: true, exam });
-  } catch (error) {
-    next(error);
-  }
-}
-async function updateTeacherExamStatus(req, res, next) {
-  try {
-    const profileId = await teacherProfile(req);
-    const status = req.body?.status;
-    if (![PublicationStatus.PUBLISHED, PublicationStatus.ARCHIVED, PublicationStatus.DRAFT].includes(status)) throw new AppError("Choose Draft, Published, or Archived.", 400);
-    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId } });
-    if (!exam) throw new AppError("Exam not found.", 404);
-    if (status === PublicationStatus.PUBLISHED) asQuestions(exam.questions, true);
-    const updated = await prisma.exam.update({ where: { id: exam.id }, data: { status } });
-    return res.json({ success: true, exam: updated });
-  } catch (error) {
-    next(error);
-  }
-}
-async function getTeacherExamAttempts(req, res, next) {
-  try {
-    const profileId = await teacherProfile(req);
-    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId }, select: { id: true, questions: true } });
-    if (!exam) throw new AppError("Exam not found.", 404);
-    const attempts = await prisma.examAttempt.findMany({ where: { examId: exam.id }, orderBy: { startedAt: "desc" }, include: { user: { select: { firstName: true, lastName: true, email: true } } } });
-    return res.json({ success: true, questions: asQuestions(exam.questions), attempts });
-  } catch (error) {
-    next(error);
-  }
-}
-async function gradeTeacherExamAttempt(req, res, next) {
-  try {
-    const profileId = await teacherProfile(req);
-    const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
-    if (!attempt || attempt.exam.teacherProfileId !== profileId) throw new AppError("Exam attempt not found.", 404);
-    if (attempt.status === ExamAttemptStatus.IN_PROGRESS) throw new AppError("The student must submit the exam before grading.", 409);
-    const questions2 = asQuestions(attempt.exam.questions);
-    const subjective = questions2.filter((question) => ["WRITING", "SPEAKING"].includes(question.type) && String(attempt.answers?.[question.id] || "").trim());
-    const submittedScores = Array.isArray(req.body?.scores) ? req.body.scores : [];
-    const scores = {};
-    for (const entry of submittedScores) {
-      const question = subjective.find((item) => item.id === entry.questionId);
-      if (!question) throw new AppError("A grade references a question that is not awaiting manual review.", 400);
-      const points = Number(entry.points);
-      if (!Number.isFinite(points) || points < 0 || points > question.points) throw new AppError(`Score for a question must be between 0 and ${question.points}.`, 400);
-      scores[question.id] = { points, feedback: typeof entry.feedback === "string" ? entry.feedback.slice(0, 2e3) : void 0 };
-    }
-    if (Object.keys(scores).length !== subjective.length) throw new AppError("Grade every written and speaking response before finalizing the result.", 400);
-    const objectiveScore = gradeObjective(questions2, attempt.answers);
-    const score = objectiveScore + Object.values(scores).reduce((sum, result) => sum + result.points, 0);
-    const total = maxPoints(questions2);
-    const percentage = total ? score / total * 100 : 0;
-    const updated = await prisma.examAttempt.update({ where: { id: attempt.id }, data: {
-      status: ExamAttemptStatus.GRADED,
-      manualScores: scores,
-      score,
-      maxScore: total,
-      percentage,
-      passed: percentage >= attempt.exam.passPercent,
-      teacherFeedback: typeof req.body?.teacherFeedback === "string" ? req.body.teacherFeedback.slice(0, 4e3) : null
-    } });
-    return res.json({ success: true, attempt: updated });
-  } catch (error) {
-    next(error);
-  }
-}
-
-// apps/api/src/modules/exams/examRoutes.ts
 var router17 = (0, import_express17.Router)();
 router17.use(requireAuth);
-router17.get("/", getStudentExams);
-router17.post("/:examId/start", startExam);
-router17.get("/attempts/:attemptId", getExamAttempt);
-router17.put("/attempts/:attemptId/answers", saveExamAnswers);
-router17.post("/attempts/:attemptId/submit", submitExam);
+router17.get("/", requireRole(UserRole.STUDENT), getStudentExams);
+router17.post("/:examId/start", requireRole(UserRole.STUDENT), startExam);
+router17.get("/attempts/:attemptId", requireRole(UserRole.STUDENT), getExamAttempt);
+router17.put("/attempts/:attemptId/answers", requireRole(UserRole.STUDENT), saveExamAnswers);
+router17.post("/attempts/:attemptId/submit", requireRole(UserRole.STUDENT), submitExam);
 router17.get("/teacher", getTeacherExams);
 router17.post("/teacher", createTeacherExam);
 router17.get("/teacher/:examId/attempts", getTeacherExamAttempts);
@@ -48249,8 +48747,14 @@ teacherClassRoutes.post("/live-classes", createLiveClass);
 teacherClassRoutes.get("/live-classes/:classId/attendance", getClassRoster);
 teacherClassRoutes.put("/live-classes/:classId/attendance", saveClassAttendance);
 
+// apps/api/src/modules/teacherApplications/teacherApplicationRoutes.ts
+var import_express19 = __toESM(require_express2(), 1);
+var router18 = (0, import_express19.Router)();
+router18.post("/", authRateLimiter, uploadApplicationDocuments, submitTeacherApplication);
+var teacherApplicationRoutes_default = router18;
+
 // apps/api/src/app.ts
-var app = (0, import_express19.default)();
+var app = (0, import_express20.default)();
 app.set("trust proxy", 1);
 app.use((req, res, next) => {
   const matchedPath = req.headers["x-matched-path"] || req.headers["x-original-url"] || req.originalUrl || req.url;
@@ -48295,13 +48799,13 @@ app.use((0, import_cors.default)({
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"]
 }));
 app.use((0, import_cookie_parser.default)(env.COOKIE_SECRET));
-app.use(import_express19.default.json({ limit: "2mb" }));
-app.use(import_express19.default.urlencoded({ extended: true, limit: "2mb" }));
+app.use(import_express20.default.json({ limit: "2mb" }));
+app.use(import_express20.default.urlencoded({ extended: true, limit: "2mb" }));
 app.use(sanitizeInputs);
 if (!env.isTest) {
   app.use((0, import_morgan.default)("dev"));
 }
-app.use("/uploads", import_express19.default.static(env.UPLOAD_DIR, {
+app.use("/uploads", import_express20.default.static(env.UPLOAD_DIR, {
   setHeaders: (res, filePath) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (filePath.endsWith(".html") || filePath.endsWith(".htm") || filePath.endsWith(".svg") || filePath.endsWith(".js")) {
@@ -48362,6 +48866,7 @@ app.get("/api/v1/admin/drive/callback", googleDriveOAuthCallback);
 app.use("/api/v1/admin", adminRoutes_default);
 app.use("/api/v1/files", fileRoutes_default);
 app.use("/api/v1/enquiries", enquiryRoutes_default);
+app.use("/api/v1/teacher-applications", teacherApplicationRoutes_default);
 app.use("/api/v1/system", systemRoutes_default);
 app.use("/api/v1/ai", aiRoutes_default);
 app.use("/api/v1/community", communityRoutes_default);

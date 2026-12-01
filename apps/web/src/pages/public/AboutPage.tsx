@@ -14,7 +14,7 @@ export function AboutPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">
           {t('about.badge')}
         </span>
-        <h1 className="text-4xl sm:text-5xl font-heading font-black text-gray-950 tracking-tight">
+        <h1 className="page-title text-4xl sm:text-5xl font-heading font-bold text-gray-950 tracking-tight">
           {t('about.title')}
         </h1>
         <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -57,7 +57,7 @@ export function AboutPage() {
 
       {/* Story / Context */}
       <div className="bg-white rounded-4xl p-8 sm:p-12 border border-gray-200/80 shadow-xs space-y-6">
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-gray-950">
+        <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-950">
           Die Philosophie von DeutschWelt Coaching
         </h2>
         <div className="space-y-4 text-sm text-gray-600 leading-relaxed">

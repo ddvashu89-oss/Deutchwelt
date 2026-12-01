@@ -190,10 +190,10 @@ export function SpeakingLabPage() {
     <div className="space-y-8 pb-16">
       {/* 1. HEADER */}
       <div className="space-y-2">
-        <Badge variant="germanRed" className="uppercase font-bold tracking-wider text-[10px]">
+        <Badge variant="germanRed" className="uppercase font-bold tracking-wider text-[11px]">
           Audio & Oral Expression
         </Badge>
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">
           German Speaking Practice Lab
         </h1>
         <p className="text-xs text-dark-muted max-w-2xl leading-relaxed">
@@ -222,7 +222,7 @@ export function SpeakingLabPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${isSelected ? 'bg-mint text-forest-950' : 'bg-gray-100 text-gray-800'}`}>
+                      <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${isSelected ? 'bg-mint text-forest-950' : 'bg-gray-100 text-gray-800'}`}>
                         {p.level}
                       </span>
                       <span className={`text-[11px] ${isSelected ? 'text-emerald-100/70' : 'text-gray-400'}`}>
@@ -251,7 +251,7 @@ export function SpeakingLabPage() {
                       <Clock className="w-3.5 h-3.5 text-gray-400" /> Ziel-Dauer: {selectedPrompt.minDurationSeconds}–{selectedPrompt.maxDurationSeconds}s
                     </span>
                   </div>
-                  <h2 className="text-2xl font-heading font-black text-gray-950 mt-1">{selectedPrompt.title}</h2>
+                  <h2 className="text-2xl font-heading font-bold text-gray-950 mt-1">{selectedPrompt.title}</h2>
                   <p className="text-sm text-gray-700 mt-2 bg-canvas p-4 rounded-2xl border border-gray-200/80 leading-relaxed">
                     {selectedPrompt.scenario}
                   </p>
@@ -350,7 +350,7 @@ export function SpeakingLabPage() {
                               </div>
                               <div className="text-right">
                                 <span className="text-2xl font-black text-navy">{aiAnalysis.overallScore ?? '—'}{aiAnalysis.overallScore == null ? '' : '%'}</span>
-                                <p className="text-[10px] uppercase font-bold text-emerald-600">Transcript match</p>
+                                <p className="text-[11px] uppercase font-bold text-emerald-600">Transcript match</p>
                               </div>
                             </div>
 
@@ -419,7 +419,7 @@ export function SpeakingLabPage() {
                       <Card key={att.id} className="p-5 border-gray-200">
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-bold text-sm text-navy">{att.prompt?.title || 'Speaking Prompt'}</span>
-                          <Badge variant={att.status === 'GRADED' ? 'success' : 'default'} className="text-[10px]">
+                          <Badge variant={att.status === 'GRADED' ? 'success' : 'default'} className="text-[11px]">
                             {att.status}
                           </Badge>
                         </div>

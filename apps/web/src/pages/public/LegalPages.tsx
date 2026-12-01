@@ -6,7 +6,7 @@ export function PrivacyPolicyPage() {
   const de = language === 'de';
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 bg-white my-8 rounded-3xl border border-gray-200">
-      <h1 className="text-3xl font-extrabold text-navy">Privacy Policy</h1>
+      <h1 className="page-title text-3xl font-extrabold text-navy">Privacy Policy</h1>
       <p className="text-xs text-dark-muted">Last Updated: October 2026</p>
 
       <div className="space-y-6 text-sm text-dark leading-relaxed">
@@ -47,7 +47,7 @@ export function PrivacyPolicyPage() {
 export function TermsOfServicePage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 bg-white my-8 rounded-3xl border border-gray-200">
-      <h1 className="text-3xl font-extrabold text-navy">Terms of Service</h1>
+      <h1 className="page-title text-3xl font-extrabold text-navy">Terms of Service</h1>
       <p className="text-xs text-dark-muted">Last Updated: October 2026</p>
 
       <div className="space-y-6 text-sm text-dark leading-relaxed">
@@ -72,7 +72,7 @@ export function TermsOfServicePage() {
 export function CookieNoticePage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 bg-white my-8 rounded-3xl border border-gray-200">
-      <h1 className="text-3xl font-extrabold text-navy">Cookie Information</h1>
+      <h1 className="page-title text-3xl font-extrabold text-navy">Cookie Information</h1>
       <p className="text-xs text-dark-muted">Last Updated: October 2026</p>
 
       <div className="space-y-6 text-sm text-dark leading-relaxed">

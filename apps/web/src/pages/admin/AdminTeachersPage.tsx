@@ -248,7 +248,7 @@ export function AdminTeachersPage() {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-forest-700">People / Mentors</p>
-          <h1 className="font-heading text-3xl font-black tracking-tight text-gray-950 sm:text-4xl">Manage mentors</h1>
+          <h1 className="page-title font-heading text-3xl font-black tracking-tight text-gray-950 sm:text-4xl">Manage mentors</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">Manage instructor profiles, access, and teaching cohorts in one place.</p>
         </div>
         <Button onClick={() => setIsModalOpen(true)} className="w-full shrink-0 sm:w-auto">
@@ -262,14 +262,14 @@ export function AdminTeachersPage() {
           { label: 'Active mentors', value: activeCount, icon: UserRoundCheck },
           { label: 'Mentors with cohorts', value: assignedCount, icon: BookOpen }
         ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="flex items-center gap-4 rounded-2xl border border-[#e8e3d8] bg-white p-4 shadow-sm sm:p-5">
+          <div key={label} className="flex items-center gap-4 rounded-2xl border border-[#cfdce0] bg-white p-4 shadow-sm sm:p-5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest-50 text-forest-800"><Icon className="h-5 w-5" /></div>
-            <div><p className="text-xs font-semibold text-gray-500">{label}</p><p className="mt-0.5 text-2xl font-black text-gray-950">{loading ? '—' : value}</p></div>
+            <div><p className="text-xs font-semibold text-gray-500">{label}</p><p className="mt-0.5 text-2xl font-bold text-forest-950">{loading ? '—' : value}</p></div>
           </div>
         ))}
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-[#e8e3d8] bg-white shadow-sm" aria-label="Mentor directory">
+      <section className="overflow-hidden rounded-3xl border border-[#cfdce0] bg-white shadow-sm" aria-label="Mentor directory">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div><h2 className="text-lg font-bold text-gray-950">Mentor directory</h2><p className="mt-0.5 text-xs text-gray-500">{filteredTeachers.length} of {teachers.length} mentors</p></div>
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
@@ -297,12 +297,12 @@ export function AdminTeachersPage() {
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-forest-900 text-sm font-bold text-white">{teacher.firstName?.[0]}{teacher.lastName?.[0]}</div>
                     <div className="min-w-0"><h3 className="truncate text-base font-bold text-gray-950">{teacher.firstName} {teacher.lastName}</h3><p className="mt-1 flex items-center gap-1.5 break-all text-xs text-gray-600"><Mail className="h-3.5 w-3.5 shrink-0" />{teacher.email}</p>{teacher.phone && <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-600"><Phone className="h-3.5 w-3.5" />{teacher.phone}</p>}</div>
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${teacher.isActive ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{teacher.isActive ? <UserRoundCheck className="h-3.5 w-3.5" /> : <UserRoundX className="h-3.5 w-3.5" />}{teacher.isActive ? 'Active' : 'Suspended'}</span>
+                  <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold ${teacher.isActive ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{teacher.isActive ? <UserRoundCheck className="h-3.5 w-3.5" /> : <UserRoundX className="h-3.5 w-3.5" />}{teacher.isActive ? 'Active' : 'Suspended'}</span>
                 </div>
                 <div className="mt-5 grid gap-3 rounded-xl bg-[#f7f8f5] p-4 sm:grid-cols-2"><div><p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Qualifications</p><p className="mt-1 text-sm font-medium leading-5 text-gray-900">{teacher.teacherProfile?.qualifications || 'Not added'}</p></div><div><p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Specialization</p><p className="mt-1 text-sm font-medium leading-5 text-gray-900">{teacher.teacherProfile?.specialization || 'Not added'}</p></div></div>
                 {teacher.teacherProfile?.bio && <p className="mt-4 line-clamp-2 text-sm leading-6 text-gray-600">{teacher.teacherProfile.bio}</p>}
                 <div className="mt-5 flex-1 border-t border-gray-100 pt-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="text-xs font-bold uppercase tracking-wide text-gray-600">Assigned cohorts <span className="text-forest-800">({teacher.batches?.length || 0})</span></h4><span className="text-xs text-gray-500">{teacher.totalStudents || 0} students</span></div><div className="flex flex-wrap gap-2">{teacher.batches?.length ? teacher.batches.map((batch: any) => <span key={batch.id} className="inline-flex max-w-full items-center gap-1 rounded-lg border border-forest-100 bg-forest-50 py-1 pl-2.5 pr-1 text-xs font-semibold text-forest-900"><span className="truncate">{batch.name} · {batch.level}</span><button type="button" onClick={() => handleUnassignBatch(teacher.id, batch.id)} aria-label={language === 'de' ? `${batch.name} von ${teacher.firstName} entfernen` : `Remove ${batch.name} from ${teacher.firstName}`} className="rounded-md p-1 text-forest-700 hover:bg-red-50 hover:text-red-700"><X className="h-3.5 w-3.5" /></button></span>) : <p className="text-xs text-gray-400">No cohorts assigned yet.</p>}</div></div>
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4"><Button variant="outline" size="sm" onClick={() => openEditModal(teacher)}><Edit2 className="h-3.5 w-3.5" /> Edit profile</Button><Button variant="outline" size="sm" onClick={() => { setManageTeacher(teacher); setBatchToAssign(batches.find((batch) => !teacher.batches?.some((assigned: any) => assigned.id === batch.id))?.id || ''); }} disabled={!batches.length}><Plus className="h-3.5 w-3.5" /> Assign cohort</Button><div className="hidden flex-1 sm:block" /><button type="button" onClick={() => handleToggleStatus(teacher.id)} className="rounded-full px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100">{teacher.isActive ? 'Suspend access' : 'Restore access'}</button><button type="button" onClick={() => handleDeleteTeacher(teacher.id, `${teacher.firstName} ${teacher.lastName}`)} disabled={deletingId === teacher.id} aria-label={language === 'de' ? `${teacher.firstName} ${teacher.lastName} löschen` : `Delete ${teacher.firstName} ${teacher.lastName}`} className="rounded-full p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></div>
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4"><Button variant="outline" size="sm" onClick={() => openEditModal(teacher)}><Edit2 className="h-3.5 w-3.5" /> Edit profile</Button><Button variant="outline" size="sm" onClick={() => { setManageTeacher(teacher); setBatchToAssign(batches.find((batch) => !teacher.batches?.some((assigned: any) => assigned.id === batch.id))?.id || ''); }} disabled={!batches.length}><Plus className="h-3.5 w-3.5" /> Assign cohort</Button><div className="hidden flex-1 sm:block" /><button type="button" onClick={() => handleToggleStatus(teacher.id)} className="rounded-md px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100">{teacher.isActive ? 'Suspend access' : 'Restore access'}</button><button type="button" onClick={() => handleDeleteTeacher(teacher.id, `${teacher.firstName} ${teacher.lastName}`)} disabled={deletingId === teacher.id} aria-label={language === 'de' ? `${teacher.firstName} ${teacher.lastName} löschen` : `Delete ${teacher.firstName} ${teacher.lastName}`} className="rounded-full p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></div>
               </article>
             ))}
           </div>

@@ -37,7 +37,7 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm transition-opacity"
@@ -51,7 +51,7 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          'relative w-full rounded-2xl bg-white p-6 shadow-2xl transition-all z-10 max-h-[90vh] overflow-y-auto',
+          'relative w-full rounded-t-2xl border-t-4 border-forest-700 bg-white p-4 sm:rounded-xl sm:p-6 shadow-card transition-all z-10 max-h-[90dvh] overflow-y-auto',
           maxWidthStyles[maxWidth]
         )}
       >
@@ -64,7 +64,7 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:text-dark hover:bg-gray-100 transition-colors"
+            className="rounded-lg p-2 text-gray-400 hover:text-dark hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" />
             <span className="sr-only">Close</span>

@@ -170,7 +170,7 @@ export function AdminSettingsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-16">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">Platform Configuration</h1>
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Platform Configuration</h1>
         <p className="text-xs text-dark-muted">Manage global branding, academy parameters, and contact destinations.</p>
       </div>
 
@@ -302,7 +302,7 @@ export function AdminAuditLogsPage() {
   return (
     <div className="space-y-8 pb-16">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">Security & Audit Logs</h1>
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Security & Audit Logs</h1>
         <p className="text-xs text-dark-muted">Historical audit trail of administrative modifications, role changes, and course publications.</p>
       </div>
 

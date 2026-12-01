@@ -1,3 +1,4 @@
+import { eligibility } from './eligibility.js';
 import { randomUUID } from 'node:crypto';
 import { Request, Response, NextFunction } from 'express';
 import { ExamAttemptStatus } from '@prisma/client';
@@ -143,9 +144,10 @@ export async function getStudentExams(req: Request, res: Response, next: NextFun
       include: { batch: { select: { id: true, name: true } }, attempts: { where: { userId: user.id }, orderBy: { attemptNumber: 'desc' }, select: { id: true, attemptNumber: true, status: true, startedAt: true, expiresAt: true, submittedAt: true, percentage: true, passed: true } } }
     });
     const now = new Date();
-    return res.json({ success: true, exams: exams.map(({ questions, ...exam }) => ({
-      ...exam,
-      questionCount: Array.isArray(questions) ? questions.length : 0,
+    return res.json({ success: true, exams: exams.map(exam => ({
+      ...exam, questions: undefined,
+      questionCount: Array.isArray(exam.questions) ? exam.questions.length : 0,
+      eligibility: eligibility(exam, 'ACTIVE', exam.attempts, now),
       available: availability(exam, now),
       latestAttempt: exam.attempts[0] || null,
       attemptsUsed: exam.attempts.length,
@@ -160,15 +162,16 @@ export async function startExam(req: Request, res: Response, next: NextFunction)
     const user = requestUser(req);
     const exam = await studentCanAccessExam(req.params.examId, user.id);
     const now = new Date();
-    if (!availability(exam, now)) throw new AppError('This exam is outside its scheduled availability window.', 403);
-    const existing = await prisma.examAttempt.findFirst({ where: { examId: exam.id, userId: user.id, status: ExamAttemptStatus.IN_PROGRESS }, orderBy: { attemptNumber: 'desc' } });
-    if (existing && existing.expiresAt > now) return res.json({ success: true, attempt: existing, resumed: true });
+    const attempts = await prisma.examAttempt.findMany({ where: { examId: exam.id, userId: user.id }, orderBy: { attemptNumber: 'desc' } });
+    const { action } = eligibility(exam, 'ACTIVE', attempts, now);
+    if (action === 'scheduled' || action === 'closed') throw new AppError('This exam is outside its scheduled availability window.', 403);
+    const existing = attempts.find(attempt => attempt.status === ExamAttemptStatus.IN_PROGRESS);
+    if (action === 'resume') return res.json({ success: true, attempt: existing, resumed: true });
     if (existing) await finishAttempt(existing.id, exam);
-    const attempts = await prisma.examAttempt.count({ where: { examId: exam.id, userId: user.id } });
-    if (attempts >= exam.maxAttempts) throw new AppError('You have used all attempts for this exam.', 409);
+    if (action !== 'start') throw new AppError('You have used all attempts for this exam.', 409);
     const expiresAt = new Date(now.getTime() + exam.durationMinutes * 60_000);
     if (exam.closesAt && expiresAt > exam.closesAt) expiresAt.setTime(new Date(exam.closesAt).getTime());
-    const attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
+    const attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts.length + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
     return res.status(201).json({ success: true, attempt, resumed: false });
   } catch (error) { next(error); }
 }
@@ -183,8 +186,9 @@ export async function getExamAttempt(req: Request, res: Response, next: NextFunc
       await finishAttempt(attempt.id, attempt.exam);
       attempt = await prisma.examAttempt.findUnique({ where: { id: attempt.id }, include: { exam: { include: { batch: { select: { id: true, name: true } } } } } }) as any;
     }
-    const { answerKey: _hidden, ...exam } = attempt.exam as any;
-    return res.json({ success: true, attempt, exam: { ...exam, questions: safeQuestions(asQuestions(exam.questions)) } });
+    const { exam, ...record } = attempt;
+    await studentCanAccessExam(exam.id, user.id);
+    return res.json({ success: true, attempt: record, exam: { ...exam, questions: safeQuestions(asQuestions(exam.questions)) } });
   } catch (error) { next(error); }
 }
 
@@ -221,7 +225,10 @@ export async function submitExam(req: Request, res: Response, next: NextFunction
     const user = requestUser(req);
     const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
     if (!attempt || attempt.userId !== user.id) throw new AppError('Exam attempt not found.', 404);
-    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) return res.json({ success: true, attempt });
+    if (attempt.status !== ExamAttemptStatus.IN_PROGRESS) {
+      const { exam: _exam, ...record } = attempt;
+      return res.json({ success: true, attempt: record });
+    }
     const updated = await finishAttempt(attempt.id, attempt.exam);
     return res.json({ success: true, attempt: updated });
   } catch (error) { next(error); }
@@ -314,5 +321,29 @@ export async function gradeTeacherExamAttempt(req: Request, res: Response, next:
       teacherFeedback: typeof req.body?.teacherFeedback === 'string' ? req.body.teacherFeedback.slice(0, 4000) : null
     } });
     return res.json({ success: true, attempt: updated });
+  } catch (error) { next(error); }
+}
+
+export async function getExamOverview(req: Request, res: Response, next: NextFunction) {
+  try {
+    requireDatabase();
+    const userId = req.params.studentId;
+    const student = await prisma.user.findFirst({ where: { id: userId, role: UserRole.STUDENT }, select: { id: true } });
+    if (!student) throw new AppError('Student not found.', 404);
+    const [memberships, exams] = await Promise.all([
+      prisma.batchMembership.findMany({ where: { userId }, select: { status: true, batch: { select: { id: true, name: true } } } }),
+      prisma.exam.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true, title: true, status: true, opensAt: true, closesAt: true, maxAttempts: true,
+          batch: { select: { id: true, name: true } },
+          attempts: { where: { userId }, select: { status: true, expiresAt: true } }
+        }
+      })
+    ]);
+    const now = new Date();
+    return res.json({ memberships, exams: exams.map(exam => ({
+      ...exam, attempts: undefined, ...eligibility(exam, memberships.find(m => m.batch.id === exam.batch.id)?.status, exam.attempts, now)
+    })) });
   } catch (error) { next(error); }
 }

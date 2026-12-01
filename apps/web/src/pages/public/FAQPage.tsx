@@ -42,7 +42,7 @@ export function FAQPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
       <div className="text-center space-y-3">
         <Badge variant="default" className="uppercase font-bold tracking-wider">Help & Guidance</Badge>
-        <h1 className="text-4xl font-extrabold text-navy">Frequently Asked Questions</h1>
+        <h1 className="page-title text-4xl font-extrabold text-navy">Frequently Asked Questions</h1>
         <p className="text-base text-dark-muted">
           Everything you need to know about DeutschWelt courses, examinations, and methodology.
         </p>
@@ -70,7 +70,7 @@ export function FAQPage() {
               className="w-full flex items-center justify-between p-5 text-left font-bold text-navy hover:text-germanRed transition-colors"
             >
               <div className="pr-4">
-                <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
                   {faq.category}
                 </span>
                 <span>{faq.q}</span>

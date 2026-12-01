@@ -4,14 +4,14 @@ import { cn } from '../../lib/utils.js';
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-3xl border border-gray-200/80 bg-white text-gray-900 shadow-xs hover:shadow-card transition-all', className)}
+      className={cn('rounded-xl border border-forest-200 bg-white text-dark shadow-subtle', className)}
       {...props}
     />
   );
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-1 border-t-2 border-forest-600 px-4 pb-3 pt-4 sm:px-6', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
@@ -23,9 +23,9 @@ export function CardDescription({ className, ...props }: HTMLAttributes<HTMLPara
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('p-6 pt-0', className)} {...props} />;
+  return <div className={cn('px-4 pb-5 pt-2 sm:px-6', className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex items-center p-6 pt-0', className)} {...props} />;
+  return <div className={cn('flex items-center px-4 pb-5 pt-2 sm:px-6', className)} {...props} />;
 }

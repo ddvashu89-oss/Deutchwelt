@@ -286,7 +286,7 @@ export function TeacherMaterialsPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold text-navy tracking-tight">Class Lectures & Study Materials</h1>
+          <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Class Lectures & Study Materials</h1>
           <p className="text-xs text-dark-muted">Upload video lessons, practice worksheets, and broadcast announcements to your assigned cohorts.</p>
         </div>
 
@@ -393,11 +393,11 @@ export function TeacherMaterialsPage() {
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2.5 py-0.5 rounded bg-navy text-white text-[10px] font-black uppercase">
+                            <span className="px-2.5 py-0.5 rounded bg-navy text-white text-[11px] font-black uppercase">
                               {lec.level || 'A1'}
                             </span>
                             {lec.fileSize && (
-                              <span className="flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                              <span className="flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                                 <FileVideo className="w-3 h-3 text-blue-600" /> {lec.fileSize}
                               </span>
                             )}
@@ -407,7 +407,7 @@ export function TeacherMaterialsPage() {
                               <Radio className="w-3 h-3 text-germanRed" /> Live Session
                             </span>
                           ) : (
-                            <Badge variant="secondary" className="text-[10px]">
+                            <Badge variant="secondary" className="text-[11px]">
                               {(lec.videoUrl?.startsWith('/uploads/') || lec.videoUrl?.startsWith('/api/v1/files/')) ? 'Uploaded Video' : 'Video Lesson'}
                             </Badge>
                           )}
@@ -490,10 +490,10 @@ export function TeacherMaterialsPage() {
                     <div key={mat.id} className="p-6 rounded-3xl bg-white border border-gray-200 shadow-subtle flex flex-col justify-between space-y-4">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-black uppercase">
+                          <span className="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-black uppercase">
                             {mat.fileType || 'PDF'}
                           </span>
-                          <span className="text-[10px] text-gray-400 font-bold">{mat.fileSize || '1.0 MB'}</span>
+                          <span className="text-[11px] text-gray-400 font-bold">{mat.fileSize || '1.0 MB'}</span>
                         </div>
 
                         <div>
@@ -505,7 +505,7 @@ export function TeacherMaterialsPage() {
                           {mat.description || 'Downloadable study material for Goethe exam preparation.'}
                         </p>
 
-                        <Badge variant="outline" className="text-[10px] uppercase font-bold">
+                        <Badge variant="outline" className="text-[11px] uppercase font-bold">
                           {mat.category.replace('_', ' ')}
                         </Badge>
                       </div>
@@ -555,7 +555,7 @@ export function TeacherMaterialsPage() {
                     <div key={anc.id} className="p-6 rounded-3xl bg-white border border-gray-200 shadow-subtle space-y-2">
                       <div className="flex items-start justify-between">
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-germanRed">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-germanRed">
                             {anc.batch?.name || 'Class Batch'}
                           </span>
                           <h3 className="text-base font-bold text-navy mt-0.5">{anc.title}</h3>
@@ -787,14 +787,14 @@ export function TeacherMaterialsPage() {
                   <button
                     type="button"
                     onClick={() => setLectureMeetingUrl('https://meet.google.com/')}
-                    className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 hover:bg-emerald-100"
+                    className="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 hover:bg-emerald-100"
                   >
                     Google Meet
                   </button>
                   <button
                     type="button"
                     onClick={() => setLectureMeetingUrl('https://zoom.us/j/')}
-                    className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold border border-blue-200 hover:bg-blue-100"
+                    className="text-[11px] px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold border border-blue-200 hover:bg-blue-100"
                   >
                     Zoom
                   </button>

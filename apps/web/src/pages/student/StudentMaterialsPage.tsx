@@ -80,8 +80,8 @@ export function StudentMaterialsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-3xl font-extrabold text-navy tracking-tight">Class Lectures & Study Files</h1>
-            <Badge variant="outline" className="text-[10px] font-bold text-navy">Teacher Shared Resources</Badge>
+            <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Class Lectures & Study Files</h1>
+            <Badge variant="outline" className="text-[11px] font-bold text-navy">Teacher Shared Resources</Badge>
           </div>
           <p className="text-xs text-dark-muted">
             Access recorded lessons, live coaching links, grammar cheat sheets, and practice worksheets uploaded by your instructor.
@@ -142,11 +142,11 @@ export function StudentMaterialsPage() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded bg-navy text-white text-[10px] font-black uppercase">
+                        <span className="px-2.5 py-0.5 rounded bg-navy text-white text-[11px] font-black uppercase">
                           {lec.level || 'A1'}
                         </span>
                         {lec.fileSize && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                             <FileVideo className="w-3 h-3 text-blue-600" /> {lec.fileSize}
                           </span>
                         )}
@@ -156,7 +156,7 @@ export function StudentMaterialsPage() {
                           <Radio className="w-3 h-3 text-germanRed" /> Live Session
                         </span>
                       ) : lec.meetingUrl ? (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                           lec.meetingUrl.includes('meet.google.com')
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : lec.meetingUrl.includes('zoom.us')
@@ -166,7 +166,7 @@ export function StudentMaterialsPage() {
                           {lec.meetingUrl.includes('meet.google.com') ? 'Google Meet' : lec.meetingUrl.includes('zoom.us') ? 'Zoom' : 'Live Room'}
                         </span>
                       ) : (
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-[11px]">
                           {(lec.videoUrl?.startsWith('/uploads/') || lec.videoUrl?.startsWith('/api/v1/files/')) ? 'Uploaded Video' : 'On-Demand Video'}
                         </Badge>
                       )}
@@ -247,10 +247,10 @@ export function StudentMaterialsPage() {
                 <div key={mat.id} className="p-6 rounded-3xl bg-white border border-gray-200 shadow-subtle flex flex-col justify-between space-y-4">
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-black uppercase">
+                      <span className="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-black uppercase">
                         {mat.fileType || 'PDF'}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold">{mat.fileSize || '1.0 MB'}</span>
+                      <span className="text-[11px] text-gray-400 font-bold">{mat.fileSize || '1.0 MB'}</span>
                     </div>
 
                     <div>
@@ -262,7 +262,7 @@ export function StudentMaterialsPage() {
                       {mat.description || 'Downloadable study material for Goethe exam preparation.'}
                     </p>
 
-                    <Badge variant="outline" className="text-[10px] uppercase font-bold">
+                    <Badge variant="outline" className="text-[11px] uppercase font-bold">
                       {mat.category.replace('_', ' ')}
                     </Badge>
                   </div>
@@ -305,7 +305,7 @@ export function StudentMaterialsPage() {
                 <div key={anc.id} className="p-6 rounded-3xl bg-white border border-gray-200 shadow-subtle space-y-2">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-germanRed">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-germanRed">
                         {anc.teacherName} • {anc.batchName}
                       </span>
                       <h3 className="text-base font-bold text-navy mt-0.5">{anc.title}</h3>

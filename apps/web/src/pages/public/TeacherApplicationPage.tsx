@@ -90,12 +90,12 @@ export function TeacherApplicationPage() {
         <div className="absolute -right-28 -top-32 h-96 w-96 rounded-full bg-mint/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:px-8">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-white/5 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-mint"><Globe2 className="h-4 w-4" />{text.badge}</p>
-            <h1 className="mt-5 max-w-3xl font-heading text-4xl font-black leading-tight tracking-tight sm:text-5xl">{text.title}</h1>
+            <p className="inline-flex items-center gap-2 rounded-md border border-mint/30 bg-white/5 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-mint"><Globe2 className="h-4 w-4" />{text.badge}</p>
+            <h1 className="page-title mt-5 max-w-3xl font-heading text-4xl font-black leading-tight tracking-tight sm:text-5xl">{text.title}</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">{text.intro}</p>
             <Link to="/about" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-mint hover:text-white">{language === 'de' ? 'DeutschWelt kennenlernen' : 'Meet DeutschWelt'} <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-sm sm:p-7">
+          <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-card backdrop-blur-sm sm:p-7">
             <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-forest-950"><BookOpenCheck className="h-5 w-5" /></div><div><p className="font-bold">{language === 'de' ? 'Unser Auswahlprozess' : 'Our selection process'}</p><p className="text-xs text-white/55">{language === 'de' ? 'Transparent und persönlich' : 'Thoughtful and personal'}</p></div></div>
             <ol className="space-y-4">
               {text.steps.map((step, index) => <li key={step} className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-mint/30 text-xs font-black text-mint">0{index + 1}</span><span className="text-sm font-medium text-white/85">{step}</span>{index < 3 && <span className="sr-only">{language === 'de' ? 'Dann' : 'Then'}</span>}</li>)}
@@ -121,17 +121,17 @@ export function TeacherApplicationPage() {
           </div>
         </aside>
 
-        <section className="order-1 rounded-3xl border border-gray-200 bg-white p-5 shadow-xl shadow-forest-950/5 sm:p-8 lg:order-2">
+        <section className="order-1 rounded-3xl border border-gray-200 bg-white p-5 shadow-card shadow-forest-950/5 sm:p-8 lg:order-2">
           {submitted ? (
             <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-700"><CheckCircle2 className="h-8 w-8" /></div>
-              <h2 className="mt-5 font-heading text-2xl font-black text-gray-950">{text.successTitle}</h2>
+              <h2 className="mt-5 font-heading text-2xl font-bold text-forest-950">{text.successTitle}</h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-gray-600">{text.successText}</p>
               <Button className="mt-6" onClick={() => { setSubmitted(false); setCv(null); setCertificates([]); }}>{text.another}</Button>
             </div>
           ) : (
             <>
-              <div className="mb-7 border-b border-gray-100 pb-5"><p className="text-xs font-bold uppercase tracking-[0.15em] text-forest-800">{language === 'de' ? 'Bewerbung' : 'Application'}</p><h2 className="mt-1 font-heading text-2xl font-black text-gray-950">{text.formTitle}</h2><p className="mt-2 text-sm text-gray-500">{text.formHint}</p></div>
+              <div className="mb-7 border-b border-gray-100 pb-5"><p className="text-xs font-bold uppercase tracking-[0.15em] text-forest-800">{language === 'de' ? 'Bewerbung' : 'Application'}</p><h2 className="mt-1 font-heading text-2xl font-bold text-forest-950">{text.formTitle}</h2><p className="mt-2 text-sm text-gray-500">{text.formHint}</p></div>
               {error && <p role="alert" className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p>}
               <form onSubmit={submit} className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -149,8 +149,8 @@ export function TeacherApplicationPage() {
                 <Textarea label={text.motivation} required minLength={20} maxLength={5000} rows={5} helperText={text.motivationHint} value={form.motivation} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => update('motivation', event.target.value)} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4"><span className="flex items-center gap-2 text-sm font-bold text-gray-800"><UploadCloud className="h-4 w-4 text-forest-800" />{text.cv}</span><span className="mt-1 block text-xs text-gray-500">{text.uploadHint}</span><input required type="file" accept={accept} onChange={event => setCv(event.target.files?.[0] || null)} className="mt-3 block w-full text-xs text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-forest-900 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white" />{cv && <span className="mt-2 block truncate text-xs font-semibold text-forest-900">{cv.name}</span>}</label>
-                  <label className="block rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4"><span className="flex items-center gap-2 text-sm font-bold text-gray-800"><FileText className="h-4 w-4 text-forest-800" />{text.certs}</span><span className="mt-1 block text-xs text-gray-500">{text.uploadHint}</span><input type="file" multiple accept={accept} onChange={event => setCertificates(Array.from(event.target.files || []).slice(0, 3))} className="mt-3 block w-full text-xs text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-gray-200 file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-800" />{certificates.length > 0 && <span className="mt-2 block text-xs font-semibold text-forest-900">{certificates.length} {language === 'de' ? 'Datei(en) ausgewählt' : 'file(s) selected'}</span>}</label>
+                  <label className="block rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4"><span className="flex items-center gap-2 text-sm font-bold text-gray-800"><UploadCloud className="h-4 w-4 text-forest-800" />{text.cv}</span><span className="mt-1 block text-xs text-gray-500">{text.uploadHint}</span><input required type="file" accept={accept} onChange={event => setCv(event.target.files?.[0] || null)} className="mt-3 block w-full text-xs text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-forest-900 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white" />{cv && <span className="mt-2 block truncate text-xs font-semibold text-forest-900">{cv.name}</span>}</label>
+                  <label className="block rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4"><span className="flex items-center gap-2 text-sm font-bold text-gray-800"><FileText className="h-4 w-4 text-forest-800" />{text.certs}</span><span className="mt-1 block text-xs text-gray-500">{text.uploadHint}</span><input type="file" multiple accept={accept} onChange={event => setCertificates(Array.from(event.target.files || []).slice(0, 3))} className="mt-3 block w-full text-xs text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-200 file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-800" />{certificates.length > 0 && <span className="mt-2 block text-xs font-semibold text-forest-900">{certificates.length} {language === 'de' ? 'Datei(en) ausgewählt' : 'file(s) selected'}</span>}</label>
                 </div>
 
                 <label className="flex items-start gap-3 rounded-2xl bg-[#f6f7f3] p-4 text-sm leading-6 text-gray-600"><input type="checkbox" required checked={form.consentToPrivacy} onChange={event => update('consentToPrivacy', event.target.checked)} className="mt-1 h-4 w-4 rounded border-gray-300 accent-forest-900" /><span>{text.consent} <Link to="/privacy" className="font-bold text-forest-900 underline underline-offset-2">{language === 'de' ? 'Datenschutzerklärung' : 'Privacy Policy'}</Link>.</span></label>

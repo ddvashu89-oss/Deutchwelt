@@ -78,7 +78,7 @@ export function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-12 space-y-8 animate-pulse font-sans">
+      <div className="course-page max-w-5xl space-y-8 animate-pulse font-sans">
         <Skeleton className="h-6 w-48 rounded-full" />
         <Skeleton className="h-64 w-full rounded-4xl" />
         <Skeleton className="h-96 w-full rounded-4xl" />
@@ -90,7 +90,7 @@ export function CourseDetailPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4 font-sans">
         <BookOpen className="w-16 h-16 text-gray-400 mx-auto" />
-        <h2 className="text-2xl font-heading font-black text-gray-950">Kurs nicht gefunden</h2>
+        <h2 className="text-2xl font-heading font-bold text-gray-950">Kurs nicht gefunden</h2>
         <p className="text-sm text-gray-500">Der angeforderte Deutschkurs existiert nicht oder wurde verschoben.</p>
         <Link to="/courses">
           <button className="px-6 py-2.5 rounded-full bg-forest-900 text-white font-bold text-xs shadow-md">
@@ -104,7 +104,7 @@ export function CourseDetailPage() {
   const firstLesson = course.units?.[0]?.lessons?.[0];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 font-sans">
+    <div className="course-page max-w-5xl space-y-5 sm:space-y-7 font-sans">
       {/* Breadcrumb */}
       <div className="flex items-center text-xs text-gray-500 gap-1.5">
         <Link to="/" className="hover:text-gray-950">Home</Link>
@@ -115,7 +115,7 @@ export function CourseDetailPage() {
       </div>
 
       {/* Hero Card */}
-      <div className="bg-white rounded-4xl p-8 sm:p-10 border border-gray-200/80 shadow-xs space-y-6">
+      <div className="course-panel space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="px-3.5 py-1.5 rounded-full bg-forest-900 text-mint text-xs font-black tracking-wider">
@@ -133,7 +133,7 @@ export function CourseDetailPage() {
         </div>
 
         <div>
-          <h1 className="text-3xl sm:text-4xl font-heading font-black text-gray-950 tracking-tight">
+          <h1 className="page-title text-3xl sm:text-4xl font-heading font-bold text-gray-950 tracking-tight">
             {course.title}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-2 leading-relaxed">
@@ -160,7 +160,7 @@ export function CourseDetailPage() {
               <strong>Testmodus aktiv:</strong> Kursgebühren (€299) werden zu Testzwecken automatisch erlassen.
             </span>
           </div>
-          <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0 self-start sm:self-auto border border-amber-200">
+          <span className="text-[11px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0 self-start sm:self-auto border border-amber-200">
             Sandbox Aktiv
           </span>
         </div>}
@@ -170,7 +170,7 @@ export function CourseDetailPage() {
           {isEnrolled ? (
             firstLesson ? (
               <Link to={`/lessons/${firstLesson.id}`}>
-                <button className="px-8 py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-lg transition-all">
+                <button className="max-w-full justify-center px-4 sm:px-6 py-3 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-lg transition-all">
                   <PlayCircle className="w-4 h-4 text-mint" />
                   <span>Kurs starten / Lektion fortsetzen</span>
                 </button>
@@ -180,7 +180,7 @@ export function CourseDetailPage() {
             <button
               onClick={handleEnroll}
               disabled={enrolling}
-              className="px-8 py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
+              className="max-w-full justify-center px-4 sm:px-6 py-3 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
             >
               <span>{enrolling ? 'Wird freigeschaltet...' : 'Jetzt kostenlos einschreiben'}</span>
               <ArrowRight className="w-4 h-4 text-mint" />
@@ -192,13 +192,13 @@ export function CourseDetailPage() {
 
       {/* Curriculum Units & Lessons */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-heading font-black text-gray-950 tracking-tight">
+        <h2 className="text-2xl font-heading font-bold text-gray-950 tracking-tight">
           Lehrplan & Lektionen
         </h2>
 
         <div className="space-y-4">
           {course.units?.map((unit: any, idx: number) => (
-            <div key={unit.id} className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/80 shadow-xs space-y-4">
+            <div key={unit.id} className="course-panel space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-forest-700">
@@ -224,7 +224,7 @@ export function CourseDetailPage() {
                 {unit.lessons?.map((lesson: any, lIdx: number) => (
                   <div
                     key={lesson.id}
-                    className="p-3.5 rounded-2xl bg-gray-50/70 border border-gray-100 flex items-center justify-between gap-3 hover:bg-gray-100/70 transition-colors"
+                    className="p-3.5 rounded-2xl bg-gray-50/70 border border-gray-100 flex flex-wrap items-center justify-between gap-2 sm:gap-3 hover:bg-gray-100/70 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-7 h-7 rounded-full bg-forest-100 text-forest-900 font-bold text-xs flex items-center justify-center shrink-0">
@@ -247,7 +247,7 @@ export function CourseDetailPage() {
                         Starten →
                       </Link>
                     ) : (
-                      <Lock className="w-4 h-4 text-gray-400 shrink-0 mr-2" />
+                      <Lock className="w-4 h-4 text-gray-400 shrink-0" />
                     )}
                   </div>
                 ))}

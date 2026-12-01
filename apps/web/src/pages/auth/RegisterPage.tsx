@@ -85,7 +85,7 @@ export function RegisterPage() {
         <div className="flex justify-center">
           <Logo size="lg" />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-gray-950 tracking-tight pt-2">
+        <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-950 tracking-tight pt-2">
           {t('reg.title')}
         </h2>
         <p className="text-xs text-gray-500 max-w-sm mx-auto font-medium">
@@ -94,7 +94,7 @@ export function RegisterPage() {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-2xl">
-        <div className="bg-white py-7 px-5 shadow-xl sm:rounded-4xl sm:px-10 sm:py-9 border border-gray-200/80 space-y-6">
+        <div className="bg-white py-7 px-5 shadow-card sm:rounded-4xl sm:px-10 sm:py-9 border border-gray-200/80 space-y-6">
           {/* Content Gate Alert */}
           {isContentGate && (
             <div className="p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl flex items-start gap-3 shadow-sm">
@@ -236,17 +236,17 @@ export function RegisterPage() {
 
               <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-5">
                 {step > 0 ? (
-                  <button type="button" onClick={goToPreviousStep} className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700">
+                  <button type="button" onClick={goToPreviousStep} className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm font-bold text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700">
                     <ChevronLeft className="h-4 w-4" /> Back
                   </button>
                 ) : <span />}
 
                 {step < registrationSteps.length - 1 ? (
-                  <button type="button" onClick={goToNextStep} className="inline-flex items-center justify-center gap-2 rounded-full bg-forest-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-forest-800 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2">
+                  <button type="button" onClick={goToNextStep} className="inline-flex items-center justify-center gap-2 rounded-md bg-forest-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-forest-800 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2">
                     Continue <ArrowRight className="h-4 w-4 text-mint" />
                   </button>
                 ) : (
-                  <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-full bg-forest-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-forest-800 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2">
+                  <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-md bg-forest-900 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-forest-800 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2">
                     <span>{isSubmitting ? 'Creating account…' : t('reg.submit')}</span>
                     <ArrowRight className="h-4 w-4 text-mint" />
                   </button>

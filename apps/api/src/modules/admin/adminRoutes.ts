@@ -50,6 +50,8 @@ import {
   updateTeacherApplication
 } from '../teacherApplications/teacherApplicationController.js';
 
+import { getExamOverview } from '../exams/examController.js';
+
 const router = Router();
 
 router.use(requireAuth);
@@ -57,6 +59,7 @@ router.use(requireRole(UserRole.ADMIN));
 
 // Analytics
 router.get('/analytics', getAdminAnalytics);
+router.get('/exam-overview/:studentId', getExamOverview);
 
 // Students CRUD
 router.get('/students', getStudents);

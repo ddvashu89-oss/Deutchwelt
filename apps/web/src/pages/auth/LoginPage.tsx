@@ -53,7 +53,7 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f4f2ec] font-sans text-gray-950">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(#144e3d14 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(#244f7814 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
       <header className="relative z-10 mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:py-7">
         <Logo size="md" />
@@ -66,24 +66,24 @@ export function LoginPage() {
       </header>
 
       <main className="relative z-10 mx-auto grid max-w-[1320px] overflow-hidden rounded-[28px] bg-white shadow-[0_28px_90px_-42px_rgba(9,36,28,0.42)] ring-1 ring-forest-950/10 lg:min-h-[720px] lg:grid-cols-[1.05fr_0.95fr] lg:rounded-[36px] xl:min-h-[760px]">
-        <section className="relative isolate flex min-h-[365px] flex-col justify-between overflow-hidden bg-forest-950 p-7 text-white sm:min-h-[430px] sm:p-10 lg:min-h-full lg:p-12" aria-label={t('login.journeyLabel')}>
+        <section className="order-2 lg:order-1 relative isolate flex min-h-[365px] flex-col justify-between overflow-hidden bg-forest-950 p-7 text-white sm:min-h-[430px] sm:p-10 lg:min-h-full lg:p-12" aria-label={t('login.journeyLabel')}>
           <img src="/german-hero.jpg" alt="" className="absolute inset-0 -z-30 h-full w-full object-cover object-center" />
           <div className="absolute inset-0 -z-20 bg-gradient-to-b from-forest-950/85 via-forest-950/45 to-forest-950/95" />
           <div className="absolute -right-32 top-20 -z-10 h-96 w-96 rounded-full bg-mint/20 blur-3xl" aria-hidden="true" />
           <div className="flex items-start justify-between gap-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] backdrop-blur-md sm:text-xs">
+            <span className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] backdrop-blur-md sm:text-xs">
               <Sparkles className="h-3.5 w-3.5 text-mint" aria-hidden="true" />{t('login.journeyLabel')}
             </span>
             <span className="text-xs font-semibold tracking-[0.2em] text-white/70">{String(levels.indexOf(selectedLevel) + 1).padStart(2, '0')} / 04</span>
           </div>
           <div className="max-w-xl py-7 sm:py-12">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-mint">{t('login.welcomeBack')}</p>
-            <h1 className="max-w-lg font-heading text-[clamp(2.4rem,5vw,4.5rem)] font-black leading-[1.05] tracking-tight text-white">{t('login.heroTitle')}</h1>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-mint">{t('login.welcomeBack')}</p>
+            <h1 className="page-title max-w-lg font-heading text-[clamp(2.4rem,5vw,4.5rem)] font-black leading-[1.05] tracking-tight text-white">{t('login.heroTitle')}</h1>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-white/80 sm:text-base">{t('login.heroDescription')}</p>
           </div>
           <div className="rounded-[22px] border border-white/20 bg-white/10 p-4 backdrop-blur-xl sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">{t('login.explorePath')}</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">{t('login.explorePath')}</span>
               <span className="text-xs font-bold text-mint" aria-live="polite">{selectedLevel}</span>
             </div>
             <div className="grid grid-cols-4 gap-2" role="group" aria-label={t('login.explorePath')}>
@@ -97,9 +97,9 @@ export function LoginPage() {
           </div>
         </section>
 
-        <section className="flex flex-col justify-center bg-[#fffefa] px-6 py-12 sm:px-12 lg:px-[clamp(2.5rem,5vw,5.5rem)] lg:py-16" aria-labelledby="login-heading">
+        <section className="order-1 lg:order-2 flex flex-col justify-center bg-[#fffffc] px-6 py-12 sm:px-12 lg:px-[clamp(2.5rem,5vw,5.5rem)] lg:py-16" aria-labelledby="login-heading">
           <div className="mx-auto w-full max-w-md">
-            <span className="inline-flex rounded-full bg-forest-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-forest-800 ring-1 ring-forest-100">{t('login.memberAccess')}</span>
+            <span className="inline-flex rounded-md bg-forest-50 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-800 ring-1 ring-forest-100">{t('login.memberAccess')}</span>
             <h2 id="login-heading" className="mt-5 font-heading text-3xl font-black tracking-tight text-forest-950 sm:text-[2.6rem]">{t('login.title')}</h2>
             <p className="mt-3 text-sm leading-relaxed text-gray-600">{t('login.subtitle')}</p>
 

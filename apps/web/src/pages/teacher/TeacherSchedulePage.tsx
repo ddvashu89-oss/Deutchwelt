@@ -52,7 +52,7 @@ export function TeacherSchedulePage() {
   };
 
   return <div className="mx-auto max-w-5xl space-y-6 pb-16">
-    <header className="rounded-3xl border border-[#e8e3d8] bg-[#fffefa] p-6"><p className="text-xs font-bold uppercase tracking-widest text-germanRed">Teacher workspace</p><h1 className="mt-2 text-3xl font-extrabold text-navy">Class schedule & attendance</h1><p className="mt-1 text-sm text-dark-muted">Schedule batch sessions and record attendance against the enrolled student roster.</p></header>
+    <header className="rounded-3xl border border-[#cfdce0] bg-[#fffffc] p-6"><p className="text-xs font-bold uppercase tracking-widest text-germanRed">Teacher workspace</p><h1 className="page-title mt-2 text-3xl font-extrabold text-navy">Class schedule & attendance</h1><p className="mt-1 text-sm text-dark-muted">Schedule batch sessions and record attendance against the enrolled student roster.</p></header>
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}{error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
     <section className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 font-bold text-navy">Schedule a live class</h2><form className="grid gap-3 sm:grid-cols-2" onSubmit={createClass}>
       <select required value={form.batchId} onChange={event => setForm({ ...form, batchId: event.target.value })} className="h-11 rounded-xl border border-gray-300 bg-white px-3 text-sm"><option value="">Select batch</option>{batches.map(batch => <option key={batch.id} value={batch.id}>{batch.name} · {batch.level}</option>)}</select>

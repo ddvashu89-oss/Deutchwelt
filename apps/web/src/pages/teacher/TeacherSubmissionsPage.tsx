@@ -84,10 +84,10 @@ export function TeacherSubmissionsPage() {
     <div className="space-y-8 pb-16">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Badge variant="default" className="uppercase font-bold tracking-wider text-[10px]">
+          <Badge variant="default" className="uppercase font-bold tracking-wider text-[11px]">
             Faculty Grading Suite
           </Badge>
-          <h1 className="text-3xl font-extrabold text-navy tracking-tight mt-1">
+          <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight mt-1">
             Student Submissions Review Queue
           </h1>
           <p className="text-xs text-dark-muted">

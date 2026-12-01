@@ -60,11 +60,11 @@ export function SandboxBanner() {
     }`}>
       <div className="flex items-center gap-2 overflow-hidden">
         {isSandbox ? (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-extrabold text-[10px] uppercase tracking-wider border border-amber-500/30 shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-extrabold text-[11px] uppercase tracking-wider border border-amber-500/30 shrink-0">
             <Beaker className="w-3 h-3 text-amber-400" /> Sandbox Testbed
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold text-[10px] uppercase tracking-wider border border-emerald-500/30 shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold text-[11px] uppercase tracking-wider border border-emerald-500/30 shrink-0">
             <ShieldCheck className="w-3 h-3 text-emerald-400" /> Secure Production
           </span>
         )}

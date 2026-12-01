@@ -52,7 +52,7 @@ export function AdminEnquiriesPage() {
   return (
     <div className="space-y-8 pb-16">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">Admissions Enquiries</h1>
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Admissions Enquiries</h1>
         <p className="text-xs text-dark-muted">Prospective student inquiries submitted through the public website.</p>
       </div>
 
@@ -74,9 +74,9 @@ export function AdminEnquiriesPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-bold text-base text-navy">{enq.name}</span>
-                    <Badge variant="outline" className="text-[10px]">Target: {enq.level}</Badge>
-                    <Badge variant={enq.priority === 'HIGH' ? 'germanRed' : 'outline'} className="text-[10px]">{enq.priority || 'NORMAL'} priority</Badge>
-                    <Badge variant={enq.status === 'NEW' ? 'germanRed' : enq.status === 'CONTACTED' ? 'warning' : 'success'} className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">Target: {enq.level}</Badge>
+                    <Badge variant={enq.priority === 'HIGH' ? 'germanRed' : 'outline'} className="text-[11px]">{enq.priority || 'NORMAL'} priority</Badge>
+                    <Badge variant={enq.status === 'NEW' ? 'germanRed' : enq.status === 'CONTACTED' ? 'warning' : 'success'} className="text-[11px]">
                       {enq.status}
                     </Badge>
                   </div>

@@ -31,30 +31,33 @@ export function CoursesPage() {
   }, []);
 
   useEffect(() => {
+    let current = true;
+    setLoading(true);
     async function loadCourses() {
       try {
         const query = selectedLevel !== 'ALL' ? { level: selectedLevel } : undefined;
         const res: any = await api.get('/courses', query);
-        if (res.success) {
+        if (current && res.success) {
           setCourses(res.courses);
         }
       } catch (e) {
         console.error('Error fetching courses:', e);
       } finally {
-        setLoading(false);
+        if (current) setLoading(false);
       }
     }
     loadCourses();
+    return () => { current = false; };
   }, [selectedLevel]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 font-sans">
+    <div className="course-page max-w-7xl space-y-5 sm:space-y-7">
       {/* Header */}
       <div className="max-w-3xl space-y-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">
+        <span className="inline-flex text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">
           {t('courses.badge')}
         </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-gray-950 tracking-tight">
+        <h1 className="page-title text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-gray-950 tracking-tight">
           {t('courses.title')}
         </h1>
         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -70,21 +73,24 @@ export function CoursesPage() {
               <strong>Testbetrieb aktiv:</strong> Alle Kurseinschreibungen können im Testmodus kostenfrei ohne Zahlungsdaten freigeschaltet werden.
             </span>
           </div>
-          <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0 self-start sm:self-auto border border-amber-200">
+          <span className="text-[11px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0 self-start sm:self-auto border border-amber-200">
             Sandbox Modus
           </span>
         </div>
       )}
 
+      <div className="catalogue-layout">
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-gray-200/80">
-        <span className="text-xs font-bold uppercase text-gray-400 mr-2 flex items-center gap-1 shrink-0">
+      <div className="catalogue-filters">
+        <span className="text-xs font-bold uppercase text-gray-600 w-full sm:w-auto sm:mr-2 flex items-center gap-1 shrink-0">
           <Filter className="w-3.5 h-3.5" /> {t('courses.filter.label')}:
         </span>
         {['ALL', 'A1', 'A2', 'B1', 'B2'].map((lvl) => (
           <button
             key={lvl}
+            aria-pressed={selectedLevel === lvl}
             onClick={() => {
+              if (selectedLevel === lvl) return;
               setSelectedLevel(lvl);
               setLoading(true);
               const nextParams = new URLSearchParams(searchParams);
@@ -92,7 +98,7 @@ export function CoursesPage() {
               else nextParams.set('level', lvl);
               setSearchParams(nextParams, { replace: true });
             }}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
+            className={`min-h-10 px-3 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
               selectedLevel === lvl
                 ? 'bg-forest-900 text-white shadow-xs'
                 : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-300 hover:text-gray-950'
@@ -105,9 +111,9 @@ export function CoursesPage() {
 
       {/* Course List */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="p-7 bg-white rounded-3xl border border-gray-200/80 space-y-4">
+            <div key={i} className="course-panel space-y-4">
               <Skeleton className="h-6 w-1/3 rounded-xl" />
               <Skeleton className="h-8 w-3/4 rounded-xl" />
               <Skeleton className="h-16 w-full rounded-2xl" />
@@ -116,17 +122,17 @@ export function CoursesPage() {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-3xl border border-gray-200/80 shadow-xs">
+        <div className="text-center px-5 py-10 sm:py-14 bg-white rounded-3xl border border-gray-200/80 shadow-xs">
           <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-3" />
           <h3 className="text-lg font-bold text-gray-950">{t('courses.empty.title')}</h3>
           <p className="text-xs text-gray-500 mt-1">{t('courses.empty.description')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
           {courses.map((course) => (
             <div
               key={course.id}
-              className="rounded-3xl bg-white p-7 border border-gray-200/80 shadow-xs hover:shadow-card hover:border-gray-300 transition-all flex flex-col justify-between group"
+              className="course-panel hover:shadow-card hover:border-gray-300 transition-all flex flex-col justify-between group"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -139,10 +145,10 @@ export function CoursesPage() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-heading font-black text-gray-950 tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-gray-950 tracking-tight">
                     {course.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+                  <p className="text-sm text-gray-600 mt-2 leading-relaxed">
                     {course.description}
                   </p>
                 </div>
@@ -165,9 +171,9 @@ export function CoursesPage() {
                 )}
               </div>
 
-              <div className="pt-6 mt-6 border-t border-gray-100 flex items-center justify-between">
+              <div className="pt-4 mt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-gray-400">
-                  {course.units?.length || 2} {t('courses.units')}
+                  {course.units?.length ?? 0} {t('courses.units')}
                 </span>
 
                 <Link
@@ -182,6 +188,7 @@ export function CoursesPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

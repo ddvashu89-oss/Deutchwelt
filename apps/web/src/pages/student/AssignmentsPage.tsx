@@ -84,10 +84,10 @@ export function AssignmentsPage() {
   return (
     <div className="space-y-8 pb-16">
       <div className="space-y-2">
-        <Badge variant="default" className="uppercase font-bold tracking-wider text-[10px]">
+        <Badge variant="default" className="uppercase font-bold tracking-wider text-[11px]">
           Written Expression & Homework
         </Badge>
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">
           Writing Tasks & Assignments
         </h1>
         <p className="text-xs text-dark-muted">
@@ -123,7 +123,7 @@ export function AssignmentsPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${isSelected ? 'bg-germanRed text-white' : 'bg-gray-100 text-dark'}`}>
+                    <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded ${isSelected ? 'bg-germanRed text-white' : 'bg-gray-100 text-dark'}`}>
                       {a.level}
                     </span>
                     <span className={`text-[11px] ${isSelected ? 'text-gray-300' : 'text-gray-400'}`}>
@@ -178,7 +178,7 @@ export function AssignmentsPage() {
                         <div key={idx} className="p-3 rounded-lg bg-gray-50 border border-gray-200 text-xs">
                           <p className="font-bold text-navy">{r.name}</p>
                           <p className="text-dark-muted text-[11px] mt-0.5">{r.description}</p>
-                          <span className="text-[10px] text-germanRed font-bold block mt-1">{r.maxPoints} pts</span>
+                          <span className="text-[11px] text-germanRed font-bold block mt-1">{r.maxPoints} pts</span>
                         </div>
                       ))}
                     </div>

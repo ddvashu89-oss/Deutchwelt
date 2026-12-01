@@ -65,7 +65,7 @@ export function TeacherAssignmentCreator() {
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-16">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold text-navy tracking-tight">Create Writing Assignment</h1>
+        <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Create Writing Assignment</h1>
         <p className="text-xs text-dark-muted">Publish a new German writing task with custom rubric assessment criteria.</p>
       </div>
 

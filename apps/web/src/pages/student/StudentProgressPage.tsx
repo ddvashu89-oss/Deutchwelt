@@ -44,10 +44,10 @@ export function StudentProgressPage() {
   const focusAreas = plan?.focusAreas || [];
 
   return <main className="mx-auto max-w-6xl space-y-6 pb-16 print:max-w-none print:space-y-4">
-    <header className="flex flex-col gap-4 rounded-3xl border border-[#e8e3d8] bg-[#fffefa] p-6 sm:flex-row sm:items-center sm:justify-between print:border-0 print:p-0">
+    <header className="flex flex-col gap-4 rounded-3xl border border-[#cfdce0] bg-[#fffffc] p-6 sm:flex-row sm:items-center sm:justify-between print:border-0 print:p-0">
       <div>
         <Badge variant="germanRed">Learning summary</Badge>
-        <h1 className="mt-2 text-3xl font-black text-navy">My progress report</h1>
+        <h1 className="page-title mt-2 text-3xl font-black text-navy">My progress report</h1>
         <p className="mt-1 text-sm text-dark-muted">Your current course progress, study habits and achievements.</p>
       </div>
       <Button type="button" variant="outline" className="print:hidden" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print report</Button>

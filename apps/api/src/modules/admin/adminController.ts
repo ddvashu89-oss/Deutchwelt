@@ -10,6 +10,7 @@ import { env } from '../../config/env.js';
 
 export async function getAdminAnalytics(req: Request, res: Response, next: NextFunction) {
   try {
+    if (env.isProd && !isDatabaseConnected) throw new AppError('Analytics unavailable.', 503);
     if (isDatabaseConnected) {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000);
 
@@ -44,17 +45,17 @@ export async function getAdminAnalytics(req: Request, res: Response, next: NextF
 
       const avgScore = exerciseAttempts.length > 0
         ? Math.round(exerciseAttempts.reduce((acc, c) => acc + c.percentage, 0) / exerciseAttempts.length)
-        : 0;
+        : null;
 
       const dateMap: Record<string, number> = {};
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const key = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const key = d.toISOString().slice(0, 10);
         dateMap[key] = 0;
       }
       for (const u of recentUsers) {
-        const key = u.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const key = u.createdAt.toISOString().slice(0, 10);
         if (dateMap[key] !== undefined) dateMap[key]++;
       }
 
@@ -94,7 +95,7 @@ export async function getAdminAnalytics(req: Request, res: Response, next: NextF
           totalCourses: store.courses.length,
           totalEnrollments: store.enrollments.length,
           totalCompletedLessons: store.lessonProgress.filter(progress => progress.isCompleted).length,
-          averageExerciseScore: store.attempts.length ? Math.round(store.attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) / store.attempts.length) : 0,
+          averageExerciseScore: store.attempts.length ? Math.round(store.attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) / store.attempts.length) : null,
           enquiriesCount: store.enquiries.length,
           registrationTrend: [],
           levelDistribution: [],

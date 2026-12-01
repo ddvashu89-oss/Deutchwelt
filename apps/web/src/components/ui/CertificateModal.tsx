@@ -51,7 +51,7 @@ export function CertificateModal({ isOpen, onClose, certificate }: CertificateMo
         {/* Printable Certificate Frame */}
         <div
           ref={printRef}
-          className="relative bg-white rounded-2xl border-8 border-double border-amber-500/80 p-8 sm:p-12 shadow-2xl overflow-hidden print:p-0 print:border-none print:shadow-none"
+          className="relative bg-white rounded-2xl border-8 border-double border-amber-500/80 p-8 sm:p-12 shadow-card overflow-hidden print:p-0 print:border-none print:shadow-none"
           style={{ minHeight: '520px' }}
         >
           {/* German Flag Decorative Ribbon Top */}
@@ -121,7 +121,7 @@ export function CertificateModal({ isOpen, onClose, certificate }: CertificateMo
                 {certificate.instructorName || 'Dr. Katharina Weber'}
               </div>
               <div className="h-0.5 bg-gray-300 w-24 mx-auto" />
-              <p className="text-[10px] text-dark-muted font-bold uppercase">Leitende Dozentin</p>
+              <p className="text-[11px] text-dark-muted font-bold uppercase">Leitende Dozentin</p>
             </div>
 
             {/* Official Gold Seal */}
@@ -141,12 +141,12 @@ export function CertificateModal({ isOpen, onClose, certificate }: CertificateMo
                 {certificate.directorName || 'Dr. Klaus Becker'}
               </div>
               <div className="h-0.5 bg-gray-300 w-24 mx-auto" />
-              <p className="text-[10px] text-dark-muted font-bold uppercase">Direktor Akademische Bildung</p>
+              <p className="text-[11px] text-dark-muted font-bold uppercase">Direktor Akademische Bildung</p>
             </div>
           </div>
 
           {/* Verification Code Footer */}
-          <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-[10px] text-dark-muted">
+          <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-[11px] text-dark-muted">
             <span className="flex items-center gap-1 font-semibold">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               Zertifikatsnummer: <strong className="text-dark font-mono">{certificate.certificateNumber}</strong>

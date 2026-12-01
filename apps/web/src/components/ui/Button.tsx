@@ -10,7 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading = false, children, disabled, ...props }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center font-bold rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] select-none';
+    const baseStyles = 'inline-flex items-center justify-center font-bold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] select-none';
 
     const variants = {
       primary: 'bg-forest text-white hover:bg-forest-900 focus-visible:ring-forest shadow-xs',
@@ -24,8 +24,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: 'text-xs px-3.5 py-1.5 gap-1.5',
-      md: 'text-sm px-5 py-2.5 gap-2',
+      sm: 'min-h-9 text-xs px-3.5 py-1.5 gap-1.5',
+      md: 'min-h-11 text-sm px-5 py-2.5 gap-2',
       lg: 'text-base px-6 py-3.5 gap-2.5'
     };
 

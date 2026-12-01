@@ -148,8 +148,8 @@ export function AdminCoursesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-3xl font-extrabold text-navy tracking-tight">Curriculum & Course Management</h1>
-            <Badge variant="outline" className="text-[10px] font-bold text-navy border-navy-300">
+            <h1 className="page-title text-3xl font-extrabold text-navy tracking-tight">Curriculum & Course Management</h1>
+            <Badge variant="outline" className="text-[11px] font-bold text-navy border-navy-300">
               Admin Exclusive
             </Badge>
           </div>
@@ -179,7 +179,7 @@ export function AdminCoursesPage() {
                   <span className="px-2.5 py-0.5 rounded bg-navy text-white text-xs font-black uppercase">
                     Level {course.level}
                   </span>
-                  <Badge variant={course.status === 'PUBLISHED' ? 'success' : 'outline'} className="text-[10px]">
+                  <Badge variant={course.status === 'PUBLISHED' ? 'success' : 'outline'} className="text-[11px]">
                     {course.status}
                   </Badge>
                 </div>

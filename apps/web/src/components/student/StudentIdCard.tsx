@@ -26,7 +26,7 @@ export function StudentIdCard({ userId, compact = false }: { userId?: string | n
           <Fingerprint className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500">Your student ID</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500">Your student ID</p>
           <p className="mt-0.5 truncate font-mono text-sm font-extrabold tracking-wide text-forest-900" aria-live="polite">
             {studentCode || 'ID unavailable'}
           </p>

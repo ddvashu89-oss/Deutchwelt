@@ -17,45 +17,15 @@ export function Logo({
   iconOnly = false,
   asLink = true
 }: LogoProps) {
-  const heightClasses = {
-    xs: 'h-6',
-    sm: 'h-8',
-    md: 'h-10',
-    lg: 'h-14',
-    xl: 'h-18'
-  };
-
-  const iconSizes = {
-    xs: 'w-6 h-6',
-    sm: 'w-8 h-8',
-    md: 'w-10 h-10',
-    lg: 'w-14 h-14',
-    xl: 'w-18 h-18'
-  };
-
-  const content = iconOnly ? (
-    <div className={cn('relative inline-flex items-center justify-center select-none', className)}>
-      <img
-        src="/logo-icon.png"
-        alt="DeutschWelts"
-        className={cn('object-contain transition-transform group-hover:scale-105', iconSizes[size])}
-        loading="eager"
-      />
-    </div>
-  ) : (
-    <div className={cn('inline-flex flex-col items-start select-none group', className)}>
-      <img
-        src="/logo-transparent.png"
-        alt="DeutschWelts Logo"
-        className={cn('w-auto object-contain transition-transform group-hover:scale-[1.02]', heightClasses[size])}
-        loading="eager"
-      />
-      {showTagline && (
-        <span className="text-[10px] uppercase font-bold tracking-widest text-dark-muted/80 mt-1 pl-1">
-          German Language Academy
-        </span>
-      )}
-    </div>
+  const sizes = { xs: 'h-6', sm: 'h-8', md: 'h-10', lg: 'h-14', xl: 'h-[4.5rem]' };
+  const content = (
+    <span className={cn('inline-flex shrink-0 items-center gap-2', className)}>
+      <img src="/logo.svg" alt={iconOnly ? 'DeutschWelt' : ''} className={sizes[size]} />
+      {!iconOnly && <span className="flex flex-col text-forest-900">
+        <span className="font-heading text-2xl font-semibold leading-none tracking-tight">DeutschWelt</span>
+        {showTagline && <span className="mt-1 text-xs">A1–B2 · Saket, Delhi</span>}
+      </span>}
+    </span>
   );
 
   if (!asLink) {
@@ -63,7 +33,7 @@ export function Logo({
   }
 
   return (
-    <Link to="/" className="inline-flex items-center outline-none focus:outline-none" aria-label="DeutschWelts Home">
+    <Link to="/" className="inline-flex items-center rounded-md" aria-label="DeutschWelt">
       {content}
     </Link>
   );

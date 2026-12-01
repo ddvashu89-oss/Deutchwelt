@@ -85,7 +85,7 @@ export function ContactPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">
               {t('contact.badge')}
             </span>
-            <h1 className="text-3xl sm:text-4xl font-heading font-black text-gray-950 tracking-tight">
+            <h1 className="page-title text-3xl sm:text-4xl font-heading font-bold text-gray-950 tracking-tight">
               {t('contact.title')}
             </h1>
             <p className="text-sm text-gray-600 leading-relaxed">
@@ -137,7 +137,7 @@ export function ContactPage() {
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-heading font-black text-gray-950">
+                <h3 className="text-2xl font-heading font-bold text-gray-950">
                   {t('contact.successTitle')}
                 </h3>
                 <p className="text-sm text-gray-600 max-w-md mx-auto">
@@ -154,7 +154,7 @@ export function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-heading font-black text-gray-950 flex items-center gap-2">
+                  <h2 className="text-2xl font-heading font-bold text-gray-950 flex items-center gap-2">
                     <MessageSquare className="w-5 h-5 text-forest-800" /> {t('contact.badge')}
                   </h2>
                   <p className="text-xs text-gray-500 mt-1">

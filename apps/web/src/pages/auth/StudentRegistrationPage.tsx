@@ -31,7 +31,7 @@ export function VerifyEmailPage() {
     <div className="text-center">
       {state === 'success' ? <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" /> : state === 'working' ? <RefreshCw className="mx-auto h-12 w-12 animate-spin text-navy" /> : <Mail className="mx-auto h-12 w-12 text-rose-600" />}
       <p className="mt-4 text-sm text-slate-600">{message}</p>
-      <Link to="/student/registration" className="mt-6 inline-flex rounded-full bg-navy px-5 py-3 text-sm font-bold text-white">Continue registration</Link>
+      <Link to="/student/registration" className="mt-6 inline-flex rounded-md bg-navy px-5 py-3 text-sm font-bold text-white">Continue registration</Link>
     </div>
   </AuthShell>;
 }
@@ -166,5 +166,5 @@ export function StudentRegistrationPage() {
 }
 
 function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f6f2] px-4 py-10"><Link to="/" className="mb-6"><Logo size="lg" /></Link><section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-9"><h1 className="mb-6 text-center text-2xl font-black text-navy">{title}</h1>{children}</section></main>;
+  return <main className="flex min-h-screen flex-col items-center justify-center bg-[#f5f5ee] px-4 py-10"><Logo size="lg" className="mb-6" /><section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-9"><h1 className="page-title mb-6 text-center text-2xl font-black text-navy">{title}</h1>{children}</section></main>;
 }
