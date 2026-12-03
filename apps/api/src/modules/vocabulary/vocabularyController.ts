@@ -19,9 +19,10 @@ export async function getVocabulary(req: Request, res: Response, next: NextFunct
       if (article) where.article = article;
       if (partOfSpeech) where.partOfSpeech = partOfSpeech;
       if (search) {
+        const term = String(search).trim();
         where.OR = [
-          { german: { contains: String(search), mode: 'insensitive' } },
-          { english: { contains: String(search), mode: 'insensitive' } }
+          { german: { contains: term } },
+          { english: { contains: term } }
         ];
       }
 

@@ -191,7 +191,7 @@ export function HomePage() {
             </div>
           </div>
           <figure className="academy-postcard">
-            <img src="/german-hero.jpg" alt={german ? 'Das Brandenburger Tor in Berlin' : 'The Brandenburg Gate in Berlin'} fetchPriority="high" />
+            <img src="/german-hero.jpg" alt={german ? 'Das Brandenburger Tor in Berlin' : 'The Brandenburg Gate in Berlin'} loading="eager" />
             <figcaption><Compass size={16} aria-hidden="true" /> {german ? 'Brandenburger Tor · Berlin' : 'Brandenburg Gate · Berlin'}</figcaption>
           </figure>
           <dl className="atlas-facts">

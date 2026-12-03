@@ -8,6 +8,7 @@ interface LogoProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   iconOnly?: boolean;
   asLink?: boolean;
+  tone?: 'default' | 'inverse';
 }
 
 export function Logo({
@@ -15,15 +16,16 @@ export function Logo({
   showTagline = false,
   size = 'md',
   iconOnly = false,
-  asLink = true
+  asLink = true,
+  tone = 'default'
 }: LogoProps) {
-  const sizes = { xs: 'h-6', sm: 'h-8', md: 'h-10', lg: 'h-14', xl: 'h-[4.5rem]' };
+  const sizes = { xs: 'h-7', sm: 'h-9', md: 'h-12', lg: 'h-16', xl: 'h-20' };
   const content = (
-    <span className={cn('inline-flex shrink-0 items-center gap-2', className)}>
-      <img src="/logo.svg" alt={iconOnly ? 'DeutschWelt' : ''} className={sizes[size]} />
-      {!iconOnly && <span className="flex flex-col text-forest-900">
-        <span className="font-heading text-2xl font-semibold leading-none tracking-tight">DeutschWelt</span>
-        {showTagline && <span className="mt-1 text-xs">A1–B2 · Saket, Delhi</span>}
+    <span className={cn('inline-flex shrink-0 items-center gap-2.5', className)}>
+      <img src="/logo.svg" alt={iconOnly ? 'DeutschWelt' : ''} className={cn(sizes[size], 'w-auto drop-shadow-sm')} />
+      {!iconOnly && <span className={cn('flex flex-col', tone === 'inverse' ? 'text-white' : 'text-navy-950')}>
+        <span className="font-heading text-[1.35rem] font-extrabold leading-none tracking-[-0.04em]">Deutsch<span className="text-germanRed">Welt</span></span>
+        {showTagline && <span className={cn('mt-1 text-[10px] font-semibold tracking-wide', tone === 'inverse' ? 'text-white/65' : 'text-navy-600')}>Lerne. Sprich. Wachse.</span>}
       </span>}
     </span>
   );

@@ -4,14 +4,14 @@
 
 :root {
   color-scheme: light;
-  --dw-canvas: #f5f5ee;
-  --dw-surface: #fffffc;
-  --dw-ink: #192f3d;
-  --dw-muted: #526775;
-  --dw-border: #cfdce0;
-  --dw-forest: #244f78;
-  --dw-mint: #f4dc93;
-  --dw-red: #336a88;
+  --dw-canvas: #f4f5ff;
+  --dw-surface: #ffffff;
+  --dw-ink: #101a35;
+  --dw-muted: #65708c;
+  --dw-border: #dfe3f4;
+  --dw-forest: #10254f;
+  --dw-mint: #ffcf1b;
+  --dw-red: #ed1c24;
 }
 
 @layer base {
@@ -46,7 +46,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #387597;
+    outline: 3px solid #728fff;
     outline-offset: 3px;
   }
 
@@ -228,19 +228,61 @@
   .atlas-facts { grid-template-columns: 1fr 1fr; }
 
 }
-#workspace-menu { background: #e6eef1; border-inline-end: 1px solid #b7cbd4; }
-#workspace-menu nav a[aria-current="page"] { background: #fff; box-shadow: 0 1px 4px #193e5c17; }
-.dashboard-main { background-color: #f4f6f5; }
-.dashboard-content thead { background-color: #e7eff2; color: #24465a; }
-.dashboard-content tbody tr:focus-within { background-color: #edf5f8; }
+#workspace-menu { background: #07162f; border-inline-end: 1px solid rgba(255,255,255,.08); }
+#workspace-menu nav a[aria-current="page"] { box-shadow: 0 14px 30px -18px rgba(237,28,36,.95); }
+.dashboard-main {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(159,183,255,.22), transparent 29rem),
+    radial-gradient(circle at 95% 4%, rgba(255,216,220,.34), transparent 24rem),
+    #f4f5ff;
+}
+.dashboard-content thead { background-color: #eef1ff; color: #172b55; }
+.dashboard-content tbody tr:focus-within { background-color: #f1f4ff; }
 :where(main, footer) h1, :where(main, footer) h2 { text-wrap: balance; }
 
 .page-title { line-height: 1.1; letter-spacing: -.035em; overflow-wrap: break-word; }
-.dashboard-content .page-title { padding-inline-start: .75rem; border-inline-start: .25rem solid #79a7bd; }
+.dashboard-content .page-title { padding-inline-start: .75rem; border-inline-start: .25rem solid #ed1c24; }
 .dashboard-content :where(th) { text-align: start; font-size: .73rem; letter-spacing: .045em; }
 .dashboard-content :where(td) { vertical-align: middle; }
 @media (max-width: 639px) {
   :where(input, select, textarea):not([type="checkbox"], [type="radio"]):focus { font-size: max(1rem, 1em); }
+}
+
+/* Premium role-workspace primitives inspired by the DeutschWelt dashboard concept. */
+.dw-card {
+  border: 1px solid rgba(199, 207, 237, .72);
+  border-radius: 1.25rem;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 18px 42px -30px rgba(8, 22, 55, .46);
+}
+.dw-card-interactive { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.dw-card-interactive:hover { transform: translateY(-2px); border-color: #c6d4ff; box-shadow: 0 22px 44px -28px rgba(8,22,55,.5); }
+.dw-dark-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 1.25rem;
+  color: white;
+  background: linear-gradient(145deg,#0d2044 0%,#07162f 70%);
+  box-shadow: 0 22px 44px -28px rgba(5,13,30,.88);
+}
+.dw-dark-card::after {
+  content: '';
+  position: absolute;
+  inset: auto -15% -35% 30%;
+  height: 42%;
+  background: linear-gradient(160deg,transparent 25%,#111 26% 45%,#ed1c24 46% 65%,#ffcf1b 66% 82%,transparent 83%);
+  transform: rotate(-4deg);
+  opacity: .92;
+  pointer-events: none;
+}
+.dw-section-title { display:flex; align-items:center; gap:.65rem; color:#0c1b38; font-weight:800; }
+.dw-section-title::before { content:''; width:.24rem; height:1.45rem; border-radius:999px; background:#ed1c24; }
+.dw-progress-ring { --progress: 0; background: conic-gradient(#49d991 calc(var(--progress) * 1%),rgba(255,255,255,.13) 0); }
+.dw-progress-ring::before { content:''; position:absolute; inset:.55rem; border-radius:inherit; background:#0b1b39; }
+
+@media (max-width: 639px) {
+  .dw-card, .dw-dark-card { border-radius: 1rem; }
 }
 
 .academy-levels { background: #fdfcf8; padding: clamp(2.5rem,6vw,5rem) 0; }
@@ -262,3 +304,7 @@
   .level-selector button { justify-content: center; }
   .level-selector button span:nth-child(2), .level-selector button svg { display: none; }
 }
+/* Telc practice exam canvas */
+.telc-exam { background-color: #eee8dc; background-image: linear-gradient(90deg, rgba(6,31,68,.035) 1px, transparent 1px), linear-gradient(rgba(6,31,68,.035) 1px, transparent 1px); background-size: 35px 35px; }
+.telc-top { background: #051f46; }
+.telc-instruction { background: #153f70; }

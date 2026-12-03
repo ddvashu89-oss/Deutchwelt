@@ -43093,9 +43093,10 @@ async function getVocabulary(req, res, next) {
       if (article) where.article = article;
       if (partOfSpeech) where.partOfSpeech = partOfSpeech;
       if (search) {
+        const term = String(search).trim();
         where.OR = [
-          { german: { contains: String(search), mode: "insensitive" } },
-          { english: { contains: String(search), mode: "insensitive" } }
+          { german: { contains: term } },
+          { english: { contains: term } }
         ];
       }
       const [total, words] = await Promise.all([
@@ -45863,8 +45864,49 @@ async function createBatchAnnouncement(req, res, next) {
 async function enrollStudentInBatch(req, res, next) {
   try {
     const { batchId } = req.params;
-    const { studentEmail } = req.body;
-    const student = store.users.find((u) => u.email.toLowerCase() === String(studentEmail).toLowerCase().trim());
+    const normalizedEmail = String(req.body?.studentEmail || "").toLowerCase().trim();
+    if (!normalizedEmail) {
+      return next(new AppError("Student email is required.", 400));
+    }
+    if (isDatabaseConnected) {
+      const teacherProfileId2 = resolveTeacherProfileId(req);
+      const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
+      if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds2.includes(batchId)) {
+        return next(new AppError("You can only enroll students into your assigned batches.", 403));
+      }
+      const batch = await prisma.teacherBatch.findUnique({
+        where: { id: batchId },
+        include: { _count: { select: { memberships: { where: { status: "ACTIVE" } } } } }
+      });
+      if (!batch) {
+        return next(new AppError("Batch not found.", 404));
+      }
+      const student2 = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+      if (!student2 || student2.role !== UserRole.STUDENT) {
+        return next(new AppError("Student with this email address does not exist.", 404));
+      }
+      const existing = await prisma.batchMembership.findUnique({
+        where: { batchId_userId: { batchId, userId: student2.id } }
+      });
+      if (existing && existing.status === "ACTIVE") {
+        return next(new AppError("Student is already enrolled in this batch.", 400));
+      }
+      if (batch._count.memberships >= batch.maxStudents) {
+        return next(new AppError("This batch has reached its maximum student capacity.", 409));
+      }
+      const membership = existing ? await prisma.batchMembership.update({
+        where: { id: existing.id },
+        data: { status: "ACTIVE", joinedAt: /* @__PURE__ */ new Date() }
+      }) : await prisma.batchMembership.create({
+        data: { batchId, userId: student2.id, status: "ACTIVE" }
+      });
+      return res.status(201).json({
+        success: true,
+        message: `${student2.firstName} ${student2.lastName} enrolled successfully.`,
+        membership
+      });
+    }
+    const student = store.users.find((u) => u.email.toLowerCase() === normalizedEmail && u.role === UserRole.STUDENT);
     if (!student) {
       return next(new AppError("Student with this email address does not exist.", 404));
     }
@@ -46113,10 +46155,11 @@ async function getStudents(req, res, next) {
     if (isDatabaseConnected) {
       const where = { role: UserRole.STUDENT };
       if (search) {
+        const term = String(search).trim();
         where.OR = [
-          { email: { contains: String(search), mode: "insensitive" } },
-          { firstName: { contains: String(search), mode: "insensitive" } },
-          { lastName: { contains: String(search), mode: "insensitive" } }
+          { email: { contains: term } },
+          { firstName: { contains: term } },
+          { lastName: { contains: term } }
         ];
       }
       const students = await prisma.user.findMany({
@@ -47011,6 +47054,35 @@ async function getAdminBatches(req, res, next) {
 async function createAdminBatch(req, res, next) {
   try {
     const { name, level, description, startDate, endDate, maxStudents, teacherProfileId: teacherProfileId2 } = req.body;
+    if (isDatabaseConnected) {
+      const batchName = typeof name === "string" && name.trim() ? name.trim() : "Neue DeutschWelt Kohorte";
+      const batchLevel = Object.values(GermanLevel).includes(level) ? level : GermanLevel.A1;
+      const start = startDate ? new Date(startDate) : /* @__PURE__ */ new Date();
+      const end = endDate ? new Date(endDate) : new Date(Date.now() + 60 * 864e5);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        return next(new AppError("Invalid batch start or end date.", 400));
+      }
+      const batch = await prisma.teacherBatch.create({
+        data: {
+          name: batchName,
+          level: batchLevel,
+          description: typeof description === "string" && description.trim() ? description.trim() : "Interaktiver Deutschkurs mit muttersprachlichen Dozenten.",
+          startDate: start,
+          endDate: end,
+          maxStudents: Math.max(1, Math.min(200, Number(maxStudents) || 15)),
+          isActive: true,
+          ...teacherProfileId2 ? {
+            teachers: {
+              create: {
+                teacherId: teacherProfileId2,
+                isPrimary: true
+              }
+            }
+          } : {}
+        }
+      });
+      return res.status(201).json({ success: true, batch });
+    }
     const newBatch = {
       id: `batch-${Date.now()}`,
       name: name || "Neue DeutschWelt Kohorte",
@@ -47626,6 +47698,9 @@ function asQuestions(value, strict = false) {
     if (!Number.isInteger(points) || points < 1 || points > 100) throw new AppError(`Question ${index + 1}: points must be between 1 and 100.`, 400);
     if (type === "MULTIPLE_CHOICE" && (options.length < 2 || options.length > 8)) throw new AppError(`Question ${index + 1}: multiple choice needs 2\u20138 options.`, 400);
     if (strict && ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) && answerKey.length === 0) throw new AppError(`Question ${index + 1}: add the correct answer before publishing.`, 400);
+    if (strict && type === "MULTIPLE_CHOICE" && !answerKey.every((answer) => options.some((option) => comparable(option) === comparable(answer)))) {
+      throw new AppError(`Question ${index + 1}: each correct answer must match one of the answer choices.`, 400);
+    }
     return {
       id: typeof raw.id === "string" && raw.id ? raw.id : randomUUID2(),
       section,
@@ -47699,7 +47774,7 @@ async function getStudentExams(req, res, next) {
     const exams = await prisma.exam.findMany({
       where: { status: PublicationStatus.PUBLISHED, batchId: { in: memberships.map((item) => item.batchId) } },
       orderBy: [{ opensAt: "asc" }, { createdAt: "desc" }],
-      include: { batch: { select: { id: true, name: true } }, attempts: { where: { userId: user.id }, orderBy: { attemptNumber: "desc" }, select: { id: true, attemptNumber: true, status: true, startedAt: true, expiresAt: true, submittedAt: true, percentage: true, passed: true } } }
+      include: { batch: { select: { id: true, name: true } }, attempts: { where: { userId: user.id }, orderBy: { attemptNumber: "desc" }, select: { id: true, attemptNumber: true, status: true, startedAt: true, expiresAt: true, submittedAt: true, score: true, maxScore: true, percentage: true, passed: true, teacherFeedback: true } } }
     });
     const now = /* @__PURE__ */ new Date();
     return res.json({ success: true, exams: exams.map((exam) => ({
@@ -47731,7 +47806,17 @@ async function startExam(req, res, next) {
     if (action !== "start") throw new AppError("You have used all attempts for this exam.", 409);
     const expiresAt = new Date(now.getTime() + exam.durationMinutes * 6e4);
     if (exam.closesAt && expiresAt > exam.closesAt) expiresAt.setTime(new Date(exam.closesAt).getTime());
-    const attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts.length + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
+    let attempt;
+    try {
+      attempt = await prisma.examAttempt.create({ data: { examId: exam.id, userId: user.id, attemptNumber: attempts.length + 1, expiresAt, maxScore: maxPoints(asQuestions(exam.questions)), answers: {} } });
+    } catch (err) {
+      if (err?.code === "P2002") {
+        const current = await prisma.examAttempt.findFirst({ where: { examId: exam.id, userId: user.id, status: ExamAttemptStatus.IN_PROGRESS }, orderBy: { attemptNumber: "desc" } });
+        if (current && current.expiresAt > /* @__PURE__ */ new Date()) return res.json({ success: true, attempt: current, resumed: true });
+        throw new AppError("An exam attempt is already being created. Please refresh and try again.", 409);
+      }
+      throw err;
+    }
     return res.status(201).json({ success: true, attempt, resumed: false });
   } catch (error) {
     next(error);
@@ -47800,8 +47885,10 @@ async function submitExam(req, res, next) {
 }
 async function getTeacherExams(req, res, next) {
   try {
-    const profileId = await teacherProfile(req);
-    const exams = await prisma.exam.findMany({ where: { teacherProfileId: profileId }, orderBy: { createdAt: "desc" }, include: { batch: { select: { id: true, name: true } }, _count: { select: { attempts: true } } } });
+    const admin = requestUser(req).role === UserRole.ADMIN;
+    const profileId = admin ? null : await teacherProfile(req);
+    requireDatabase();
+    const exams = await prisma.exam.findMany({ where: profileId ? { teacherProfileId: profileId } : {}, orderBy: { createdAt: "desc" }, include: { batch: { select: { id: true, name: true } }, _count: { select: { attempts: true } } } });
     return res.json({ success: true, exams });
   } catch (error) {
     next(error);
@@ -47809,7 +47896,9 @@ async function getTeacherExams(req, res, next) {
 }
 async function createTeacherExam(req, res, next) {
   try {
-    const profileId = await teacherProfile(req);
+    const admin = requestUser(req).role === UserRole.ADMIN;
+    const profileId = admin ? String(req.body?.teacherProfileId || "") : await teacherProfile(req);
+    requireDatabase();
     const { title, description, batchId, format, level, durationMinutes, passPercent, maxAttempts, opensAt, closesAt, status } = req.body || {};
     const batches = await assignedBatchIds(profileId);
     if (typeof batchId !== "string" || !batches.includes(batchId)) throw new AppError("Choose one of your assigned batches.", 403);
@@ -47846,13 +47935,37 @@ async function createTeacherExam(req, res, next) {
 }
 async function updateTeacherExamStatus(req, res, next) {
   try {
-    const profileId = await teacherProfile(req);
+    const admin = requestUser(req).role === UserRole.ADMIN;
+    const profileId = admin ? null : await teacherProfile(req);
+    requireDatabase();
     const status = req.body?.status;
     if (![PublicationStatus.PUBLISHED, PublicationStatus.ARCHIVED, PublicationStatus.DRAFT].includes(status)) throw new AppError("Choose Draft, Published, or Archived.", 400);
-    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId } });
+    const exam = await prisma.exam.findFirst({ where: profileId ? { id: req.params.examId, teacherProfileId: profileId } : { id: req.params.examId } });
     if (!exam) throw new AppError("Exam not found.", 404);
     if (status === PublicationStatus.PUBLISHED) asQuestions(exam.questions, true);
     const updated = await prisma.exam.update({ where: { id: exam.id }, data: { status } });
+    return res.json({ success: true, exam: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+async function updateAdminExam(req, res, next) {
+  try {
+    requireDatabase();
+    const exam = await prisma.exam.findUnique({ where: { id: req.params.examId }, include: { _count: { select: { attempts: true } } } });
+    if (!exam) throw new AppError("Exam not found.", 404);
+    if (exam._count.attempts) throw new AppError("An exam with attempts cannot be edited. Archive it and create a new version.", 409);
+    const { title, description, durationMinutes, passPercent, maxAttempts, opensAt, closesAt, questions: questions2 } = req.body || {};
+    if (typeof title !== "string" || title.trim().length < 3 || title.length > 160) throw new AppError("Add an exam title between 3 and 160 characters.", 400);
+    if (typeof description !== "string" || description.trim().length < 5 || description.length > 4e3) throw new AppError("Add exam instructions (5\u20134,000 characters).", 400);
+    if (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 10 || Number(durationMinutes) > 360) throw new AppError("Exam duration must be between 10 and 360 minutes.", 400);
+    if (!Number.isFinite(Number(passPercent)) || Number(passPercent) < 0 || Number(passPercent) > 100) throw new AppError("Pass threshold must be between 0 and 100%.", 400);
+    if (!Number.isInteger(Number(maxAttempts)) || Number(maxAttempts) < 1 || Number(maxAttempts) > 10) throw new AppError("Allow between 1 and 10 attempts.", 400);
+    const opens = opensAt ? new Date(opensAt) : null;
+    const closes = closesAt ? new Date(closesAt) : null;
+    if (opensAt && Number.isNaN(opens.getTime()) || closesAt && Number.isNaN(closes.getTime()) || opens && closes && closes <= opens) throw new AppError("Check the exam open and close times.", 400);
+    const validated = asQuestions(questions2, exam.status === PublicationStatus.PUBLISHED);
+    const updated = await prisma.exam.update({ where: { id: exam.id }, data: { title: title.trim(), description: description.trim(), durationMinutes: Number(durationMinutes), passPercent: Number(passPercent), maxAttempts: Number(maxAttempts), opensAt: opens, closesAt: closes, questions: validated } });
     return res.json({ success: true, exam: updated });
   } catch (error) {
     next(error);
@@ -47944,6 +48057,10 @@ router10.use(requireAuth);
 router10.use(requireRole(UserRole.ADMIN));
 router10.get("/analytics", getAdminAnalytics);
 router10.get("/exam-overview/:studentId", getExamOverview);
+router10.get("/exams", getTeacherExams);
+router10.post("/exams", createTeacherExam);
+router10.put("/exams/:examId", updateAdminExam);
+router10.patch("/exams/:examId/status", updateTeacherExamStatus);
 router10.get("/students", getStudents);
 router10.post("/students/:studentId/registration-review", reviewStudentRegistration);
 router10.post("/students", createStudent);
@@ -48505,11 +48622,11 @@ router17.post("/:examId/start", requireRole(UserRole.STUDENT), startExam);
 router17.get("/attempts/:attemptId", requireRole(UserRole.STUDENT), getExamAttempt);
 router17.put("/attempts/:attemptId/answers", requireRole(UserRole.STUDENT), saveExamAnswers);
 router17.post("/attempts/:attemptId/submit", requireRole(UserRole.STUDENT), submitExam);
-router17.get("/teacher", getTeacherExams);
-router17.post("/teacher", createTeacherExam);
-router17.get("/teacher/:examId/attempts", getTeacherExamAttempts);
-router17.post("/teacher/attempts/:attemptId/grade", gradeTeacherExamAttempt);
-router17.patch("/teacher/:examId/status", updateTeacherExamStatus);
+router17.get("/teacher", requireRole(UserRole.TEACHER), getTeacherExams);
+router17.post("/teacher", requireRole(UserRole.TEACHER), createTeacherExam);
+router17.get("/teacher/:examId/attempts", requireRole(UserRole.TEACHER), getTeacherExamAttempts);
+router17.post("/teacher/attempts/:attemptId/grade", requireRole(UserRole.TEACHER), gradeTeacherExamAttempt);
+router17.patch("/teacher/:examId/status", requireRole(UserRole.TEACHER), updateTeacherExamStatus);
 var examRoutes_default = router17;
 
 // apps/api/src/modules/classes/classRoutes.ts

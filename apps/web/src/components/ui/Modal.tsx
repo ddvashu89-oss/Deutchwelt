@@ -51,7 +51,7 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          'relative w-full rounded-t-2xl border-t-4 border-forest-700 bg-white p-4 sm:rounded-xl sm:p-6 shadow-card transition-all z-10 max-h-[90dvh] overflow-y-auto',
+          'relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border-t-4 border-germanRed bg-white p-4 shadow-card transition-all sm:rounded-2xl sm:p-6',
           maxWidthStyles[maxWidth]
         )}
       >
@@ -63,7 +63,9 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
             {description && <p className="text-xs text-dark-muted mt-1">{description}</p>}
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close dialog"
             className="rounded-lg p-2 text-gray-400 hover:text-dark hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" />

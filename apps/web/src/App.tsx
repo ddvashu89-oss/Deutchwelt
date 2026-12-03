@@ -202,6 +202,7 @@ export function App() {
             >
               <Route index element={<AdminDashboard />} />
               <Route path="exam-overview" element={<AdminExamOverview />} />
+              <Route path="exams" element={<TeacherExamsPage admin />} />
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="students" element={<AdminStudentsPage />} />
               <Route path="teachers" element={<AdminTeachersPage />} />

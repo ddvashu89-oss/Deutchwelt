@@ -995,9 +995,59 @@ export async function createBatchAnnouncement(req: Request, res: Response, next:
 export async function enrollStudentInBatch(req: Request, res: Response, next: NextFunction) {
   try {
     const { batchId } = req.params;
-    const { studentEmail } = req.body;
+    const normalizedEmail = String(req.body?.studentEmail || '').toLowerCase().trim();
+    if (!normalizedEmail) {
+      return next(new AppError('Student email is required.', 400));
+    }
 
-    const student = store.users.find(u => u.email.toLowerCase() === String(studentEmail).toLowerCase().trim());
+    if (isDatabaseConnected) {
+      const teacherProfileId = resolveTeacherProfileId(req);
+      const assignedBatchIds = await getAssignedBatchIds(teacherProfileId, req.user!.id);
+      if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds.includes(batchId)) {
+        return next(new AppError('You can only enroll students into your assigned batches.', 403));
+      }
+
+      const batch = await prisma.teacherBatch.findUnique({
+        where: { id: batchId },
+        include: { _count: { select: { memberships: { where: { status: 'ACTIVE' } } } } }
+      });
+      if (!batch) {
+        return next(new AppError('Batch not found.', 404));
+      }
+
+      const student = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+      if (!student || student.role !== UserRole.STUDENT) {
+        return next(new AppError('Student with this email address does not exist.', 404));
+      }
+
+      const existing = await prisma.batchMembership.findUnique({
+        where: { batchId_userId: { batchId, userId: student.id } }
+      });
+      if (existing && existing.status === 'ACTIVE') {
+        return next(new AppError('Student is already enrolled in this batch.', 400));
+      }
+
+      if (batch._count.memberships >= batch.maxStudents) {
+        return next(new AppError('This batch has reached its maximum student capacity.', 409));
+      }
+
+      const membership = existing
+        ? await prisma.batchMembership.update({
+            where: { id: existing.id },
+            data: { status: 'ACTIVE', joinedAt: new Date() }
+          })
+        : await prisma.batchMembership.create({
+            data: { batchId, userId: student.id, status: 'ACTIVE' }
+          });
+
+      return res.status(201).json({
+        success: true,
+        message: `${student.firstName} ${student.lastName} enrolled successfully.`,
+        membership
+      });
+    }
+
+    const student = store.users.find(u => u.email.toLowerCase() === normalizedEmail && u.role === UserRole.STUDENT);
     if (!student) {
       return next(new AppError('Student with this email address does not exist.', 404));
     }

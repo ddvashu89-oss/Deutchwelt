@@ -115,10 +115,11 @@ export async function getStudents(req: Request, res: Response, next: NextFunctio
     if (isDatabaseConnected) {
       const where: any = { role: UserRole.STUDENT };
       if (search) {
+        const term = String(search).trim();
         where.OR = [
-          { email: { contains: String(search), mode: 'insensitive' } },
-          { firstName: { contains: String(search), mode: 'insensitive' } },
-          { lastName: { contains: String(search), mode: 'insensitive' } }
+          { email: { contains: term } },
+          { firstName: { contains: term } },
+          { lastName: { contains: term } }
         ];
       }
 
@@ -1104,6 +1105,36 @@ export async function getAdminBatches(req: Request, res: Response, next: NextFun
 export async function createAdminBatch(req: Request, res: Response, next: NextFunction) {
   try {
     const { name, level, description, startDate, endDate, maxStudents, teacherProfileId } = req.body;
+    if (isDatabaseConnected) {
+      const batchName = typeof name === 'string' && name.trim() ? name.trim() : 'Neue DeutschWelt Kohorte';
+      const batchLevel = Object.values(GermanLevel).includes(level) ? level : GermanLevel.A1;
+      const start = startDate ? new Date(startDate) : new Date();
+      const end = endDate ? new Date(endDate) : new Date(Date.now() + 60 * 86400000);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        return next(new AppError('Invalid batch start or end date.', 400));
+      }
+      const batch = await prisma.teacherBatch.create({
+        data: {
+          name: batchName,
+          level: batchLevel,
+          description: typeof description === 'string' && description.trim() ? description.trim() : 'Interaktiver Deutschkurs mit muttersprachlichen Dozenten.',
+          startDate: start,
+          endDate: end,
+          maxStudents: Math.max(1, Math.min(200, Number(maxStudents) || 15)),
+          isActive: true,
+          ...(teacherProfileId ? {
+            teachers: {
+              create: {
+                teacherId: teacherProfileId,
+                isPrimary: true
+              }
+            }
+          } : {})
+        }
+      });
+      return res.status(201).json({ success: true, batch });
+    }
+
     const newBatch = {
       id: `batch-${Date.now()}`,
       name: name || 'Neue DeutschWelt Kohorte',

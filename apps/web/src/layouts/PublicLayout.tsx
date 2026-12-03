@@ -58,9 +58,9 @@ export function PublicLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-gray-900 font-sans antialiased">
+    <div className="flex min-h-screen flex-col bg-[#f8f9ff] font-sans text-gray-900 antialiased">
       {/* Top Subtle Announcement Ribbon */}
-      <div className="bg-forest-950 text-white text-xs py-2 px-4 text-center font-medium border-b border-forest-200">
+      <div className="border-b border-white/10 bg-navy-950 px-4 py-2 text-center text-xs font-medium text-white">
         <span className="inline-flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-sm bg-mint text-forest-950 text-[11px] font-bold tracking-wider uppercase border border-mint/30">
             {t('nav.ribbon.badge')}
@@ -76,7 +76,7 @@ export function PublicLayout() {
       </div>
 
       {/* Main Sticky Navbar */}
-      <header className="sticky top-0 z-40 bg-[#fffffc] border-b border-forest-200 shadow-xs">
+      <header className="sticky top-0 z-40 border-b border-[#dfe3f4] bg-white/95 shadow-xs backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8 h-16 xl:h-20 flex items-center justify-between">
           <Logo size="md" />
 
@@ -90,8 +90,8 @@ export function PublicLayout() {
                   to={link.href}
                   className={`text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'text-forest-900 font-bold border-b-2 border-mint pb-0.5'
-                      : 'text-gray-600 hover:text-forest-900'
+                      ? 'border-b-2 border-germanRed pb-0.5 font-bold text-navy-950'
+                      : 'text-gray-600 hover:text-navy-950'
                   }`}
                 >
                   {link.label}
@@ -105,7 +105,7 @@ export function PublicLayout() {
             <LanguageToggle />
 
             {user ? (
-              <Link to={getDashboardLink()} className="text-center inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold transition-all shadow-md hover:shadow-lg">
+              <Link to={getDashboardLink()} className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-navy-800 hover:shadow-lg">
                   <span>{t('nav.dashboard')}</span>
                   <ArrowRight className="w-4 h-4 text-mint" />
                 </Link>
@@ -114,7 +114,7 @@ export function PublicLayout() {
                 <Link to="/login" className="text-center px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-sm font-semibold transition-all shadow-xs">
                     {t('nav.login')}
                   </Link>
-                <Link to="/register" className="text-center inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold transition-all shadow-md hover:shadow-lg">
+                <Link to="/register" className="inline-flex items-center gap-1.5 rounded-full bg-germanRed px-5 py-2 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-germanRed-600 hover:shadow-lg">
                     <span>{t('nav.register')}</span>
                   </Link>
               </>
@@ -139,7 +139,7 @@ export function PublicLayout() {
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div id="public-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain xl:hidden border-b border-gray-200 bg-white px-4 pt-3 pb-6 space-y-4 shadow-card">
+          <div id="public-menu" className="max-h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto overscroll-contain border-b border-[#dfe3f4] bg-white px-4 pb-6 pt-3 shadow-card xl:hidden">
             <nav className="flex flex-col space-y-3">
               {navLinks.map((link) => (
                 <Link
@@ -163,7 +163,7 @@ export function PublicLayout() {
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="text-center w-full py-2.5 rounded-full border border-gray-200 text-gray-800 text-sm font-bold">
                       {t('nav.login')}
                     </Link>
-                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="text-center w-full py-2.5 rounded-full bg-forest-900 text-white text-sm font-bold">
+                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full rounded-full bg-germanRed py-2.5 text-center text-sm font-bold text-white">
                       {t('nav.mobile.startFree')}
                     </Link>
                 </>
@@ -179,33 +179,33 @@ export function PublicLayout() {
       </main>
 
       {/* Cinematic Forest Dark Footer */}
-      <footer className="bg-forest-50 text-forest-950 pt-12 pb-8 border-t-4 border-forest-800">
+      <footer className="border-t-4 border-germanRed bg-navy-950 pb-8 pt-12 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-forest-800/60">
+          <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-5">
             {/* Brand column */}
             <div className="sm:col-span-2 space-y-4">
               <div className="inline-block">
-                <Logo size="md" asLink={false} />
+                <Logo size="md" asLink={false} tone="inverse" />
               </div>
-              <p className="text-sm text-forest-800 max-w-sm leading-relaxed">
+              <p className="max-w-sm text-sm leading-relaxed text-white/65">
                 {t('footer.tagline')}
               </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-forest-800 pt-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-white/65">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <Globe className="w-4 h-4 shrink-0 text-forest-600" /> <span className="break-words">{t('contact.office')}</span>
+                  <Globe className="h-4 w-4 shrink-0 text-[#ffcf1b]" /> <span className="break-words">{t('contact.office')}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 shrink-0 text-forest-600" /> <span>{t('footer.cefrLevels')}</span>
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#ffcf1b]" /> <span>{t('footer.cefrLevels')}</span>
                 </span>
               </div>
             </div>
 
             {/* Courses Column */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-forest-800">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
                 {t('footer.colCourses')}
               </h4>
-              <ul className="space-y-2 text-sm text-forest-800">
+              <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
                 <li><Link to="/courses?level=A1" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.a1')}</Link></li>
                 <li><Link to="/courses?level=A2" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.a2')}</Link></li>
                 <li><Link to="/courses?level=B1" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.b1')}</Link></li>
@@ -216,10 +216,10 @@ export function PublicLayout() {
 
             {/* Practice Tools Column */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-forest-800">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
                 {t('footer.colTools')}
               </h4>
-              <ul className="space-y-2 text-sm text-forest-800">
+              <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
                 <li><Link to="/vocabulary" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.srs')}</Link></li>
                 <li><Link to="/login" state={{ from: { pathname: '/student/speaking' } }} className="hover:text-forest-950 hover:underline transition-colors">{t('footer.speakingLab')}</Link></li>
                 <li><Link to="/login" state={{ from: { pathname: '/student/schedule' } }} className="hover:text-forest-950 hover:underline transition-colors">{t('footer.liveClasses')}</Link></li>
@@ -230,10 +230,10 @@ export function PublicLayout() {
 
             {/* Academy & Legal Column */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-forest-800">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
                 {t('footer.colAcademy')}
               </h4>
-              <ul className="space-y-2 text-sm text-forest-800">
+              <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
                 <li><Link to="/about" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.about')}</Link></li>
                 <li><Link to="/contact" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.contact')}</Link></li>
                 <li><Link to="/privacy" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.privacy')}</Link></li>
@@ -243,7 +243,7 @@ export function PublicLayout() {
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-forest-700 gap-4">
+          <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-white/50 sm:flex-row">
             <p>© {new Date().getFullYear()} DeutschWelt Coaching. {t('footer.rights')}</p>
             <p className="flex items-center gap-1 font-medium">
               {t('footer.certNote')}

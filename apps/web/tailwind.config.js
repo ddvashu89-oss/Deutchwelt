@@ -17,24 +17,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Deep Forest Green / Pine Palette (Donezo Theme)
+        // DeutschWelt midnight-blue system
         forest: {
-          DEFAULT: '#244f78',
-          50: '#f2f7fa',
-          100: '#e3eff5',
-          200: '#c6deea',
-          300: '#a1c8dc',
-          400: '#78abc5',
-          500: '#548da9',
-          600: '#376d8d',
-          700: '#295b7b',
-          800: '#244f78',
-          900: '#193e5c',
-          950: '#112d44',
+          DEFAULT: '#10254f', 50: '#f1f5ff', 100: '#e3eaff', 200: '#c6d4ff', 300: '#9fb7ff', 400: '#728fff', 500: '#4f67f6', 600: '#3547db', 700: '#2938b1', 800: '#172c63', 900: '#10254f', 950: '#07162f',
         },
         // Fresh Mint Accent
         mint: {
-          DEFAULT: '#f4dc93',
+          DEFAULT: '#ffcf1b',
           50: '#fffbef',
           100: '#fcf3d9',
           200: '#fae9b5',
@@ -47,37 +36,26 @@ export default {
           900: '#503d19',
           950: '#372910',
         },
-        // Navy aliased to sleek deep pine/forest so all existing classes match seamlessly
+        // Primary dashboard navy
         navy: {
-          DEFAULT: '#254c65',
-          50: '#f4f7f8',
-          100: '#e5edf0',
-          200: '#cfdfe4',
-          300: '#b0c6cf',
-          400: '#8faab6',
-          500: '#718d9b',
-          600: '#536f80',
-          700: '#38596c',
-          800: '#254c65',
-          900: '#1e394c',
-          950: '#132c3b',
+          DEFAULT: '#0c1b38', 50: '#f3f6ff', 100: '#e7edff', 200: '#cbd7ff', 300: '#a5b8ff', 400: '#7b91fa', 500: '#5969e8', 600: '#414bc8', 700: '#343da2', 800: '#172b55', 900: '#0c1b38', 950: '#050d1e',
         },
         germanRed: {
-          DEFAULT: '#D94747',
+          DEFAULT: '#ED1C24',
           50: '#FDF2F2',
           100: '#FCE6E6',
           200: '#F9C2C2',
           300: '#F49393',
           400: '#EC6161',
-          500: '#D94747',
+          500: '#ED1C24',
           600: '#BF2828',
           700: '#991B1B',
           800: '#7F1D1D',
           900: '#691D1D',
         },
         canvas: {
-          DEFAULT: '#f5f5ee',
-          dark: '#EEECE6',
+          DEFAULT: '#f4f5ff',
+          dark: '#e9ecfb',
         },
         ivory: {
           DEFAULT: '#F4F5F7',
@@ -101,14 +79,14 @@ export default {
         heading: ['Bricolage Grotesque', 'Arial', 'sans-serif'],
       },
       borderRadius: {
-        '2xl': '10px',
-        '3xl': '14px',
-        '4xl': '18px',
+        '2xl': '16px',
+        '3xl': '22px',
+        '4xl': '28px',
       },
       boxShadow: {
-        'subtle': '0 1px 3px 0 rgba(17, 24, 39, 0.04), 0 1px 2px -1px rgba(17, 24, 39, 0.04)',
-        'card': '0 4px 6px -1px rgba(17, 24, 39, 0.05), 0 2px 4px -2px rgba(17, 24, 39, 0.04)',
-        'card-hover': '0 12px 20px -3px rgba(17, 24, 39, 0.08), 0 4px 6px -4px rgba(17, 24, 39, 0.04)',
+        'subtle': '0 1px 3px rgba(15, 27, 58, 0.06)',
+        'card': '0 12px 32px -18px rgba(16, 29, 73, 0.35)',
+        'card-hover': '0 24px 50px -24px rgba(16, 29, 73, 0.4)',
       }
     },
   },
