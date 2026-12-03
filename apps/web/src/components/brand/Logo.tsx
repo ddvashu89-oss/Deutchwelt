@@ -31,8 +31,8 @@ export function Logo({
     <span className={cn('inline-flex shrink-0 items-center', visual.gap, className)}>
       <img src="/brand-mark.png" alt={iconOnly ? 'DeutschWelt' : ''} className={cn('shrink-0 object-contain', visual.mark)} />
       {!iconOnly && <span className="flex min-w-0 flex-col whitespace-nowrap">
-        <span className={cn('font-heading font-black leading-none tracking-[-.055em]', visual.name, tone === 'inverse' ? 'text-white' : 'text-[#0a2548]')}>DEUTSCHWELT</span>
-        {showTagline && <span className={cn('mt-0.5 font-semibold leading-none tracking-normal', visual.line, tone === 'inverse' ? 'text-white/80' : 'text-[#0a2548]')}>GERMAN LANGUAGE &amp; CULTURE</span>}
+        <span className={cn('font-heading font-black tracking-[-.055em]', visual.name, tone === 'inverse' ? 'text-white' : 'text-[#0a2548]')} style={{ lineHeight: 1 }}>DEUTSCHWELT</span>
+        {showTagline && <span className={cn('mt-0.5 font-semibold tracking-normal', visual.line, tone === 'inverse' ? 'text-white/80' : 'text-[#0a2548]')} style={{ lineHeight: 1 }}>GERMAN LANGUAGE &amp; CULTURE</span>}
       </span>}
     </span>
   );
