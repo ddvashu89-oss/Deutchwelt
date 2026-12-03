@@ -73,7 +73,7 @@ export function TelcExamView({ exam, questions, sections, currentSectionIndex, s
 
   return <main ref={scrollRef} className="telc-exam fixed inset-0 z-[80] overflow-y-auto text-[#293544]">
     <header className="telc-topbar">
-      <div className="telc-logo">DW</div>
+      <div className="telc-logo" role="img" aria-label="Deutsch Welts" />
       <nav aria-label="Prüfungsteile" className="telc-tabs">{sections.map((section, index) => {
         const score = section.indexes.reduce((sum, questionIndex) => sum + questions[questionIndex].points, 0);
         const label = names[section.key] || section.key;

@@ -19,14 +19,10 @@ export function Logo({
   asLink = true,
   tone = 'default'
 }: LogoProps) {
-  const sizes = { xs: 'h-7', sm: 'h-9', md: 'h-12', lg: 'h-16', xl: 'h-20' };
+  const sizes = { xs: 'w-24 h-7', sm: 'w-36 h-9', md: 'w-[200px] h-[52px]', lg: 'w-[280px] h-[72px]', xl: 'w-[340px] h-[88px]' };
   const content = (
-    <span className={cn('inline-flex shrink-0 items-center gap-2.5', className)}>
-      <img src="/logo.svg" alt={iconOnly ? 'DeutschWelt' : ''} className={cn(sizes[size], 'w-auto drop-shadow-sm')} />
-      {!iconOnly && <span className={cn('flex flex-col', tone === 'inverse' ? 'text-white' : 'text-navy-950')}>
-        <span className="font-heading text-[1.35rem] font-extrabold leading-none tracking-[-0.04em]">Deutsch<span className="text-germanRed">Welt</span></span>
-        {showTagline && <span className={cn('mt-1 text-[10px] font-semibold tracking-wide', tone === 'inverse' ? 'text-white/65' : 'text-navy-600')}>Lerne. Sprich. Wachse.</span>}
-      </span>}
+    <span className={cn('brand-logo relative inline-block shrink-0 overflow-hidden rounded-md', iconOnly ? 'h-10 w-10' : sizes[size], className)} data-icon-only={iconOnly || undefined} data-tone={tone}>
+      <img src="/brand-logo.png" alt="Deutsch Welts" className="absolute left-0 top-0 w-full max-w-none" />
     </span>
   );
 
