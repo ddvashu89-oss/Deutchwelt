@@ -1,7 +1,7 @@
-const SHELL_CACHE = 'deutschwelt-shell-v3';
+const SHELL_CACHE = 'deutschwelt-shell-v4';
 const PRIVATE_CACHE = 'deutschwelt-private-materials-v1';
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(['/','/manifest.webmanifest','/brand-logo-v2.png'])));
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(['/','/manifest.webmanifest','/brand-mark.png'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (event) => {

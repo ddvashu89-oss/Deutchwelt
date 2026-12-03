@@ -13,16 +13,27 @@ interface LogoProps {
 
 export function Logo({
   className,
-  showTagline = false,
+  showTagline = true,
   size = 'md',
   iconOnly = false,
   asLink = true,
   tone = 'default'
 }: LogoProps) {
-  const sizes = { xs: 'w-24 h-7', sm: 'w-36 h-9', md: 'w-[200px] h-[52px]', lg: 'w-[280px] h-[72px]', xl: 'w-[340px] h-[88px]' };
+  const sizes = {
+    xs: { mark: 'h-7 w-7', name: 'text-[10px]', line: 'text-[5px]', gap: 'gap-1' },
+    sm: { mark: 'h-9 w-9', name: 'text-[13px]', line: 'text-[6px]', gap: 'gap-1.5' },
+    md: { mark: 'h-12 w-12', name: 'text-[18px]', line: 'text-[8px]', gap: 'gap-2' },
+    lg: { mark: 'h-16 w-16', name: 'text-[24px]', line: 'text-[10px]', gap: 'gap-2.5' },
+    xl: { mark: 'h-20 w-20', name: 'text-[30px]', line: 'text-[12px]', gap: 'gap-3' }
+  };
+  const visual = sizes[size];
   const content = (
-    <span className={cn('brand-logo relative inline-block shrink-0 overflow-hidden rounded-md', iconOnly ? 'h-10 w-10' : sizes[size], className)} data-icon-only={iconOnly || undefined} data-tone={tone}>
-      <img src="/brand-logo-v2.png" alt="Deutsch Welts" className="absolute left-0 top-0 w-full max-w-none" />
+    <span className={cn('inline-flex shrink-0 items-center', visual.gap, className)}>
+      <img src="/brand-mark.png" alt={iconOnly ? 'Deutsch Welts' : ''} className={cn('shrink-0 object-contain', visual.mark)} />
+      {!iconOnly && <span className="flex min-w-0 flex-col whitespace-nowrap">
+        <span className={cn('font-heading font-black leading-none tracking-[-.055em]', visual.name, tone === 'inverse' ? 'text-white' : 'text-[#0a2548]')}>DEUTSCH WELTS</span>
+        {showTagline && <span className={cn('mt-1 font-medium leading-none tracking-[.01em]', visual.line, tone === 'inverse' ? 'text-white/75' : 'text-[#0a2548]')}>GERMAN LANGUAGE &amp; CULTURE</span>}
+      </span>}
     </span>
   );
 
@@ -31,7 +42,7 @@ export function Logo({
   }
 
   return (
-    <Link to="/" className="inline-flex items-center rounded-md" aria-label="DeutschWelt">
+    <Link to="/" className="inline-flex items-center rounded-md" aria-label="Deutsch Welts">
       {content}
     </Link>
   );

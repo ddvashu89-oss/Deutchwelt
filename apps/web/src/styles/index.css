@@ -310,10 +310,8 @@
 .telc-instruction { background: #153f70; }
 .telc-exam { padding: 0 0 1rem; font-family: Arial, sans-serif; }
 .telc-topbar { position: relative; display:flex; align-items:center; gap:.7rem; margin:1rem 1.2rem .85rem; padding:.7rem 1.2rem; min-height:6.8rem; border-radius:1.45rem; background:#061f44; color:#fff; box-shadow:0 3px 0 #1b4b80; }
-.telc-logo { flex:none; display:grid; place-items:center; width:5.5rem; height:5.5rem; border:3px solid #2aa9e5; border-radius:1.2rem; background:radial-gradient(circle at 50% 45%,#e9be1b,#9d3d1d 45%,#162b50 74%); color:#fff4a5; font-size:2rem; font-weight:900; text-shadow:0 1px 6px #3b1a00; }
-.telc-logo { background-image:url('/brand-logo-v2.png'); background-size:520% auto; background-position:14% 53%; }
-.brand-logo img { transform:translateY(-29%); }
-.brand-logo[data-icon-only] img { width:520%; transform:translate(-11.5%,-34%); }
+.telc-logo { flex:none; display:grid; place-items:center; width:5.5rem; height:5.5rem; border:2px solid #2aa9e5; border-radius:1.2rem; background:#e9d9a9; }
+.telc-logo img { width:100%; height:100%; object-fit:contain; }
 .telc-tabs { display:flex; flex:1; gap:.55rem; min-width:0; overflow-x:auto; scrollbar-width:thin; padding:.3rem .2rem; }
 .telc-tabs button { flex:none; min-width:8.8rem; padding:.48rem .72rem; border:1px solid #48658a; border-radius:1rem; background:#244166; color:#fff; font-size:1rem; font-weight:800; line-height:1.05; text-align:center; white-space:nowrap; }
 .telc-tabs button span { display:block; margin-top:.15rem; }

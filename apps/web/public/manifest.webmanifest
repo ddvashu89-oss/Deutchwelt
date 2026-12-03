@@ -6,5 +6,5 @@
   "display": "standalone",
   "background_color": "#f5f5ee",
   "theme_color": "#254c65",
-  "icons": [{ "src": "/brand-logo-v2.png", "sizes": "1280x719", "type": "image/png", "purpose": "any" }]
+  "icons": [{ "src": "/brand-mark.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }]
 }
