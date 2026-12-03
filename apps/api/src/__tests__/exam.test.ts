@@ -184,6 +184,7 @@ describe('Exam System Unit & End-to-End Tests', () => {
   });
 
   it('validates question schema, rejects mismatched MC answer keys on publish, and strips answer keys for students', () => {
+    expect(asQuestions([{ section: 'READING', type: 'MULTIPLE_CHOICE', prompt: 'Wählen Sie die Anzeige.', options: 'ABCDEFGHIJKLX'.split(''), answerKey: ['A'], points: 2 }], true)[0].options).toHaveLength(13);
     expect(() => asQuestions([{
       section: 'READING',
       type: 'MULTIPLE_CHOICE',

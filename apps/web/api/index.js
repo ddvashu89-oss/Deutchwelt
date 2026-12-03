@@ -47696,7 +47696,7 @@ function asQuestions(value, strict = false) {
     if (!QUESTION_TYPES.includes(type)) throw new AppError(`Question ${index + 1}: choose a supported question type.`, 400);
     if (prompt.length < 2 || prompt.length > 4e3) throw new AppError(`Question ${index + 1}: add a prompt (max 4,000 characters).`, 400);
     if (!Number.isInteger(points) || points < 1 || points > 100) throw new AppError(`Question ${index + 1}: points must be between 1 and 100.`, 400);
-    if (type === "MULTIPLE_CHOICE" && (options.length < 2 || options.length > 8)) throw new AppError(`Question ${index + 1}: multiple choice needs 2\u20138 options.`, 400);
+    if (type === "MULTIPLE_CHOICE" && (options.length < 2 || options.length > 13)) throw new AppError(`Question ${index + 1}: multiple choice needs 2\u201313 options.`, 400);
     if (strict && ["MULTIPLE_CHOICE", "SHORT_ANSWER"].includes(type) && answerKey.length === 0) throw new AppError(`Question ${index + 1}: add the correct answer before publishing.`, 400);
     if (strict && type === "MULTIPLE_CHOICE" && !answerKey.every((answer) => options.some((option) => comparable(option) === comparable(answer)))) {
       throw new AppError(`Question ${index + 1}: each correct answer must match one of the answer choices.`, 400);

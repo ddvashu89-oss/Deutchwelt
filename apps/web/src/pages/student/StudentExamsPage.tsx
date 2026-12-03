@@ -189,7 +189,7 @@ export function StudentExamsPage() {
   if (loading && !activeExam && !result) return <Skeleton className="h-96 w-full rounded-3xl" />;
 
   if (activeExam && attempt && attempt.status === 'IN_PROGRESS') {
-    if (activeExam.format === 'TELC') return <TelcExamView exam={activeExam} questions={questions} sections={sections} currentSectionIndex={currentSectionIndex} secondsLeft={secondsLeft} answers={answers} onAnswer={changeAnswer} onSection={setCurrentQuestion} onSubmit={() => void submitExam()} submitting={submitting} saving={saving} saved={saved} error={error ? t(error) : ''} timeExpired={timeExpiredNotice} />;
+    if (activeExam.format === 'TELC') return <TelcExamView exam={activeExam} questions={questions} sections={sections} currentSectionIndex={currentSectionIndex} secondsLeft={secondsLeft} answers={answers} onAnswer={changeAnswer} onSection={setCurrentQuestion} onSubmit={() => void submitExam()} onBack={() => { setActiveExam(null); setReadyExam(null); void loadExams(); }} submitting={submitting} saving={saving} saved={saved} error={error ? t(error) : ''} timeExpired={timeExpiredNotice} />;
     const sectionQuestionIndexes = currentSection?.indexes || [];
     const sectionPosition = sectionQuestionIndexes.indexOf(currentQuestion);
     const sectionAnswered = sectionQuestionIndexes.filter(index => isAnswered(questions[index].id)).length;
