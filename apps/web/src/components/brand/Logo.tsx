@@ -22,7 +22,7 @@ export function Logo({
   const sizes = { xs: 'w-24 h-7', sm: 'w-36 h-9', md: 'w-[200px] h-[52px]', lg: 'w-[280px] h-[72px]', xl: 'w-[340px] h-[88px]' };
   const content = (
     <span className={cn('brand-logo relative inline-block shrink-0 overflow-hidden rounded-md', iconOnly ? 'h-10 w-10' : sizes[size], className)} data-icon-only={iconOnly || undefined} data-tone={tone}>
-      <img src="/brand-logo.png" alt="Deutsch Welts" className="absolute left-0 top-0 w-full max-w-none" />
+      <img src="/brand-logo-v2.png" alt="Deutsch Welts" className="absolute left-0 top-0 w-full max-w-none" />
     </span>
   );
 
