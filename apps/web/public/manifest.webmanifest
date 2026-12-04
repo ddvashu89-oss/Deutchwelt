@@ -4,7 +4,7 @@
   "description": "German learning and coaching from A1 to B2",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f5ee",
-  "theme_color": "#254c65",
+  "background_color": "#f7f2e8",
+  "theme_color": "#102a43",
   "icons": [{ "src": "/brand-mark.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }]
 }

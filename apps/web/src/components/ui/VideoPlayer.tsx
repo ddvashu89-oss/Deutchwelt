@@ -76,7 +76,7 @@ export function VideoPlayer({ url, title, poster, autoPlay = false, className = 
     <div className={`relative aspect-video w-full rounded-2xl bg-black overflow-hidden shadow-lg border border-gray-800 group ${className}`}>
       {loadError ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white bg-gray-900">
-          <AlertCircle className="w-10 h-10 text-germanRed mb-2" />
+          <AlertCircle className="w-10 h-10 text-red-500 mb-2" />
           <p className="text-sm font-bold">Could not load video player</p>
           <p className="text-xs text-gray-400 mt-1 max-w-sm">
             The video file could not be played directly in your browser.

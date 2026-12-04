@@ -58,8 +58,8 @@ export function PublicLayout() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8f9ff] font-sans text-gray-900 antialiased">
-      {/* Top Subtle Announcement Ribbon */}
+    <div className="flex min-h-screen flex-col bg-[#f7f2e8] font-sans text-gray-900 antialiased">
+      {/* Announcement ribbon */}
       <div className="border-b border-white/10 bg-navy-950 px-4 py-2 text-center text-xs font-medium text-white">
         <span className="inline-flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-sm bg-mint text-forest-950 text-[11px] font-bold tracking-wider uppercase border border-mint/30">
@@ -76,7 +76,7 @@ export function PublicLayout() {
       </div>
 
       {/* Main Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe3f4] bg-white/95 shadow-xs backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#e5d8bf] bg-[#fffcf6]/95 shadow-xs backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8 h-16 xl:h-20 flex items-center justify-between">
           <Logo size="md" />
 
@@ -111,7 +111,7 @@ export function PublicLayout() {
                 </Link>
             ) : (
               <>
-                <Link to="/login" className="text-center px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-sm font-semibold transition-all shadow-xs">
+                <Link to="/login" className="text-center px-4 py-2 rounded-full border border-[#e5d8bf] bg-[#fffcf6] hover:bg-[#f4ead5] text-navy-900 text-sm font-semibold transition-all shadow-xs">
                     {t('nav.login')}
                   </Link>
                 <Link to="/register" className="inline-flex items-center gap-1.5 rounded-full bg-germanRed px-5 py-2 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-germanRed-600 hover:shadow-lg">
@@ -139,7 +139,7 @@ export function PublicLayout() {
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div id="public-menu" className="max-h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto overscroll-contain border-b border-[#dfe3f4] bg-white px-4 pb-6 pt-3 shadow-card xl:hidden">
+          <div id="public-menu" className="max-h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto overscroll-contain border-b border-[#e5d8bf] bg-[#fffcf6] px-4 pb-6 pt-3 shadow-card xl:hidden">
             <nav className="flex flex-col space-y-3">
               {navLinks.map((link) => (
                 <Link
@@ -192,10 +192,10 @@ export function PublicLayout() {
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-white/65">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <Globe className="h-4 w-4 shrink-0 text-[#ffcf1b]" /> <span className="break-words">{t('contact.office')}</span>
+                  <Globe className="h-4 w-4 shrink-0 text-[#e5b751]" /> <span className="break-words">{t('contact.office')}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#ffcf1b]" /> <span>{t('footer.cefrLevels')}</span>
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#e5b751]" /> <span>{t('footer.cefrLevels')}</span>
                 </span>
               </div>
             </div>
@@ -206,11 +206,11 @@ export function PublicLayout() {
                 {t('footer.colCourses')}
               </h4>
               <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
-                <li><Link to="/courses?level=A1" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.a1')}</Link></li>
-                <li><Link to="/courses?level=A2" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.a2')}</Link></li>
-                <li><Link to="/courses?level=B1" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.b1')}</Link></li>
-                <li><Link to="/courses?level=B2" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.b2')}</Link></li>
-                <li><Link to="/courses" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.examPrep')}</Link></li>
+                <li><Link to="/courses?level=A1" className="hover:text-mint hover:underline transition-colors">{t('footer.a1')}</Link></li>
+                <li><Link to="/courses?level=A2" className="hover:text-mint hover:underline transition-colors">{t('footer.a2')}</Link></li>
+                <li><Link to="/courses?level=B1" className="hover:text-mint hover:underline transition-colors">{t('footer.b1')}</Link></li>
+                <li><Link to="/courses?level=B2" className="hover:text-mint hover:underline transition-colors">{t('footer.b2')}</Link></li>
+                <li><Link to="/courses" className="hover:text-mint hover:underline transition-colors">{t('footer.examPrep')}</Link></li>
               </ul>
             </div>
 
@@ -220,11 +220,11 @@ export function PublicLayout() {
                 {t('footer.colTools')}
               </h4>
               <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
-                <li><Link to="/vocabulary" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.srs')}</Link></li>
-                <li><Link to="/login" state={{ from: { pathname: '/student/speaking' } }} className="hover:text-forest-950 hover:underline transition-colors">{t('footer.speakingLab')}</Link></li>
-                <li><Link to="/login" state={{ from: { pathname: '/student/schedule' } }} className="hover:text-forest-950 hover:underline transition-colors">{t('footer.liveClasses')}</Link></li>
-                <li><Link to="/vocabulary" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.flashcards')}</Link></li>
-                <li><Link to="/contact" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.mentorship')}</Link></li>
+                <li><Link to="/vocabulary" className="hover:text-mint hover:underline transition-colors">{t('footer.srs')}</Link></li>
+                <li><Link to="/login" state={{ from: { pathname: '/student/speaking' } }} className="hover:text-mint hover:underline transition-colors">{t('footer.speakingLab')}</Link></li>
+                <li><Link to="/login" state={{ from: { pathname: '/student/schedule' } }} className="hover:text-mint hover:underline transition-colors">{t('footer.liveClasses')}</Link></li>
+                <li><Link to="/vocabulary" className="hover:text-mint hover:underline transition-colors">{t('footer.flashcards')}</Link></li>
+                <li><Link to="/contact" className="hover:text-mint hover:underline transition-colors">{t('footer.mentorship')}</Link></li>
               </ul>
             </div>
 
@@ -234,11 +234,11 @@ export function PublicLayout() {
                 {t('footer.colAcademy')}
               </h4>
               <ul className="space-y-2 text-sm text-white/60 [&_a:hover]:text-white">
-                <li><Link to="/about" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.about')}</Link></li>
-                <li><Link to="/contact" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.contact')}</Link></li>
-                <li><Link to="/privacy" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.privacy')}</Link></li>
-                <li><Link to="/terms" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.terms')}</Link></li>
-                <li><Link to="/cookies" className="hover:text-forest-950 hover:underline transition-colors">{t('footer.cookies')}</Link></li>
+                <li><Link to="/about" className="hover:text-mint hover:underline transition-colors">{t('footer.about')}</Link></li>
+                <li><Link to="/contact" className="hover:text-mint hover:underline transition-colors">{t('footer.contact')}</Link></li>
+                <li><Link to="/privacy" className="hover:text-mint hover:underline transition-colors">{t('footer.privacy')}</Link></li>
+                <li><Link to="/terms" className="hover:text-mint hover:underline transition-colors">{t('footer.terms')}</Link></li>
+                <li><Link to="/cookies" className="hover:text-mint hover:underline transition-colors">{t('footer.cookies')}</Link></li>
               </ul>
             </div>
           </div>

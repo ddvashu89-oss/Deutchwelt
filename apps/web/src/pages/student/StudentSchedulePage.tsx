@@ -62,7 +62,7 @@ export function StudentSchedulePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-16">
-      <header className="flex flex-col gap-4 rounded-3xl border border-[#cfdce0] bg-[#fffffc] p-6 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-3xl border border-[#e5d8bf] bg-[#fffffc] p-6 sm:flex-row sm:items-center sm:justify-between">
         <div><Badge variant="germanRed">Class calendar</Badge><h1 className="page-title mt-2 text-3xl font-extrabold text-navy">Your live classes</h1><p className="mt-1 text-sm text-dark-muted">See your batch sessions, join the meeting and mark attendance.</p></div>
         <Button variant="outline" onClick={enableReminders}><Bell className="mr-2 h-4 w-4" />Enable browser reminders</Button>
       </header>

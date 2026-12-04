@@ -202,5 +202,5 @@ export function AdminTeacherApplicationsPage() {
 }
 
 function Info({ label, value, multiline = false }: { label: string; value?: string; multiline?: boolean }) {
-  return <div className="min-w-0 rounded-2xl bg-[#f7f8f5] p-4"><p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">{label}</p><p className={`mt-1 break-words text-sm leading-6 text-gray-900 ${multiline ? 'whitespace-pre-wrap' : ''}`}>{value || '—'}</p></div>;
+  return <div className="min-w-0 rounded-2xl bg-[#fffcf6] p-4"><p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">{label}</p><p className={`mt-1 break-words text-sm leading-6 text-gray-900 ${multiline ? 'whitespace-pre-wrap' : ''}`}>{value || '—'}</p></div>;
 }

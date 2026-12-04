@@ -166,7 +166,7 @@ export function StudentCoursesPage() {
                 try { await api.post('/payments/verify', response); resolve(); } catch (error) { reject(error); }
               },
               modal: { ondismiss: () => reject(new Error('Payment was cancelled.')) },
-              theme: { color: '#254c65' }
+              theme: { color: '#173b54' }
             });
             checkout.open();
           };

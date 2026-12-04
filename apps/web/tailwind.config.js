@@ -17,55 +17,56 @@ export default {
   theme: {
     extend: {
       colors: {
-        // DeutschWelt midnight-blue system
+        // Shared heritage palette for public pages and every role workspace.
         forest: {
-          DEFAULT: '#10254f', 50: '#f1f5ff', 100: '#e3eaff', 200: '#c6d4ff', 300: '#9fb7ff', 400: '#728fff', 500: '#4f67f6', 600: '#3547db', 700: '#2938b1', 800: '#172c63', 900: '#10254f', 950: '#07162f',
+          DEFAULT: '#173b54', 50: '#f6f4ec', 100: '#e9ede9', 200: '#cbd9d7', 300: '#a6c0c0', 400: '#7ea3a8', 500: '#57838f', 600: '#3d6878', 700: '#2a5368', 800: '#20475e', 900: '#173b54', 950: '#0d263e',
         },
-        // Fresh Mint Accent
+        // Gold accent; the legacy mint utility name is kept for existing pages.
         mint: {
-          DEFAULT: '#ffcf1b',
-          50: '#fffbef',
-          100: '#fcf3d9',
-          200: '#fae9b5',
-          300: '#f4dc93',
-          400: '#e7c56a',
-          500: '#cfa74d',
-          600: '#af8838',
-          700: '#826329',
-          800: '#694e20',
-          900: '#503d19',
-          950: '#372910',
+          DEFAULT: '#e5b751',
+          50: '#fffaf0',
+          100: '#fbf0d6',
+          200: '#f5dea5',
+          300: '#efcc79',
+          400: '#e5b751',
+          500: '#c99a36',
+          600: '#a97822',
+          700: '#855d1a',
+          800: '#664719',
+          900: '#483314',
+          950: '#30220e',
         },
-        // Primary dashboard navy
+        // Deep navy for typography and workspace navigation.
         navy: {
-          DEFAULT: '#0c1b38', 50: '#f3f6ff', 100: '#e7edff', 200: '#cbd7ff', 300: '#a5b8ff', 400: '#7b91fa', 500: '#5969e8', 600: '#414bc8', 700: '#343da2', 800: '#172b55', 900: '#0c1b38', 950: '#050d1e',
+          DEFAULT: '#183b55', 50: '#f5f7f7', 100: '#e8eff0', 200: '#c9dbe1', 300: '#a3c0cc', 400: '#79a0b3', 500: '#547f96', 600: '#3b637c', 700: '#2b506b', 800: '#21445f', 900: '#183b55', 950: '#102a43',
         },
+        // Legacy brand utility, now the dark gold used for accessible labels and buttons.
         germanRed: {
-          DEFAULT: '#ED1C24',
-          50: '#FDF2F2',
-          100: '#FCE6E6',
-          200: '#F9C2C2',
-          300: '#F49393',
-          400: '#EC6161',
-          500: '#ED1C24',
-          600: '#BF2828',
-          700: '#991B1B',
-          800: '#7F1D1D',
-          900: '#691D1D',
+          DEFAULT: '#946313',
+          50: '#fcf5e7',
+          100: '#f8e8c4',
+          200: '#efd193',
+          300: '#dcb262',
+          400: '#bc8734',
+          500: '#946313',
+          600: '#78500f',
+          700: '#653f0c',
+          800: '#52340d',
+          900: '#3c270c',
         },
         canvas: {
-          DEFAULT: '#f4f5ff',
-          dark: '#e9ecfb',
+          DEFAULT: '#f7f2e8',
+          dark: '#efe4d2',
         },
         ivory: {
-          DEFAULT: '#F4F5F7',
-          50: '#FCFAF7',
-          100: '#f5f5ee',
-          200: '#EEECE6',
+          DEFAULT: '#f7f2e8',
+          50: '#fffcf6',
+          100: '#f7f2e8',
+          200: '#efe4d2',
         },
         dark: {
-          DEFAULT: '#111827',
-          muted: '#6B7280',
+          DEFAULT: '#172c3e',
+          muted: '#617181',
         },
         german: {
           der: '#2563EB',
@@ -75,8 +76,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Source Sans 3', 'system-ui', '-apple-system', 'sans-serif'],
-        heading: ['Bricolage Grotesque', 'Arial', 'sans-serif'],
+        sans: ['"Source Sans 3"', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['"Bricolage Grotesque"', 'Arial', 'sans-serif'],
       },
       borderRadius: {
         '2xl': '16px',

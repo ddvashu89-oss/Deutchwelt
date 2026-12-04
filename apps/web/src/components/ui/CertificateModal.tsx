@@ -57,8 +57,8 @@ export function CertificateModal({ isOpen, onClose, certificate }: CertificateMo
           {/* German Flag Decorative Ribbon Top */}
           <div className="absolute top-0 left-0 right-0 h-2.5 flex">
             <div className="flex-1 bg-black" />
-            <div className="flex-1 bg-germanRed" />
-            <div className="flex-1 bg-germanGold" />
+            <div className="flex-1 bg-[#dd1b24]" />
+            <div className="flex-1 bg-[#ffce00]" />
           </div>
 
           {/* Watermark Crest */}

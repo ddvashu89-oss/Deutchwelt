@@ -35,13 +35,13 @@ function Distribution({ title, rows, field }: { title: string; rows: any; field:
             return (
               <li key={raw} className="grid grid-cols-[3.5rem_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
                 <span className="font-semibold text-slate-600">{label}</span>
-                <div className="h-2 overflow-hidden rounded-full bg-[#e9ecfb]"><div className="h-full rounded-full bg-gradient-to-r from-[#ed1c24] to-[#ff5960]" style={{ width: `${row.count / max * 100}%` }} /></div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#ede1cb]"><div className="h-full rounded-full bg-gradient-to-r from-[#946313] to-[#c18d2f]" style={{ width: `${row.count / max * 100}%` }} /></div>
                 <strong className="text-right text-navy-900">{row.count}</strong>
               </li>
             );
           })}
         </ul>
-      ) : <p className="mt-5 rounded-xl bg-[#f4f5ff] p-4 text-sm text-slate-500">{t('ops.noData')}</p>}
+      ) : <p className="mt-5 rounded-xl bg-[#f7f2e8] p-4 text-sm text-slate-500">{t('ops.noData')}</p>}
     </section>
   );
 }
@@ -66,7 +66,7 @@ export function AdminDashboard() {
     <section className="mx-auto max-w-[90rem] space-y-5 pb-10 sm:space-y-6">
       <div className="dw-dark-card grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#ffcf1b]">{language === 'de' ? 'Plattformverwaltung' : 'Platform command centre'}</span>
+          <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#e5b751]">{language === 'de' ? 'Plattformverwaltung' : 'Platform command centre'}</span>
           <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t('adash.title')}</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">{language === 'de' ? 'Lernende, Lehrkräfte, Kurse und tägliche Vorgänge auf einen Blick verwalten.' : 'Manage learners, teachers, courses and daily operations from one focused workspace.'}</p>
         </div>
@@ -86,7 +86,7 @@ export function AdminDashboard() {
         ))}
       </nav>
 
-      {status === 'loading' && <div role="status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="h-28 animate-pulse rounded-2xl border border-[#dfe3f4] bg-white/70" />)}</div>}
+      {status === 'loading' && <div role="status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="h-28 animate-pulse rounded-2xl border border-[#e5d8bf] bg-white/70" />)}</div>}
       {status === 'error' && <div role="alert" className="dw-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><p className="font-semibold text-rose-700">{t('ops.analyticsError')}</p><Button onClick={() => retry(value => value + 1)}><RefreshCw className="h-4 w-4" />{t('ops.retry')}</Button></div>}
 
       {status === 'ready' && data && <>

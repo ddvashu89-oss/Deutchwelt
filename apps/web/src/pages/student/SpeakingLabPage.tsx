@@ -328,7 +328,7 @@ export function SpeakingLabPage() {
                             isLoading={analyzingAI}
                             className="bg-navy hover:bg-navy-700 text-white font-bold shadow-xs"
                           >
-                            <Sparkles className="w-3.5 h-3.5 mr-1 text-germanGold" /> Instant AI Pronunciation Check
+                            <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-500" /> Instant AI Pronunciation Check
                           </Button>
                           <Button variant="secondary" size="sm" onClick={handleSubmit} isLoading={submitting}>
                             <Upload className="w-3.5 h-3.5 mr-1" /> Submit for Teacher Review

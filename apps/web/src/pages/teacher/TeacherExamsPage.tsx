@@ -167,7 +167,7 @@ export function TeacherExamsPage({ admin = false }: { admin?: boolean }) {
 
   return (
     <main className="mx-auto min-w-0 max-w-6xl space-y-6 pb-16 sm:space-y-8">
-      <header className="rounded-3xl bg-gradient-to-br from-[#173c55] to-[#365e75] p-6 text-white shadow-card sm:p-8">
+      <header className="rounded-3xl bg-gradient-to-br from-[#173c55] to-[#315a70] p-6 text-white shadow-card sm:p-8">
         <div className="flex items-start gap-4">
           <div className="rounded-2xl bg-white/10 p-3"><GraduationCap className="h-7 w-7" /></div>
           <div><p className="text-xs font-bold uppercase tracking-[.18em] text-white/70">Goethe · telc · A1–B2</p><h1 className="page-title mt-1 text-2xl font-black sm:text-3xl">{t('exam.teacherTitle')}</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">{t('exam.teacherSubtitle')}</p></div>

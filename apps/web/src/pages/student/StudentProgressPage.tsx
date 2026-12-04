@@ -44,7 +44,7 @@ export function StudentProgressPage() {
   const focusAreas = plan?.focusAreas || [];
 
   return <main className="mx-auto max-w-6xl space-y-6 pb-16 print:max-w-none print:space-y-4">
-    <header className="flex flex-col gap-4 rounded-3xl border border-[#cfdce0] bg-[#fffffc] p-6 sm:flex-row sm:items-center sm:justify-between print:border-0 print:p-0">
+    <header className="flex flex-col gap-4 rounded-3xl border border-[#e5d8bf] bg-[#fffffc] p-6 sm:flex-row sm:items-center sm:justify-between print:border-0 print:p-0">
       <div>
         <Badge variant="germanRed">Learning summary</Badge>
         <h1 className="page-title mt-2 text-3xl font-black text-navy">My progress report</h1>

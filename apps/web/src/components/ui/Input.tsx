@@ -26,7 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           type={type}
           ref={ref}
           className={cn(
-            'flex h-11 w-full rounded-xl border border-[#dfe3f4] bg-white px-4 py-2 text-base text-gray-900 shadow-xs transition-all placeholder:text-gray-400 focus:border-navy-500 focus:outline-none focus:ring-4 focus:ring-navy-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm',
+            'flex h-11 w-full rounded-xl border border-[#e5d8bf] bg-[#fffcf6] px-4 py-2 text-base text-gray-900 shadow-xs transition-all placeholder:text-gray-400 focus:border-navy-500 focus:outline-none focus:ring-4 focus:ring-navy-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm',
             error && 'border-rose-400 focus:ring-rose-400/20 focus:border-rose-500',
             className
           )}
@@ -60,7 +60,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, any>(
           id={inputId}
           ref={ref}
           className={cn(
-            'flex w-full rounded-xl border border-[#dfe3f4] bg-white px-4 py-3 text-base text-gray-900 shadow-xs transition-all placeholder:text-gray-400 focus:border-navy-500 focus:outline-none focus:ring-4 focus:ring-navy-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm',
+            'flex w-full rounded-xl border border-[#e5d8bf] bg-[#fffcf6] px-4 py-3 text-base text-gray-900 shadow-xs transition-all placeholder:text-gray-400 focus:border-navy-500 focus:outline-none focus:ring-4 focus:ring-navy-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm',
             error && 'border-rose-400 focus:ring-rose-400/20 focus:border-rose-500',
             className
           )}

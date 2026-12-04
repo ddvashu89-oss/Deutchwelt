@@ -17,9 +17,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       default: 'bg-navy text-white hover:bg-navy-900 focus-visible:ring-navy shadow-xs',
       secondary: 'bg-forest-900 text-white hover:bg-forest-950 focus-visible:ring-forest shadow-xs',
       germanRed: 'bg-germanRed text-white hover:bg-germanRed-600 focus-visible:ring-germanRed shadow-xs',
-      outline: 'border border-[#dfe3f4] bg-white text-navy-900 hover:border-[#c6d4ff] hover:bg-[#f4f5ff] focus-visible:ring-navy shadow-xs',
+      outline: 'border border-[#e5d8bf] bg-[#fffcf6] text-navy-900 hover:border-[#d8c19a] hover:bg-[#f7f2e8] focus-visible:ring-navy shadow-xs',
       'outline-white': 'border border-white/30 bg-transparent text-white hover:bg-white/10 hover:border-white/60 focus-visible:ring-white',
-      ghost: 'text-navy-900 hover:bg-[#eef1ff] focus-visible:ring-navy',
+      ghost: 'text-navy-900 hover:bg-[#f4ead5] focus-visible:ring-navy',
       danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600'
     };
 

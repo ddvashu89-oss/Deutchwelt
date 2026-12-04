@@ -191,7 +191,7 @@ export function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f5ff] font-sans text-[#101a35] antialiased selection:bg-[#ffd8dc] selection:text-[#07162f] lg:flex lg:flex-row">
+    <div className="min-h-screen bg-[#f7f2e8] font-sans text-[#101a35] antialiased selection:bg-[#f2dfb5] selection:text-[#102a43] lg:flex lg:flex-row">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
@@ -201,9 +201,9 @@ export function DashboardLayout() {
         />
       )}
 
-      {/* 1. SIDEBAR (DONEZO CLEAN WHITE DESIGN) */}
+      {/* Workspace navigation shared by students, teachers and admins. */}
       <aside id="workspace-menu"
-        className={`dw-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,290px)] shrink-0 flex-col justify-between overflow-y-auto bg-[#07162f] text-white transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[250px] lg:translate-x-0 lg:visible ${
+        className={`dw-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,290px)] shrink-0 flex-col justify-between overflow-y-auto bg-[#102a43] text-white transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[250px] lg:translate-x-0 lg:visible ${
           sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -239,12 +239,12 @@ export function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       className={`group relative flex min-h-11 items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                         isActive
-                          ? 'bg-gradient-to-r from-[#ed1c24] to-[#bd1620] font-bold text-white shadow-[0_10px_24px_-14px_rgba(237,28,36,.9)]'
+                          ? 'bg-gradient-to-r from-[#946313] to-[#744b12] font-bold text-white shadow-[0_10px_24px_-14px_rgba(116,75,18,.8)]'
                           : 'text-white/68 hover:bg-white/8 hover:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-white' : 'text-[#c6d4ff] group-hover:text-white'}`} />
+                        <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-white' : 'text-[#d8c19a] group-hover:text-white'}`} />
                         <span>{item.label}</span>
                       </div>
 
@@ -290,16 +290,16 @@ export function DashboardLayout() {
                           : 'text-white/68 hover:bg-white/8 hover:text-white'
                       }`}
                     >
-                      <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#ffcf1b]' : 'text-[#c6d4ff] group-hover:text-white'}`} />
+                      <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#e5b751]' : 'text-[#d8c19a] group-hover:text-white'}`} />
                       <span>{item.label}</span>
                     </Link>
                   );
                 })}
                 <button
                   onClick={handleLogout}
-                  className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-white/68 transition-colors hover:bg-[#ed1c24]/15 hover:text-white"
+                  className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-white/68 transition-colors hover:bg-[#946313]/15 hover:text-white"
                 >
-                  <LogOut className="h-4 w-4 text-[#c6d4ff] transition-colors group-hover:text-[#ff5b62]" />
+                  <LogOut className="h-4 w-4 text-[#d8c19a] transition-colors group-hover:text-[#e8c375]" />
                   <span>{t('dash.menu.logout')}</span>
                 </button>
               </nav>
@@ -307,12 +307,12 @@ export function DashboardLayout() {
           </div>
 
           {/* Bottom Sidebar Widget: Download Mobile App */}
-          <div className="relative m-3 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#172b55] to-[#0a1730] p-4 text-white shadow-card sm:m-4">
+          <div className="relative m-3 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1a3c58] to-[#0a1730] p-4 text-white shadow-card sm:m-4">
             {/* Background circular overlay */}
             <div className="pointer-events-none absolute -bottom-6 -right-6 h-24 w-24 rounded-full bg-white/5" />
 
             <div className="relative z-10 space-y-3">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-[#f0c6a3]">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-[#f2d394]">
                 <Smartphone className="w-3.5 h-3.5" />
               </div>
 
@@ -340,8 +340,8 @@ export function DashboardLayout() {
 
       {/* 2. MAIN CONTENT BODY */}
       <div ref={workspace} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top Header Bar (Matching Donezo design) */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#dfe3f4] bg-white/90 px-3 backdrop-blur-xl sm:h-[76px] sm:px-5 lg:px-8">
+        {/* Workspace header */}
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#e5d8bf] bg-[#fffcf6]/90 px-3 backdrop-blur-xl sm:h-[76px] sm:px-5 lg:px-8">
           {/* Left: Mobile Toggle & Search Bar */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md sm:gap-4">
             <button
@@ -350,7 +350,7 @@ export function DashboardLayout() {
               aria-controls="workspace-menu"
               aria-label={language === 'de' ? 'Menü öffnen' : 'Open navigation menu'}
               aria-expanded={sidebarOpen}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#172b55] transition-colors hover:bg-[#eef1ff] lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#1a3c58] transition-colors hover:bg-[#f4ead5] lg:hidden"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -372,10 +372,10 @@ export function DashboardLayout() {
                 }}
                 aria-label={t('dash.searchPlaceholder')}
                 aria-expanded={searchMatches.length > 0}
-                className="w-full rounded-full border border-[#172b55]/5 bg-[#0c1b38] py-2.5 pl-10 pr-12 text-xs text-white placeholder:text-white/55 shadow-sm transition-all focus:border-[#728fff] focus:outline-none focus:ring-4 focus:ring-[#728fff]/15"
+                className="w-full rounded-full border border-[#1a3c58]/5 bg-[#102a43] py-2.5 pl-10 pr-12 text-xs text-white placeholder:text-white/55 shadow-sm transition-all focus:border-[#c49a4a] focus:outline-none focus:ring-4 focus:ring-[#c49a4a]/15"
               />
               {searchMatches.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#dfe3f4] bg-white p-1.5 shadow-card">
+                <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#e5d8bf] bg-white p-1.5 shadow-card">
                   {searchMatches.slice(0, 6).map(item => (
                     <Link key={item.href} to={item.href} onClick={() => setSearchQuery('')} className="flex items-center rounded-xl px-3 py-2.5 text-xs font-semibold text-[#34445a] hover:bg-[#f5f2eb]">
                       {item.label}
@@ -394,7 +394,7 @@ export function DashboardLayout() {
             {/* Mail Icon Button */}
             <Link
               to={messageDestination}
-              className="hidden h-10 w-10 items-center justify-center rounded-full border border-[#dfe3f4] bg-[#f4f5ff] text-[#172b55] shadow-2xs transition-colors hover:border-[#c6d4ff] hover:text-[#ed1c24] sm:flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border border-[#e5d8bf] bg-[#f7f2e8] text-[#1a3c58] shadow-2xs transition-colors hover:border-[#d8c19a] hover:text-[#946313] sm:flex"
               aria-label={isAdmin ? 'Open admissions enquiries' : isTeacher ? 'Open student submissions' : 'Open student community'}
               title={isAdmin ? 'Admissions enquiries' : isTeacher ? 'Student submissions' : 'Student community'}
             >
@@ -408,14 +408,14 @@ export function DashboardLayout() {
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe3f4] bg-[#f4f5ff] text-[#172b55] shadow-2xs transition-colors hover:border-[#c6d4ff] hover:text-[#ed1c24]"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#e5d8bf] bg-[#f7f2e8] text-[#1a3c58] shadow-2xs transition-colors hover:border-[#d8c19a] hover:text-[#946313]"
               >
                 <Bell className="w-4 h-4" />
-                {notifications.some(item => !item.isRead) && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#ed1c24] ring-2 ring-white" />}
+                {notifications.some(item => !item.isRead) && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#946313] ring-2 ring-white" />}
               </button>
 
               {notificationsOpen && (
-                <div className="fixed inset-x-2 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#dfe3f4] bg-white py-3 shadow-card sm:absolute sm:inset-x-auto sm:right-0 sm:w-80">
+                <div className="fixed inset-x-2 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#e5d8bf] bg-white py-3 shadow-card sm:absolute sm:inset-x-auto sm:right-0 sm:w-80">
                   <div className="flex items-center justify-between border-b border-[#eee9df] px-4 pb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-navy-950">Notifications</span>
                     <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-germanRed">{notifications.filter(item => !item.isRead).length} New</span>
@@ -435,7 +435,7 @@ export function DashboardLayout() {
 
             {/* User Profile Pill matching screenshot */}
             <div className="flex items-center gap-2 pl-0 sm:pl-1">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-[#728fff] to-[#172b55] text-sm font-extrabold text-white shadow-card sm:h-10 sm:w-10">
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-[#c49a4a] to-[#1a3c58] text-sm font-extrabold text-white shadow-card sm:h-10 sm:w-10">
                 {/* 3D avatar representation */}
                 <span className="text-xs font-bold">
                   {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
