@@ -278,7 +278,7 @@
 }
 .dw-section-title { display:flex; align-items:center; gap:.65rem; color:#102a43; font-weight:800; }
 .dw-section-title::before { content:''; width:.24rem; height:1.45rem; border-radius:999px; background:#946313; }
-.dw-progress-ring { --progress: 0; background: conic-gradient(#49d991 calc(var(--progress) * 1%),rgba(255,255,255,.13) 0); }
+.dw-progress-ring { --progress: 0; background: conic-gradient(#e5b751 calc(var(--progress) * 1%),rgba(255,255,255,.16) 0); }
 .dw-progress-ring::before { content:''; position:absolute; inset:.55rem; border-radius:inherit; background:#102a43; }
 
 @media (max-width: 639px) {

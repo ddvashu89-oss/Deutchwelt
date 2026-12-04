@@ -240,7 +240,7 @@ export function DashboardLayout() {
                       className={`group relative flex min-h-11 items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                         isActive
                           ? 'bg-gradient-to-r from-[#946313] to-[#744b12] font-bold text-white shadow-[0_10px_24px_-14px_rgba(116,75,18,.8)]'
-                          : 'text-white/68 hover:bg-white/8 hover:text-white'
+                          : 'text-white/70 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -286,8 +286,8 @@ export function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'bg-white/12 font-bold text-white'
-                          : 'text-white/68 hover:bg-white/8 hover:text-white'
+                          ? 'bg-white/20 font-bold text-white'
+                          : 'text-white/70 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#e5b751]' : 'text-[#d8c19a] group-hover:text-white'}`} />
@@ -297,7 +297,7 @@ export function DashboardLayout() {
                 })}
                 <button
                   onClick={handleLogout}
-                  className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-white/68 transition-colors hover:bg-[#946313]/15 hover:text-white"
+                  className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-white/70 transition-colors hover:bg-[#946313]/15 hover:text-white"
                 >
                   <LogOut className="h-4 w-4 text-[#d8c19a] transition-colors group-hover:text-[#e8c375]" />
                   <span>{t('dash.menu.logout')}</span>
