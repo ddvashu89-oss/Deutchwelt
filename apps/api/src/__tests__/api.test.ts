@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../app.js';
+import { store } from '../services/store.js';
 
 describe('DeutschWelt API End-to-End Route Integration Tests', () => {
   it('GET /api/v1/health returns 200 and healthy status', async () => {
@@ -66,6 +67,45 @@ describe('DeutschWelt API End-to-End Route Integration Tests', () => {
 
     expect(invalidRes.status).toBe(401);
     expect(invalidRes.body.success).toBe(false);
+  });
+
+  it('lets a new student sign up and request approval without email verification', async () => {
+    const email = `new-student-${Date.now()}@example.com`;
+    const password = 'StudentPassword123';
+    const registration = await request(app).post('/api/v1/auth/register').send({
+      firstName: 'New',
+      lastName: 'Student',
+      email,
+      password,
+      consentToTerms: true
+    });
+
+    expect(registration.status).toBe(201);
+    expect(registration.body.user.email).toBe(email);
+    expect(registration.body.user.studentProfile.registrationStatus).toBe('ONBOARDING');
+    expect(registration.body.verificationEmailSent).toBeUndefined();
+    expect(store.emailVerificationTokens.some((item) => item.userId === registration.body.user.id)).toBe(false);
+
+    const dashboard = await request(app)
+      .get('/api/v1/student/dashboard')
+      .set('Cookie', registration.headers['set-cookie']);
+    expect(dashboard.status).toBe(403);
+
+    const onboarding = await request(app)
+      .patch('/api/v1/student/registration')
+      .set('Cookie', registration.headers['set-cookie'])
+      .send({ currentLevel: 'A1', learningGoal: 'Practice German every day', preferredLanguage: 'en' });
+    expect(onboarding.status).toBe(200);
+
+    const approval = await request(app)
+      .post('/api/v1/student/registration/request-approval')
+      .set('Cookie', registration.headers['set-cookie']);
+    expect(approval.status).toBe(200);
+    expect(approval.body.profile.registrationStatus).toBe('PENDING_APPROVAL');
+
+    const login = await request(app).post('/api/v1/auth/login').send({ email, password });
+    expect(login.status).toBe(200);
+    expect(login.body.user.email).toBe(email);
   });
 
   it('Protected route rejects unauthenticated requests', async () => {

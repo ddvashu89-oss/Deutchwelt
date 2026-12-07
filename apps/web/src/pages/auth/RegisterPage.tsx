@@ -64,11 +64,11 @@ export function RegisterPage() {
     try {
       setServerError(null);
       const mobileNumber = data.phone?.trim();
-      const result: any = await registerUser({
+      await registerUser({
         ...data,
         phone: mobileNumber ? `${countryCode} ${mobileNumber}` : undefined
       });
-      navigate('/student/registration', { replace: true, state: { verificationEmailSent: result?.verificationEmailSent, devVerificationToken: result?.devVerificationToken } });
+      navigate('/student/registration', { replace: true });
     } catch (err: any) {
       setServerError(err.message || 'Registration failed. Please try again.');
     }

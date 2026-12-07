@@ -22,7 +22,6 @@ export async function getRegistrationState(req: Request, res: Response, next: Ne
 export async function updateRegistrationOnboarding(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.user) return next(new AppError('Authentication required.', 401));
-    if (req.user.isEmailVerified === false) return next(new AppError('Verify your email before submitting your student application.', 403, 'EMAIL_VERIFICATION_REQUIRED'));
     const { phone, currentLevel, learningGoal, preferredLanguage } = req.body;
     if (isDatabaseConnected) {
       const profile = await prisma.studentProfile.update({
@@ -45,7 +44,6 @@ export async function updateRegistrationOnboarding(req: Request, res: Response, 
 export async function requestRegistrationApproval(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.user) return next(new AppError('Authentication required.', 401));
-    if (!req.user.isEmailVerified) return next(new AppError('Verify your email before requesting admin approval.', 403, 'EMAIL_VERIFICATION_REQUIRED'));
     const now = new Date();
 
     if (isDatabaseConnected) {

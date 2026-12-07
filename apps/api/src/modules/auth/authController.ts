@@ -93,8 +93,6 @@ export async function register(req: Request, res: Response, next: NextFunction) 
         include: { studentProfile: true }
       });
 
-      const verification = await issueVerificationEmail(user.id, user.email);
-
       const token = crypto.randomBytes(32).toString('hex');
       const expiresAt = new Date(Date.now() + env.SESSION_MAX_AGE_DAYS * 24 * 60 * 60 * 1000);
 
@@ -122,9 +120,7 @@ export async function register(req: Request, res: Response, next: NextFunction) 
           role: user.role,
           studentProfile: user.studentProfile
         },
-        token,
-        verificationEmailSent: verification.emailSent,
-        devVerificationToken: verification.devVerificationToken
+        token
       });
     } else {
       // Memory store fallback
@@ -173,8 +169,6 @@ export async function register(req: Request, res: Response, next: NextFunction) 
 
       store.users.push(user);
       store.studentProfiles.push(studentProfile);
-      const verification = await issueVerificationEmail(userId, normalizedEmail);
-
       const token = crypto.randomBytes(32).toString('hex');
       const expiresAt = new Date(Date.now() + env.SESSION_MAX_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
@@ -202,9 +196,7 @@ export async function register(req: Request, res: Response, next: NextFunction) 
           role: user.role,
           studentProfile
         },
-        token,
-        verificationEmailSent: verification.emailSent,
-        devVerificationToken: verification.devVerificationToken
+        token
       });
     }
   } catch (error) {
