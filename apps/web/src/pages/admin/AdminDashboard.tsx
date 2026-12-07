@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.js';
-import { api } from '../../lib/api.js';
+import { api, ApiError } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.js';
 import { Button } from '../../components/ui/Button.js';
 import { BookOpen, BriefcaseBusiness, ChevronRight, CircleDollarSign, GraduationCap, Mail, RefreshCw, Settings, TrendingUp, Users } from 'lucide-react';
 
@@ -48,17 +49,26 @@ function Distribution({ title, rows, field }: { title: string; rows: any; field:
 
 export function AdminDashboard() {
   const { t, language } = useLanguage();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [accessDenied, setAccessDenied] = useState(false);
   const [revision, retry] = useState(0);
 
   useEffect(() => {
     let current = true;
     setStatus('loading');
+    setAccessDenied(false);
     api.get<any>('/admin/analytics').then(response => {
       if (!response.success || !response.analytics || typeof response.analytics !== 'object' || Array.isArray(response.analytics)) throw Error();
       if (current) { setData(response.analytics); setStatus('ready'); }
-    }).catch(() => { if (current) setStatus('error'); });
+    }).catch((error: unknown) => {
+      if (current) {
+        setAccessDenied(error instanceof ApiError && (error.statusCode === 401 || error.statusCode === 403));
+        setStatus('error');
+      }
+    });
     return () => { current = false; };
   }, [revision]);
 
@@ -87,7 +97,14 @@ export function AdminDashboard() {
       </nav>
 
       {status === 'loading' && <div role="status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="h-28 animate-pulse rounded-2xl border border-[#e5d8bf] bg-white/70" />)}</div>}
-      {status === 'error' && <div role="alert" className="dw-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><p className="font-semibold text-rose-700">{t('ops.analyticsError')}</p><Button onClick={() => retry(value => value + 1)}><RefreshCw className="h-4 w-4" />{t('ops.retry')}</Button></div>}
+      {status === 'error' && <div role="alert" className="dw-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-semibold text-rose-700">{accessDenied
+          ? (language === 'de' ? 'Dieses Konto hat keinen Admin-Zugriff. Melden Sie sich mit einem Admin-Konto an.' : 'This account does not have admin access. Sign in with an admin account.')
+          : t('ops.analyticsError')}</p>
+        {accessDenied
+          ? <Button onClick={async () => { await logout(); navigate('/login', { replace: true }); }}>{language === 'de' ? 'Konto wechseln' : 'Switch account'}</Button>
+          : <Button onClick={() => retry(value => value + 1)}><RefreshCw className="h-4 w-4" />{t('ops.retry')}</Button>}
+      </div>}
 
       {status === 'ready' && data && <>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

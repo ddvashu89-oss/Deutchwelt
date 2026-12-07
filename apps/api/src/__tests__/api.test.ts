@@ -113,4 +113,19 @@ describe('DeutschWelt API End-to-End Route Integration Tests', () => {
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
   });
+
+  it('rejects a student session from admin analytics without reporting a database failure', async () => {
+    const login = await request(app).post('/api/v1/auth/login').send({
+      email: 'student@deutschwelt.de',
+      password: process.env.TEST_STUDENT_PASSWORD
+    });
+    expect(login.status).toBe(200);
+
+    const analytics = await request(app)
+      .get('/api/v1/admin/analytics')
+      .set('Cookie', login.headers['set-cookie']);
+    expect(analytics.status).toBe(403);
+    expect(analytics.body.success).toBe(false);
+    expect(analytics.body.error).toMatch(/permission|access|role/i);
+  });
 });
