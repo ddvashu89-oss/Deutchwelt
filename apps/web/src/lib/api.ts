@@ -25,6 +25,9 @@ async function handleResponse<T>(res: Response): Promise<T> {
   }
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('dw:session-expired'));
+    }
     let errorMsg = 'An error occurred. Please try again.';
     if (typeof data?.error === 'string') {
       errorMsg = data.error;
