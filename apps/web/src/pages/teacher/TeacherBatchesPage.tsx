@@ -7,7 +7,7 @@ import { Card } from '../../components/ui/Card.js';
 import { Input } from '../../components/ui/Input.js';
 import { Modal } from '../../components/ui/Modal.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
-import { Users, Calendar, Clock, GraduationCap, Plus, Flame, CheckCircle2, Mail, ShieldAlert } from 'lucide-react';
+import { Users, Calendar, Clock, GraduationCap, Plus, Flame, CheckCircle2, Mail, ShieldAlert, Loader2 } from 'lucide-react';
 
 export function TeacherBatchesPage() {
   const { language } = useLanguage();
@@ -70,7 +70,26 @@ export function TeacherBatchesPage() {
   };
 
   if (loading) {
-    return <Skeleton className="h-64 w-full rounded-2xl" />;
+    return (
+      <div className="space-y-6 pb-16" role="status" aria-live="polite" aria-label="Loading assigned batches and students">
+        <div className="space-y-2">
+          <Skeleton className="h-9 w-full max-w-sm rounded-xl" />
+          <Skeleton className="h-4 w-full max-w-lg rounded-lg" />
+        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-[#e5d8bf] bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-3 text-sm font-semibold text-navy">
+            <Loader2 className="h-5 w-5 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+            <span>Loading your batches and student rosters…</span>
+          </div>
+          <div className="mt-6 space-y-4" aria-hidden="true">
+            <Skeleton className="h-7 w-48 rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-4/5 rounded-xl" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
