@@ -52,15 +52,15 @@ router.post('/help-chat', requireAuth, authRateLimiter, async (req, res, next) =
     const guide = () => res.json({ success: true, reply: helpGuide(messages[messages.length - 1].text, role === 'TEACHER' ? 'TEACHER' : 'STUDENT'), mode: 'guide' });
     if (!env.GEMINI_API_KEY) return guide();
     const roleGuide = role === 'TEACHER'
-      ? 'Teacher tools include the teacher dashboard, batches, schedule, assignment creation, submissions, materials, and community Q&A.'
-      : 'Student tools include courses, lessons, schedule, assignments, materials, placement test, vocabulary, speaking lab, and community Q&A.';
+      ? 'Teacher sidebar pages: My batches (/teacher/batches) shows assigned cohorts and has Add Student; Create assignment (/teacher/assignments/new) opens a writing-assignment form with title, target level, deadline, points, overview, instructions, and rubric; Submissions (/teacher/submissions) shows submitted work; Class schedule (/teacher/schedule), Learning materials (/teacher/materials), Community Q&A (/teacher/community), and Exams (/teacher/exams) are separate pages. The assignment form does not have a batch picker. To create an assignment, use Create assignment directly from the sidebar, complete the form, and submit it.'
+      : 'Student sidebar pages: My courses (/student/courses), Learning materials (/student/materials), Assignments (/student/assignments), Vocabulary trainer (/student/vocabulary), Live schedule (/student/schedule), Progress report (/student/progress), Placement & plan (/student/placement-test), AI tutor (/student/ai-tutor), Community Q&A (/student/community), Speaking lab (/student/speaking), and Exams (/student/exams).';
     try {
       const reply = await generateGeminiText(messages, [
       'You are the DeutschWelt platform help assistant. Help users get unstuck with practical, short, step-by-step guidance.',
       roleGuide,
       'Explain how to use platform features, but do not claim you can inspect an account, change data, approve registrations, make payments, or fix a server issue yourself.',
       'For account access, enrollment, payment, missing content, or technical failures that need staff action, direct the user to /contact and suggest what non-sensitive details to include.',
-      'Never ask for passwords, verification links, session tokens, payment card details, or other secrets. Do not invent pages or settings; when unsure, say so and point to the FAQ or contact page.',
+      'Never ask for passwords, verification links, session tokens, payment card details, or other secrets. Give navigation steps only for the pages and controls listed above. Do not invent tabs, batch pickers, publish buttons, or settings; when unsure, say so and point to the FAQ or contact page.',
       'Reply in the language the user used. Keep each answer under 120 words.'
       ].join(' '));
       return res.json({ success: true, reply, mode: 'ai' });
