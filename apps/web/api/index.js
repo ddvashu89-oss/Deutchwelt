@@ -33505,7 +33505,7 @@ var env = {
   GOOGLE_DRIVE_PICKER_API_KEY: process.env.GOOGLE_DRIVE_PICKER_API_KEY || "",
   GOOGLE_DRIVE_PROJECT_NUMBER: process.env.GOOGLE_DRIVE_PROJECT_NUMBER || "",
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
-  GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || "",
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || "",
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
@@ -40864,6 +40864,13 @@ function errorHandler(err, req, res, next) {
       code: "EXAM_SCHEMA_NOT_READY"
     });
   }
+  if (err?.code === "P2021" && err?.meta?.modelName === "TeacherApplication") {
+    return res.status(503).json({
+      success: false,
+      error: "Teacher applications are being set up. Run the pending database migration or db:push to enable them.",
+      code: "TEACHER_APPLICATION_SCHEMA_NOT_READY"
+    });
+  }
   if (err instanceof ZodError) {
     return res.status(400).json({
       success: false,
@@ -41997,7 +42004,6 @@ async function register(req, res, next) {
         },
         include: { studentProfile: true }
       });
-      const verification = await issueVerificationEmail(user.id, user.email);
       const token = crypto2.randomBytes(32).toString("hex");
       const expiresAt = new Date(Date.now() + env.SESSION_MAX_AGE_DAYS * 24 * 60 * 60 * 1e3);
       await prisma.session.create({
@@ -42022,9 +42028,7 @@ async function register(req, res, next) {
           role: user.role,
           studentProfile: user.studentProfile
         },
-        token,
-        verificationEmailSent: verification.emailSent,
-        devVerificationToken: verification.devVerificationToken
+        token
       });
     } else {
       const existing = store.users.find((u) => u.email === normalizedEmail);
@@ -42068,7 +42072,6 @@ async function register(req, res, next) {
       };
       store.users.push(user);
       store.studentProfiles.push(studentProfile);
-      const verification = await issueVerificationEmail(userId, normalizedEmail);
       const token = crypto2.randomBytes(32).toString("hex");
       const expiresAt = new Date(Date.now() + env.SESSION_MAX_AGE_DAYS * 24 * 60 * 60 * 1e3).toISOString();
       store.sessions.push({
@@ -42093,9 +42096,7 @@ async function register(req, res, next) {
           role: user.role,
           studentProfile
         },
-        token,
-        verificationEmailSent: verification.emailSent,
-        devVerificationToken: verification.devVerificationToken
+        token
       });
     }
   } catch (error) {
@@ -43665,7 +43666,8 @@ import fs2 from "node:fs/promises";
 // apps/api/src/services/gemini.ts
 async function generateGeminiText(turns, systemInstruction, jsonResponse = false) {
   if (!env.GEMINI_API_KEY) throw new Error("AI tutor is not configured. Add GEMINI_API_KEY to the API environment.");
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`, {
+  const model = env.GEMINI_MODEL === "gemini-2.5-flash" ? "gemini-3.5-flash-lite" : env.GEMINI_MODEL;
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -43675,8 +43677,7 @@ async function generateGeminiText(turns, systemInstruction, jsonResponse = false
       systemInstruction: { parts: [{ text: systemInstruction }] },
       contents: turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
       generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 700,
+        maxOutputTokens: 1200,
         ...jsonResponse ? { responseMimeType: "application/json" } : {}
       }
     }),
@@ -44536,8 +44537,8 @@ async function getStudentBatchMaterials(req, res, next) {
       const announcements2 = store.batchAnnouncements.filter((a) => batchIds.includes(a.batchId));
       return res.json({ success: true, materials: materials2, announcements: announcements2 });
     }
-    const myBatchIds = store.batchMemberships.filter((bm) => bm.userId === req.user.id).map((bm) => bm.batchId);
-    const effectiveBatchIds = myBatchIds.length > 0 ? myBatchIds : ["batch-1"];
+    const myBatchIds = store.batchMemberships.filter((bm) => bm.userId === req.user.id && (!bm.status || bm.status === "ACTIVE")).map((bm) => bm.batchId);
+    const effectiveBatchIds = myBatchIds;
     const materials = store.teacherMaterials.filter((m) => effectiveBatchIds.includes(m.batchId)).map((m) => {
       const batch = store.batches.find((b) => b.id === m.batchId);
       const teacherProfile2 = store.teacherProfiles.find((tp) => tp.id === m.teacherId);
@@ -44614,8 +44615,8 @@ async function getStudentBatchLectures(req, res, next) {
       ];
       return res.json({ success: true, lectures: lectures2 });
     }
-    const myBatchIds = store.batchMemberships.filter((bm) => bm.userId === req.user.id).map((bm) => bm.batchId);
-    const effectiveBatchIds = myBatchIds.length > 0 ? myBatchIds : ["batch-1"];
+    const myBatchIds = store.batchMemberships.filter((bm) => bm.userId === req.user.id && (!bm.status || bm.status === "ACTIVE")).map((bm) => bm.batchId);
+    const effectiveBatchIds = myBatchIds;
     const lectures = store.teacherLectures.filter((l) => effectiveBatchIds.includes(l.batchId)).map((l) => {
       const batch = store.batches.find((b) => b.id === l.batchId);
       const teacherProfile2 = store.teacherProfiles.find((tp) => tp.id === l.teacherId);
@@ -44945,7 +44946,6 @@ async function getRegistrationState(req, res, next) {
 async function updateRegistrationOnboarding(req, res, next) {
   try {
     if (!req.user) return next(new AppError("Authentication required.", 401));
-    if (req.user.isEmailVerified === false) return next(new AppError("Verify your email before submitting your student application.", 403, "EMAIL_VERIFICATION_REQUIRED"));
     const { phone, currentLevel, learningGoal, preferredLanguage } = req.body;
     if (isDatabaseConnected) {
       const profile2 = await prisma.studentProfile.update({
@@ -44968,7 +44968,6 @@ async function updateRegistrationOnboarding(req, res, next) {
 async function requestRegistrationApproval(req, res, next) {
   try {
     if (!req.user) return next(new AppError("Authentication required.", 401));
-    if (!req.user.isEmailVerified) return next(new AppError("Verify your email before requesting admin approval.", 403, "EMAIL_VERIFICATION_REQUIRED"));
     const now = /* @__PURE__ */ new Date();
     if (isDatabaseConnected) {
       const profile2 = await prisma.studentProfile.findUnique({ where: { userId: req.user.id } });
@@ -45106,7 +45105,7 @@ async function getTeacherDashboard(req, res, next) {
       const batches = await prisma.teacherBatch.findMany({
         where: { id: { in: assignedBatchIds2 } },
         include: {
-          memberships: { include: { user: true } }
+          memberships: { where: { status: "ACTIVE" }, include: { user: true } }
         }
       });
       const studentUserIds = Array.from(
@@ -45177,7 +45176,7 @@ async function getTeacherDashboard(req, res, next) {
       });
     } else {
       const myBatches = store.batches.filter((b) => assignedBatchIds2.includes(b.id));
-      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId) && (!bm.status || bm.status === "ACTIVE"));
       const studentUserIds = Array.from(new Set(myMemberships.map((bm) => bm.userId)));
       const pendingWriting = store.submissions.filter(
         (s) => studentUserIds.includes(s.userId) && s.status === SubmissionStatus.SUBMITTED
@@ -45223,6 +45222,7 @@ async function getTeacherBatches(req, res, next) {
         where: { id: { in: assignedBatchIds2 } },
         include: {
           memberships: {
+            where: { status: "ACTIVE" },
             include: {
               user: {
                 select: { id: true, firstName: true, lastName: true, email: true, phone: true, studentProfile: true }
@@ -45235,7 +45235,7 @@ async function getTeacherBatches(req, res, next) {
     } else {
       const batches = store.batches.filter((b) => assignedBatchIds2.includes(b.id)).map((b) => ({
         ...b,
-        memberships: store.batchMemberships.filter((bm) => bm.batchId === b.id).map((bm) => ({
+        memberships: store.batchMemberships.filter((bm) => bm.batchId === b.id && (!bm.status || bm.status === "ACTIVE")).map((bm) => ({
           ...bm,
           user: store.users.find((u) => u.id === bm.userId)
         }))
@@ -45252,7 +45252,7 @@ async function getTeacherStudents(req, res, next) {
     const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
     if (isDatabaseConnected) {
       const memberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds2 } },
+        where: { batchId: { in: assignedBatchIds2 }, status: "ACTIVE" },
         include: {
           batch: true,
           user: {
@@ -45280,7 +45280,7 @@ async function getTeacherStudents(req, res, next) {
       }));
       return res.json({ success: true, students });
     } else {
-      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId) && (!bm.status || bm.status === "ACTIVE"));
       const students = myMemberships.map((bm) => {
         const user = store.users.find((u) => u.id === bm.userId);
         const batch = store.batches.find((b) => b.id === bm.batchId);
@@ -45314,7 +45314,7 @@ async function getTeacherSubmissions(req, res, next) {
     const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
     if (isDatabaseConnected) {
       const myMemberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds2 } },
+        where: { batchId: { in: assignedBatchIds2 }, status: "ACTIVE" },
         select: { userId: true }
       });
       const studentUserIds = myMemberships.map((m) => m.userId);
@@ -45338,7 +45338,7 @@ async function getTeacherSubmissions(req, res, next) {
       ]);
       return res.json({ success: true, writing, speaking });
     } else {
-      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId) && (!bm.status || bm.status === "ACTIVE"));
       const studentUserIds = myMemberships.map((bm) => bm.userId);
       const writing = store.submissions.filter((s) => studentUserIds.includes(s.userId)).map((s) => ({
         ...s,
@@ -45625,7 +45625,7 @@ async function createTeacherLecture(req, res, next) {
       createdAt: (/* @__PURE__ */ new Date()).toISOString()
     };
     store.teacherLectures.unshift(newLecture);
-    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId && (!bm.status || bm.status === "ACTIVE"));
     batchMembers.forEach((bm) => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -45768,7 +45768,7 @@ async function createTeacherMaterial(req, res, next) {
       createdAt: (/* @__PURE__ */ new Date()).toISOString()
     };
     store.teacherMaterials.unshift(newMaterial);
-    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId && (!bm.status || bm.status === "ACTIVE"));
     batchMembers.forEach((bm) => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -45843,7 +45843,7 @@ async function createBatchAnnouncement(req, res, next) {
       createdAt: (/* @__PURE__ */ new Date()).toISOString()
     };
     store.batchAnnouncements.unshift(announcement);
-    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter((bm) => bm.batchId === batchId && (!bm.status || bm.status === "ACTIVE"));
     batchMembers.forEach((bm) => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -45910,7 +45910,7 @@ async function enrollStudentInBatch(req, res, next) {
     if (!student) {
       return next(new AppError("Student with this email address does not exist.", 404));
     }
-    const alreadyInBatch = store.batchMemberships.some((bm) => bm.batchId === batchId && bm.userId === student.id);
+    const alreadyInBatch = store.batchMemberships.some((bm) => bm.batchId === batchId && bm.userId === student.id && (!bm.status || bm.status === "ACTIVE"));
     if (alreadyInBatch) {
       return next(new AppError("Student is already enrolled in this batch.", 400));
     }
@@ -45921,7 +45921,9 @@ async function enrollStudentInBatch(req, res, next) {
       status: "ACTIVE",
       joinedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
-    store.batchMemberships.push(newMembership);
+    const previousMembership = store.batchMemberships.find((bm) => bm.batchId === batchId && bm.userId === student.id);
+    if (previousMembership) Object.assign(previousMembership, { status: "ACTIVE", joinedAt: (/* @__PURE__ */ new Date()).toISOString() });
+    else store.batchMemberships.push(newMembership);
     return res.status(201).json({ success: true, message: `${student.firstName} ${student.lastName} enrolled successfully.`, membership: newMembership });
   } catch (error) {
     next(error);
@@ -46166,13 +46168,26 @@ async function getStudents(req, res, next) {
         where,
         include: {
           studentProfile: true,
-          enrollments: { include: { course: true } }
+          enrollments: { include: { course: true } },
+          batchMemberships: {
+            where: { status: "ACTIVE" },
+            include: { batch: { include: { teachers: { include: { teacher: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } } } } } } } }
+          }
         },
         orderBy: { createdAt: "desc" }
       });
       const safeStudents = students.map((u) => {
-        const { passwordHash, ...safe } = u;
-        return safe;
+        const { passwordHash, batchMemberships, ...safe } = u;
+        return { ...safe, batches: batchMemberships.map(({ batch }) => ({
+          id: batch.id,
+          name: batch.name,
+          level: batch.level,
+          teachers: batch.teachers.map(({ teacher }) => ({
+            id: teacher.user.id,
+            name: `${teacher.user.firstName} ${teacher.user.lastName}`,
+            email: teacher.user.email
+          }))
+        })) };
       });
       return res.json({ success: true, students: safeStudents });
     } else {
@@ -46182,7 +46197,20 @@ async function getStudents(req, res, next) {
         enrollments: store.enrollments.filter((e) => e.userId === u.id).map((e) => ({
           ...e,
           course: store.courses.find((c) => c.id === e.courseId)
-        }))
+        })),
+        batches: store.batchMemberships.filter((m) => m.userId === u.id && m.status !== "DROPPED" && m.status !== "COMPLETED").map((m) => {
+          const batch = store.batches.find((b) => b.id === m.batchId);
+          return batch ? {
+            id: batch.id,
+            name: batch.name,
+            level: batch.level,
+            teachers: store.teacherBatchAssignments.filter((a) => a.batchId === batch.id).flatMap((a) => {
+              const profile = store.teacherProfiles.find((p) => p.id === a.teacherId);
+              const teacher = profile && store.users.find((user) => user.id === profile.userId);
+              return teacher ? [{ id: teacher.id, name: `${teacher.firstName} ${teacher.lastName}`, email: teacher.email }] : [];
+            })
+          } : null;
+        }).filter(Boolean)
       }));
       if (search) {
         const s = String(search).toLowerCase();
@@ -46444,7 +46472,7 @@ async function getTeachers(req, res, next) {
         include: {
           teacherProfile: {
             include: {
-              batchAssignments: { include: { batch: { include: { memberships: true } } } },
+              batchAssignments: { include: { batch: { include: { memberships: { where: { status: "ACTIVE" } } } } } },
               assignmentsCreated: true
             }
           }
@@ -46469,7 +46497,7 @@ async function getTeachers(req, res, next) {
         const myTbas = store.teacherBatchAssignments.filter((tba) => tba.teacherId === tp?.id);
         const myBatches = store.batches.filter((b) => myTbas.some((t) => t.batchId === b.id));
         const studentUserIds = new Set(
-          store.batchMemberships.filter((bm) => myBatches.some((b) => b.id === bm.batchId)).map((bm) => bm.userId)
+          store.batchMemberships.filter((bm) => myBatches.some((b) => b.id === bm.batchId) && (!bm.status || bm.status === "ACTIVE")).map((bm) => bm.userId)
         );
         return {
           ...u,
@@ -47027,7 +47055,7 @@ async function getAdminBatches(req, res, next) {
       const batches2 = await prisma.teacherBatch.findMany({
         orderBy: { startDate: "desc" },
         include: {
-          _count: { select: { memberships: true } },
+          _count: { select: { memberships: { where: { status: "ACTIVE" } } } },
           teachers: { include: { teacher: { include: { user: { select: { firstName: true, lastName: true, email: true } } } } } }
         }
       });
@@ -47043,7 +47071,7 @@ async function getAdminBatches(req, res, next) {
         const u = tp ? store.users.find((usr) => usr.id === tp.userId) : null;
         return u ? { id: tp?.id, name: `${u.firstName} ${u.lastName}`, email: u.email } : null;
       }).filter(Boolean);
-      const enrolledCount = store.batchMemberships.filter((m) => m.batchId === b.id).length;
+      const enrolledCount = store.batchMemberships.filter((m) => m.batchId === b.id && (!m.status || m.status === "ACTIVE")).length;
       return { ...b, assignedTeachers, enrolledCount };
     });
     return res.json({ success: true, batches });
@@ -48051,6 +48079,172 @@ async function getExamOverview(req, res, next) {
   }
 }
 
+// apps/api/src/modules/admin/studentBatchesController.ts
+function validateId(value, label) {
+  if (typeof value !== "string" || !value.trim()) throw new AppError(`${label} is required.`, 400);
+  return value.trim();
+}
+function requireWritableStore() {
+  if (env.isProd && !isDatabaseConnected) throw new AppError("Batch management is unavailable while the database is offline.", 503);
+}
+async function getStudent(studentId) {
+  const student = isDatabaseConnected ? await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, role: true } }) : store.users.find((user) => user.id === studentId);
+  if (!student || student.role !== UserRole.STUDENT) throw new AppError("Student not found.", 404);
+  return student;
+}
+function storeMembership(userId, batchId) {
+  return store.batchMemberships.find((m) => m.userId === userId && m.batchId === batchId);
+}
+function storeBatch(batchId) {
+  const batch = store.batches.find((b) => b.id === batchId);
+  if (!batch || !batch.isActive) throw new AppError("Active batch not found.", 404);
+  return batch;
+}
+function ensureStoreCapacity(batch) {
+  const activeCount = store.batchMemberships.filter((m) => m.batchId === batch.id && m.status !== "DROPPED" && m.status !== "COMPLETED").length;
+  if (activeCount >= batch.maxStudents) throw new AppError("This batch has reached its maximum student capacity.", 409);
+}
+function storeActivate(studentId, batchId) {
+  const existing = storeMembership(studentId, batchId);
+  if (existing) {
+    existing.status = "ACTIVE";
+    existing.joinedAt = (/* @__PURE__ */ new Date()).toISOString();
+  } else {
+    store.batchMemberships.push({ id: `bm-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, userId: studentId, batchId, status: "ACTIVE", joinedAt: (/* @__PURE__ */ new Date()).toISOString() });
+  }
+}
+async function writeStoreAudit(req, action, studentId, details) {
+  await recordAuditLog({ userId: req.user?.id, action, entityType: "BatchMembership", entityId: studentId, details });
+}
+function auditData(req, action, studentId, details) {
+  return { userId: req.user?.id, action, entityType: "BatchMembership", entityId: studentId, details };
+}
+async function getStudentBatchHistory(req, res, next) {
+  try {
+    requireWritableStore();
+    const studentId = validateId(req.params.studentId, "Student ID");
+    await getStudent(studentId);
+    const logs = isDatabaseConnected ? await prisma.auditLog.findMany({
+      where: { entityType: "BatchMembership", entityId: studentId },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: { user: { select: { firstName: true, lastName: true } } }
+    }) : store.auditLogs.filter((log) => log.entityType === "BatchMembership" && log.entityId === studentId).slice(0, 30).map((log) => ({
+      ...log,
+      user: store.users.find((user) => user.id === log.userId) || null
+    }));
+    res.json({ success: true, history: logs.map((log) => ({
+      id: log.id,
+      action: log.action,
+      details: log.details,
+      createdAt: log.createdAt,
+      actor: log.user ? `${log.user.firstName} ${log.user.lastName}` : "Admin"
+    })) });
+  } catch (error) {
+    next(error);
+  }
+}
+async function enrollStudentInBatch2(req, res, next) {
+  try {
+    requireWritableStore();
+    const studentId = validateId(req.params.studentId, "Student ID");
+    const batchId = validateId(req.body?.batchId, "Batch ID");
+    await getStudent(studentId);
+    if (isDatabaseConnected) {
+      const result = await prisma.$transaction(async (tx) => {
+        const batch2 = await tx.teacherBatch.findUnique({ where: { id: batchId }, include: { _count: { select: { memberships: { where: { status: "ACTIVE" } } } } } });
+        if (!batch2 || !batch2.isActive) throw new AppError("Active batch not found.", 404);
+        const existing = await tx.batchMembership.findUnique({ where: { batchId_userId: { batchId, userId: studentId } } });
+        if (existing?.status === "ACTIVE") throw new AppError("Student is already in this batch.", 409);
+        if (batch2._count.memberships >= batch2.maxStudents) throw new AppError("This batch has reached its maximum student capacity.", 409);
+        const membership = await tx.batchMembership.upsert({
+          where: { batchId_userId: { batchId, userId: studentId } },
+          update: { status: "ACTIVE", joinedAt: /* @__PURE__ */ new Date() },
+          create: { batchId, userId: studentId, status: "ACTIVE" }
+        });
+        await tx.auditLog.create({ data: auditData(req, "ENROLL_STUDENT_IN_BATCH", studentId, { batchId, batchName: batch2.name }) });
+        return membership;
+      }, { isolationLevel: "Serializable" });
+      return res.status(201).json({ success: true, membership: result });
+    }
+    const batch = storeBatch(batchId);
+    if (storeMembership(studentId, batchId)?.status === "ACTIVE") throw new AppError("Student is already in this batch.", 409);
+    ensureStoreCapacity(batch);
+    storeActivate(studentId, batchId);
+    await writeStoreAudit(req, "ENROLL_STUDENT_IN_BATCH", studentId, { batchId, batchName: batch.name });
+    return res.status(201).json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+async function transferStudentBatch(req, res, next) {
+  try {
+    requireWritableStore();
+    const studentId = validateId(req.params.studentId, "Student ID");
+    const fromBatchId = validateId(req.body?.fromBatchId, "Source batch ID");
+    const toBatchId = validateId(req.body?.toBatchId, "Destination batch ID");
+    if (fromBatchId === toBatchId) throw new AppError("Choose a different destination batch.", 400);
+    await getStudent(studentId);
+    if (isDatabaseConnected) {
+      await prisma.$transaction(async (tx) => {
+        const [source2, destination2, existingDestination] = await Promise.all([
+          tx.batchMembership.findUnique({ where: { batchId_userId: { batchId: fromBatchId, userId: studentId } }, include: { batch: { select: { name: true } } } }),
+          tx.teacherBatch.findUnique({ where: { id: toBatchId }, include: { _count: { select: { memberships: { where: { status: "ACTIVE" } } } } } }),
+          tx.batchMembership.findUnique({ where: { batchId_userId: { batchId: toBatchId, userId: studentId } } })
+        ]);
+        if (!source2 || source2.status !== "ACTIVE") throw new AppError("Student is not active in the source batch.", 409);
+        if (!destination2 || !destination2.isActive) throw new AppError("Active destination batch not found.", 404);
+        if (existingDestination?.status === "ACTIVE") throw new AppError("Student is already in the destination batch.", 409);
+        if (destination2._count.memberships >= destination2.maxStudents) throw new AppError("Destination batch is full.", 409);
+        await tx.batchMembership.update({ where: { id: source2.id }, data: { status: "DROPPED" } });
+        await tx.batchMembership.upsert({
+          where: { batchId_userId: { batchId: toBatchId, userId: studentId } },
+          update: { status: "ACTIVE", joinedAt: /* @__PURE__ */ new Date() },
+          create: { batchId: toBatchId, userId: studentId, status: "ACTIVE" }
+        });
+        await tx.auditLog.create({ data: auditData(req, "TRANSFER_STUDENT_BATCH", studentId, { fromBatchId, fromBatchName: source2.batch.name, toBatchId, toBatchName: destination2.name }) });
+      }, { isolationLevel: "Serializable" });
+      return res.json({ success: true });
+    }
+    const source = storeMembership(studentId, fromBatchId);
+    if (!source || source.status && source.status !== "ACTIVE") throw new AppError("Student is not active in the source batch.", 409);
+    const destination = storeBatch(toBatchId);
+    if (storeMembership(studentId, toBatchId)?.status === "ACTIVE") throw new AppError("Student is already in the destination batch.", 409);
+    ensureStoreCapacity(destination);
+    const sourceName = store.batches.find((b) => b.id === fromBatchId)?.name || fromBatchId;
+    source.status = "DROPPED";
+    storeActivate(studentId, toBatchId);
+    await writeStoreAudit(req, "TRANSFER_STUDENT_BATCH", studentId, { fromBatchId, fromBatchName: sourceName, toBatchId, toBatchName: destination.name });
+    return res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+async function removeStudentFromBatch(req, res, next) {
+  try {
+    requireWritableStore();
+    const studentId = validateId(req.params.studentId, "Student ID");
+    const batchId = validateId(req.params.batchId, "Batch ID");
+    await getStudent(studentId);
+    if (isDatabaseConnected) {
+      await prisma.$transaction(async (tx) => {
+        const membership2 = await tx.batchMembership.findUnique({ where: { batchId_userId: { batchId, userId: studentId } }, include: { batch: { select: { name: true } } } });
+        if (!membership2 || membership2.status !== "ACTIVE") throw new AppError("Student is not active in this batch.", 409);
+        await tx.batchMembership.update({ where: { id: membership2.id }, data: { status: "DROPPED" } });
+        await tx.auditLog.create({ data: auditData(req, "REMOVE_STUDENT_FROM_BATCH", studentId, { batchId, batchName: membership2.batch.name }) });
+      });
+      return res.json({ success: true });
+    }
+    const membership = storeMembership(studentId, batchId);
+    if (!membership || membership.status && membership.status !== "ACTIVE") throw new AppError("Student is not active in this batch.", 409);
+    membership.status = "DROPPED";
+    await writeStoreAudit(req, "REMOVE_STUDENT_FROM_BATCH", studentId, { batchId, batchName: store.batches.find((b) => b.id === batchId)?.name || batchId });
+    return res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // apps/api/src/modules/admin/adminRoutes.ts
 var router10 = (0, import_express10.Router)();
 router10.use(requireAuth);
@@ -48062,6 +48256,10 @@ router10.post("/exams", createTeacherExam);
 router10.put("/exams/:examId", updateAdminExam);
 router10.patch("/exams/:examId/status", updateTeacherExamStatus);
 router10.get("/students", getStudents);
+router10.get("/students/:studentId/batch-history", getStudentBatchHistory);
+router10.post("/students/:studentId/batches", enrollStudentInBatch2);
+router10.post("/students/:studentId/batches/transfer", transferStudentBatch);
+router10.delete("/students/:studentId/batches/:batchId", removeStudentFromBatch);
 router10.post("/students/:studentId/registration-review", reviewStudentRegistration);
 router10.post("/students", createStudent);
 router10.put("/students/:studentId", updateStudent);
@@ -48257,7 +48455,7 @@ async function isAuthorizedForSpeakingAttempt(user, attempt) {
     const teacherBatches2 = new Set(assignments.map((item) => item.batchId));
     return memberships.some((item) => teacherBatches2.has(item.batchId));
   }
-  const studentBatches = store.batchMemberships.filter((item) => item.userId === attempt.userId).map((item) => item.batchId);
+  const studentBatches = store.batchMemberships.filter((item) => item.userId === attempt.userId && (!item.status || item.status === "ACTIVE")).map((item) => item.batchId);
   const teacherBatches = store.teacherBatchAssignments.filter((item) => item.teacherId === teacherProfileId(user)).map((item) => item.batchId);
   return studentBatches.some((batchId) => teacherBatches.includes(batchId));
 }
@@ -48298,7 +48496,7 @@ async function authorizeDriveAsset(req, fileId) {
       return { fileName: material?.originalFilename || lecture?.originalFilename || resource.title, mimeType: material ? void 0 : "video/mp4" };
     }
     if (user.role === UserRole.STUDENT) {
-      const hasBatchAccess = store.batchMemberships.some((item) => item.userId === user.id && item.batchId === resource.batchId) || user.id === "user-student-1" && resource.batchId === "batch-1";
+      const hasBatchAccess = store.batchMemberships.some((item) => item.userId === user.id && item.batchId === resource.batchId && (!item.status || item.status === "ACTIVE"));
       return hasBatchAccess ? { fileName: material?.originalFilename || lecture?.originalFilename || resource.title } : null;
     }
     if (user.role === UserRole.TEACHER) {
@@ -48346,50 +48544,101 @@ var fileRoutes_default = router13;
 
 // apps/api/src/modules/ai/aiRoutes.ts
 var import_express14 = __toESM(require_express2(), 1);
+
+// apps/api/src/modules/ai/assistantGuide.ts
+function normalizeTurns(raw, limit) {
+  if (!Array.isArray(raw)) return [];
+  const turns = raw.slice(-limit).filter((turn) => (turn?.role === "user" || turn?.role === "model") && typeof turn.text === "string").map((turn) => ({ role: turn.role, text: turn.text.trim().slice(0, 700) })).filter((turn) => turn.text.length > 0);
+  while (turns[0]?.role === "model") turns.shift();
+  return turns;
+}
+function helpGuide(question, role) {
+  const q = question.toLowerCase();
+  if (/batch|cohort|teacher|instructor|mentor|enroll|join|class me|student add/.test(q)) {
+    return role === "TEACHER" ? "Open My Batches to see your assigned cohorts and student roster. To add an existing student, choose a batch, click Add Student, and enter their registered email. If a batch is missing, ask an admin to assign it to you." : "Open Live Classes to see your scheduled batch sessions and the teacher for each session. If your batch or teacher is missing, contact the academy with your registered email and expected batch name.";
+  }
+  if (/exam|mock|test|prüfung|pariksha/.test(q)) {
+    return role === "TEACHER" ? "Open Exams in the teacher dashboard to create or review a batch exam. Check the batch, publication status, and opening dates before asking students to attempt it." : "Open Exams in your student dashboard. Select an available mock exam, read the instructions, then start it. If no exam appears, ask your teacher whether it is published for your batch.";
+  }
+  if (/assignment|homework|submission|submit|task|aufgabe/.test(q)) {
+    return role === "TEACHER" ? "Open Assignments to create work for your batch, then open Submissions to review students\u2019 answers and give feedback." : "Open Assignments in your dashboard, choose the assigned task, complete it, and submit before the deadline. Your teacher\u2019s feedback appears with the submission.";
+  }
+  if (/schedule|live|meeting|class|attendance|time|calendar/.test(q)) {
+    return role === "TEACHER" ? "Open Schedule to create or manage a live session for one of your assigned batches. Students see it in Live Classes." : "Open Live Classes to check the time, teacher, and Join class link. Check-in becomes available near the session start.";
+  }
+  if (/material|lecture|video|worksheet|file|download|content/.test(q)) {
+    return role === "TEACHER" ? "Open Materials to upload lessons, worksheets, and announcements to a batch assigned to you." : "Open Materials to see videos, worksheets, and announcements for your active batch. If something is missing, ask your teacher which batch it was posted to.";
+  }
+  if (/password|login|sign.?in|account|payment|fee|error|not working|issue|problem/.test(q)) {
+    return "For account, payment, or technical problems, open Contact and send the academy your registered email, the page name, and the exact error message. Do not share your password or payment details.";
+  }
+  return role === "TEACHER" ? "I can guide you through Batches, Schedule, Assignments, Submissions, Materials, and Exams. Tell me which page or task you need help with. For an account issue, use Contact." : "I can guide you through Live Classes, Exams, Assignments, Materials, and your batch. Tell me which page or task you need help with. For an account issue, use Contact.";
+}
+function tutorGuide(question) {
+  const q = question.toLowerCase();
+  if (/weil|denn/.test(q)) return "\u201EWeil\u201C introduces a subordinate clause, so the verb goes to the end: Ich lerne Deutsch, weil ich in Berlin arbeiten m\xF6chte. \u201EDenn\u201C joins two main clauses, so normal word order stays: Ich lerne Deutsch, denn ich m\xF6chte in Berlin arbeiten. Try writing one sentence with each word.";
+  if (/artikel|article|der die das|gender/.test(q)) return "Learn a noun together with its article: der Tisch, die Lampe, das Buch. The article can change with the case: der Tisch \u2192 den Tisch (accusative). Write three nouns you use often, each with its article.";
+  if (/akkusativ|dativ|case/.test(q)) return "Ask what role the noun has. Accusative often answers \u201Ewen oder was?\u201C: Ich sehe den Mann. Dative often answers \u201Ewem?\u201C: Ich helfe dem Mann. Write a short sentence and mark the verb and noun.";
+  if (/wortstellung|word order|verb position|sentence order/.test(q)) return "In a German main clause, the conjugated verb is usually in position 2: Heute lerne ich Deutsch. In a subordinate clause with \u201Eweil\u201C, it moves to the end: Ich lerne, weil ich eine Pr\xFCfung habe. Try changing \u201EIch lerne heute\u201C to start with \u201EHeute\u201C.";
+  if (/perfekt|past tense|vergangenheit/.test(q)) return "The spoken past often uses Perfekt: haben/sein + Partizip II. Examples: Ich habe gelernt. Ich bin gefahren. Use \u201Esein\u201C for many movement or change-of-state verbs. What did you do yesterday? Write one sentence.";
+  return "I can guide you through common German topics while live AI practice is unavailable: weil/denn, articles, accusative/dative, word order, and Perfekt. Ask about one of these topics, or write a sentence for your teacher to review.";
+}
+
+// apps/api/src/modules/ai/aiRoutes.ts
 var router14 = (0, import_express14.Router)();
 router14.get("/status", requireAuth, (_req, res) => {
   res.json({ success: true, configured: Boolean(env.GEMINI_API_KEY) });
 });
 router14.post("/chat", requireAuth, authRateLimiter, async (req, res, next) => {
   try {
-    if (!env.GEMINI_API_KEY) return next(new AppError("The AI tutor is not configured yet. Please ask the academy administrator.", 503, "AI_NOT_CONFIGURED"));
-    const rawTurns = Array.isArray(req.body?.messages) ? req.body.messages.slice(-12) : [];
-    const messages = rawTurns.filter((turn) => ["user", "model"].includes(turn?.role) && typeof turn?.text === "string").map((turn) => ({ role: turn.role, text: turn.text.trim().slice(0, 700) })).filter((turn) => turn.text.length > 0);
+    const messages = normalizeTurns(req.body?.messages, 12);
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       return next(new AppError("Send a German question or sentence to start practicing.", 400));
     }
-    const reply = await generateGeminiText(messages, [
-      "You are DeutschWelt, a patient German language tutor for learners from CEFR A1 to B2.",
-      "Answer primarily in simple German at the learner level, then give a concise English or Hindi explanation when useful.",
-      "Correct the learner gently: show the corrected German sentence and explain one key grammar or vocabulary point.",
-      "Ask one short follow-up question to keep conversation practice going. Keep replies under 130 words.",
-      "Do not claim to be a certified human teacher and do not invent learner grades or progress."
-    ].join(" "));
-    return res.json({ success: true, reply });
+    const guide = () => res.json({ success: true, reply: tutorGuide(messages[messages.length - 1].text), mode: "guide" });
+    if (!env.GEMINI_API_KEY) return guide();
+    try {
+      const reply = await generateGeminiText(messages, [
+        "You are DeutschWelt, a patient German language tutor for learners from CEFR A1 to B2.",
+        "Answer primarily in simple German at the learner level, then give a concise English or Hindi explanation when useful.",
+        "Correct the learner gently: show the corrected German sentence and explain one key grammar or vocabulary point.",
+        "Ask one short follow-up question to keep conversation practice going. Keep replies under 130 words.",
+        "Do not claim to be a certified human teacher and do not invent learner grades or progress."
+      ].join(" "));
+      return res.json({ success: true, reply, mode: "ai" });
+    } catch (error) {
+      console.warn("[AI tutor] Switching to guided practice:", error instanceof Error ? error.message : "provider error");
+      return guide();
+    }
   } catch (error) {
     next(error);
   }
 });
 router14.post("/help-chat", requireAuth, authRateLimiter, async (req, res, next) => {
   try {
-    if (!env.GEMINI_API_KEY) return next(new AppError("The help assistant is temporarily unavailable. Please use the FAQ or contact the academy.", 503, "AI_NOT_CONFIGURED"));
     const role = req.user?.role;
     if (!role || !["STUDENT", "TEACHER"].includes(role)) return next(new AppError("The help assistant is available to student and teacher accounts.", 403));
-    const rawTurns = Array.isArray(req.body?.messages) ? req.body.messages.slice(-10) : [];
-    const messages = rawTurns.filter((turn) => ["user", "model"].includes(turn?.role) && typeof turn?.text === "string").map((turn) => ({ role: turn.role, text: turn.text.trim().slice(0, 700) })).filter((turn) => turn.text.length > 0);
+    const messages = normalizeTurns(req.body?.messages, 10);
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       return next(new AppError("Type your question to get help.", 400));
     }
-    const roleGuide = role === "TEACHER" ? "Teacher tools include the teacher dashboard, batches, schedule, assignment creation, submissions, materials, and community Q&A." : "Student tools include courses, lessons, schedule, assignments, materials, placement test, vocabulary, speaking lab, and community Q&A.";
-    const reply = await generateGeminiText(messages, [
-      "You are the DeutschWelt platform help assistant. Help users get unstuck with practical, short, step-by-step guidance.",
-      roleGuide,
-      "Explain how to use platform features, but do not claim you can inspect an account, change data, approve registrations, make payments, or fix a server issue yourself.",
-      "For account access, enrollment, payment, missing content, or technical failures that need staff action, direct the user to /contact and suggest what non-sensitive details to include.",
-      "Never ask for passwords, verification links, session tokens, payment card details, or other secrets. Do not invent pages or settings; when unsure, say so and point to the FAQ or contact page.",
-      "Reply in the language the user used. Keep each answer under 120 words."
-    ].join(" "));
-    return res.json({ success: true, reply });
+    const guide = () => res.json({ success: true, reply: helpGuide(messages[messages.length - 1].text, role === "TEACHER" ? "TEACHER" : "STUDENT"), mode: "guide" });
+    if (!env.GEMINI_API_KEY) return guide();
+    const roleGuide = role === "TEACHER" ? "Teacher sidebar pages: My batches (/teacher/batches) shows assigned cohorts and has Add Student; Create assignment (/teacher/assignments/new) opens a writing-assignment form with title, target level, deadline, points, overview, instructions, and rubric; Submissions (/teacher/submissions) shows submitted work; Class schedule (/teacher/schedule), Learning materials (/teacher/materials), Community Q&A (/teacher/community), and Exams (/teacher/exams) are separate pages. The assignment form does not have a batch picker. To create an assignment, use Create assignment directly from the sidebar, complete the form, and submit it." : "Student sidebar pages: My courses (/student/courses), Learning materials (/student/materials), Assignments (/student/assignments), Vocabulary trainer (/student/vocabulary), Live schedule (/student/schedule), Progress report (/student/progress), Placement & plan (/student/placement-test), AI tutor (/student/ai-tutor), Community Q&A (/student/community), Speaking lab (/student/speaking), and Exams (/student/exams).";
+    try {
+      const reply = await generateGeminiText(messages, [
+        "You are the DeutschWelt platform help assistant. Help users get unstuck with practical, short, step-by-step guidance.",
+        roleGuide,
+        "Explain how to use platform features, but do not claim you can inspect an account, change data, approve registrations, make payments, or fix a server issue yourself.",
+        "For account access, enrollment, payment, missing content, or technical failures that need staff action, direct the user to /contact and suggest what non-sensitive details to include.",
+        "Never ask for passwords, verification links, session tokens, payment card details, or other secrets. Give navigation steps only for the pages and controls listed above. Do not invent tabs, batch pickers, publish buttons, or settings; when unsure, say so and point to the FAQ or contact page.",
+        "Reply in the language the user used. Keep each answer under 120 words."
+      ].join(" "));
+      return res.json({ success: true, reply, mode: "ai" });
+    } catch (error) {
+      console.warn("[Help assistant] Switching to guided help:", error instanceof Error ? error.message : "provider error");
+      return guide();
+    }
   } catch (error) {
     next(error);
   }

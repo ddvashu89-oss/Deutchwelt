@@ -27,12 +27,19 @@ export function errorHandler(
     return next(err);
   }
 
-  // Keep the known, temporary exam migration gap from surfacing as a generic 500.
+  // Keep known, temporary migration gaps from surfacing as a generic 500.
   if (err?.code === 'P2021' && ['Exam', 'ExamAttempt'].includes(err?.meta?.modelName)) {
     return res.status(503).json({
       success: false,
       error: 'The exam service is being set up. Please try again shortly.',
       code: 'EXAM_SCHEMA_NOT_READY'
+    });
+  }
+  if (err?.code === 'P2021' && err?.meta?.modelName === 'TeacherApplication') {
+    return res.status(503).json({
+      success: false,
+      error: 'Teacher applications are being set up. Run the pending database migration or db:push to enable them.',
+      code: 'TEACHER_APPLICATION_SCHEMA_NOT_READY'
     });
   }
 
