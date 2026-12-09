@@ -364,11 +364,10 @@ export async function getStudentBatchMaterials(req: Request, res: Response, next
     }
 
     const myBatchIds = store.batchMemberships
-      .filter(bm => bm.userId === req.user!.id)
+      .filter(bm => bm.userId === req.user!.id && (!bm.status || bm.status === 'ACTIVE'))
       .map(bm => bm.batchId);
 
-    // If student isn't explicitly enrolled in a batch yet, default to batch-1 for demo
-    const effectiveBatchIds = myBatchIds.length > 0 ? myBatchIds : ['batch-1'];
+    const effectiveBatchIds = myBatchIds;
 
     const materials = store.teacherMaterials
       .filter(m => effectiveBatchIds.includes(m.batchId))
@@ -459,10 +458,10 @@ export async function getStudentBatchLectures(req: Request, res: Response, next:
     }
 
     const myBatchIds = store.batchMemberships
-      .filter(bm => bm.userId === req.user!.id)
+      .filter(bm => bm.userId === req.user!.id && (!bm.status || bm.status === 'ACTIVE'))
       .map(bm => bm.batchId);
 
-    const effectiveBatchIds = myBatchIds.length > 0 ? myBatchIds : ['batch-1'];
+    const effectiveBatchIds = myBatchIds;
 
     const lectures = store.teacherLectures
       .filter(l => effectiveBatchIds.includes(l.batchId))

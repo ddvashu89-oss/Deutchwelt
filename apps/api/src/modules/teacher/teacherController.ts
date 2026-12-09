@@ -95,7 +95,7 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
       const batches = await prisma.teacherBatch.findMany({
         where: { id: { in: assignedBatchIds } },
         include: {
-          memberships: { include: { user: true } }
+          memberships: { where: { status: 'ACTIVE' }, include: { user: true } }
         }
       });
 
@@ -172,7 +172,7 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
       });
     } else {
       const myBatches = store.batches.filter(b => assignedBatchIds.includes(b.id));
-      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId) && (!bm.status || bm.status === 'ACTIVE'));
       const studentUserIds = Array.from(new Set(myMemberships.map(bm => bm.userId)));
 
       const pendingWriting = store.submissions.filter(
@@ -226,6 +226,7 @@ export async function getTeacherBatches(req: Request, res: Response, next: NextF
         where: { id: { in: assignedBatchIds } },
         include: {
           memberships: {
+            where: { status: 'ACTIVE' },
             include: {
               user: {
                 select: { id: true, firstName: true, lastName: true, email: true, phone: true, studentProfile: true }
@@ -241,7 +242,7 @@ export async function getTeacherBatches(req: Request, res: Response, next: NextF
         .map(b => ({
           ...b,
           memberships: store.batchMemberships
-            .filter(bm => bm.batchId === b.id)
+            .filter(bm => bm.batchId === b.id && (!bm.status || bm.status === 'ACTIVE'))
             .map(bm => ({
               ...bm,
               user: store.users.find(u => u.id === bm.userId)
@@ -265,7 +266,7 @@ export async function getTeacherStudents(req: Request, res: Response, next: Next
 
     if (isDatabaseConnected) {
       const memberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds } },
+        where: { batchId: { in: assignedBatchIds }, status: 'ACTIVE' },
         include: {
           batch: true,
           user: {
@@ -295,7 +296,7 @@ export async function getTeacherStudents(req: Request, res: Response, next: Next
 
       return res.json({ success: true, students });
     } else {
-      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId) && (!bm.status || bm.status === 'ACTIVE'));
       const students = myMemberships.map(bm => {
         const user = store.users.find(u => u.id === bm.userId);
         const batch = store.batches.find(b => b.id === bm.batchId);
@@ -337,7 +338,7 @@ export async function getTeacherSubmissions(req: Request, res: Response, next: N
 
     if (isDatabaseConnected) {
       const myMemberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds } },
+        where: { batchId: { in: assignedBatchIds }, status: 'ACTIVE' },
         select: { userId: true }
       });
       const studentUserIds = myMemberships.map(m => m.userId);
@@ -363,7 +364,7 @@ export async function getTeacherSubmissions(req: Request, res: Response, next: N
 
       return res.json({ success: true, writing, speaking });
     } else {
-      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId));
+      const myMemberships = store.batchMemberships.filter(bm => assignedBatchIds.includes(bm.batchId) && (!bm.status || bm.status === 'ACTIVE'));
       const studentUserIds = myMemberships.map(bm => bm.userId);
 
       const writing = store.submissions
@@ -704,7 +705,7 @@ export async function createTeacherLecture(req: Request, res: Response, next: Ne
     store.teacherLectures.unshift(newLecture);
 
     // Notify batch students of new lecture
-    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId && (!bm.status || bm.status === 'ACTIVE'));
     batchMembers.forEach(bm => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -873,7 +874,7 @@ export async function createTeacherMaterial(req: Request, res: Response, next: N
     store.teacherMaterials.unshift(newMaterial);
 
     // Notify batch students of new study material
-    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId && (!bm.status || bm.status === 'ACTIVE'));
     batchMembers.forEach(bm => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -969,7 +970,7 @@ export async function createBatchAnnouncement(req: Request, res: Response, next:
     store.batchAnnouncements.unshift(announcement);
 
     // Send notifications to all batch students
-    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId);
+    const batchMembers = store.batchMemberships.filter(bm => bm.batchId === batchId && (!bm.status || bm.status === 'ACTIVE'));
     batchMembers.forEach(bm => {
       store.notifications.push({
         id: `notif-${Date.now()}-${bm.userId}`,
@@ -1052,7 +1053,7 @@ export async function enrollStudentInBatch(req: Request, res: Response, next: Ne
       return next(new AppError('Student with this email address does not exist.', 404));
     }
 
-    const alreadyInBatch = store.batchMemberships.some(bm => bm.batchId === batchId && bm.userId === student.id);
+    const alreadyInBatch = store.batchMemberships.some(bm => bm.batchId === batchId && bm.userId === student.id && (!bm.status || bm.status === 'ACTIVE'));
     if (alreadyInBatch) {
       return next(new AppError('Student is already enrolled in this batch.', 400));
     }
@@ -1064,7 +1065,9 @@ export async function enrollStudentInBatch(req: Request, res: Response, next: Ne
       status: 'ACTIVE',
       joinedAt: new Date().toISOString()
     };
-    store.batchMemberships.push(newMembership);
+    const previousMembership = store.batchMemberships.find(bm => bm.batchId === batchId && bm.userId === student.id);
+    if (previousMembership) Object.assign(previousMembership, { status: 'ACTIVE', joinedAt: new Date().toISOString() });
+    else store.batchMemberships.push(newMembership);
 
     return res.status(201).json({ success: true, message: `${student.firstName} ${student.lastName} enrolled successfully.`, membership: newMembership });
   } catch (error) {

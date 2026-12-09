@@ -127,14 +127,27 @@ export async function getStudents(req: Request, res: Response, next: NextFunctio
         where,
         include: {
           studentProfile: true,
-          enrollments: { include: { course: true } }
+          enrollments: { include: { course: true } },
+          batchMemberships: {
+            where: { status: 'ACTIVE' },
+            include: { batch: { include: { teachers: { include: { teacher: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } } } } } } } }
+          }
         },
         orderBy: { createdAt: 'desc' }
       });
 
       const safeStudents = students.map((u: any) => {
-        const { passwordHash, ...safe } = u;
-        return safe;
+        const { passwordHash, batchMemberships, ...safe } = u;
+        return { ...safe, batches: batchMemberships.map(({ batch }: any) => ({
+          id: batch.id,
+          name: batch.name,
+          level: batch.level,
+          teachers: batch.teachers.map(({ teacher }: any) => ({
+            id: teacher.user.id,
+            name: `${teacher.user.firstName} ${teacher.user.lastName}`,
+            email: teacher.user.email
+          }))
+        })) };
       });
       return res.json({ success: true, students: safeStudents });
     } else {
@@ -144,7 +157,20 @@ export async function getStudents(req: Request, res: Response, next: NextFunctio
         enrollments: store.enrollments.filter(e => e.userId === u.id).map(e => ({
           ...e,
           course: store.courses.find(c => c.id === e.courseId)
-        }))
+        })),
+        batches: store.batchMemberships.filter(m => m.userId === u.id && m.status !== 'DROPPED' && m.status !== 'COMPLETED').map(m => {
+          const batch = store.batches.find(b => b.id === m.batchId);
+          return batch ? {
+            id: batch.id,
+            name: batch.name,
+            level: batch.level,
+            teachers: store.teacherBatchAssignments.filter(a => a.batchId === batch.id).flatMap(a => {
+              const profile = store.teacherProfiles.find(p => p.id === a.teacherId);
+              const teacher = profile && store.users.find(user => user.id === profile.userId);
+              return teacher ? [{ id: teacher.id, name: `${teacher.firstName} ${teacher.lastName}`, email: teacher.email }] : [];
+            })
+          } : null;
+        }).filter(Boolean)
       }));
 
       if (search) {
@@ -431,7 +457,7 @@ export async function getTeachers(req: Request, res: Response, next: NextFunctio
         include: {
           teacherProfile: {
             include: {
-              batchAssignments: { include: { batch: { include: { memberships: true } } } },
+              batchAssignments: { include: { batch: { include: { memberships: { where: { status: 'ACTIVE' } } } } } },
               assignmentsCreated: true
             }
           }
@@ -457,7 +483,7 @@ export async function getTeachers(req: Request, res: Response, next: NextFunctio
         const myBatches = store.batches.filter(b => myTbas.some(t => t.batchId === b.id));
         const studentUserIds = new Set(
           store.batchMemberships
-            .filter(bm => myBatches.some(b => b.id === bm.batchId))
+            .filter(bm => myBatches.some(b => b.id === bm.batchId) && (!bm.status || bm.status === 'ACTIVE'))
             .map(bm => bm.userId)
         );
 
@@ -1072,7 +1098,7 @@ export async function getAdminBatches(req: Request, res: Response, next: NextFun
       const batches = await prisma.teacherBatch.findMany({
         orderBy: { startDate: 'desc' },
         include: {
-          _count: { select: { memberships: true } },
+          _count: { select: { memberships: { where: { status: 'ACTIVE' } } } },
           teachers: { include: { teacher: { include: { user: { select: { firstName: true, lastName: true, email: true } } } } } }
         }
       });
@@ -1092,7 +1118,7 @@ export async function getAdminBatches(req: Request, res: Response, next: NextFun
         })
         .filter(Boolean);
 
-      const enrolledCount = store.batchMemberships.filter(m => m.batchId === b.id).length;
+      const enrolledCount = store.batchMemberships.filter(m => m.batchId === b.id && (!m.status || m.status === 'ACTIVE')).length;
       return { ...b, assignedTeachers, enrolledCount };
     });
 

@@ -7,6 +7,7 @@ import { Modal } from '../../components/ui/Modal.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
 import { getStudentCode } from '../../lib/studentId.js';
 import { GermanLevel } from '@deutschwelt/shared';
+import { BatchStudent, StudentBatchManager } from './StudentBatchManager.js';
 import {
   Search,
   Download,
@@ -28,6 +29,7 @@ export function AdminStudentsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'blocked' | 'pending'>('all');
   const [loading, setLoading] = useState(true);
+  const [managingStudent, setManagingStudent] = useState<BatchStudent | null>(null);
 
   // Add Student Modal State
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -63,6 +65,7 @@ export function AdminStudentsPage() {
       const res: any = await api.get('/admin/students', { search });
       if (res.success) {
         setStudents(res.students);
+        setManagingStudent(current => current ? (res.students.find((student: any) => student.id === current.id) || null) : null);
       }
     } catch (e) {
       console.error('Error fetching students:', e);
@@ -240,7 +243,7 @@ export function AdminStudentsPage() {
             </Badge>
           </div>
           <p className="max-w-2xl text-xs leading-relaxed text-dark-muted sm:text-sm">
-            Add new learners, edit student profiles and CEFR milestones, suspend accounts, or delete records.
+            Manage learners, batches and assigned teachers, CEFR milestones, and account access.
           </p>
         </div>
 
@@ -347,6 +350,10 @@ export function AdminStudentsPage() {
                   <div className="flex items-center gap-2 text-dark-muted"><span className="text-gray-400">Level</span><Badge variant="outline" className="font-bold">{s.studentProfile?.currentLevel || 'A1'}</Badge></div>
                   <div className="text-right font-semibold text-amber-600">{s.studentProfile?.streakCount || 1} day streak</div>
                   <div className="col-span-2 text-[11px] text-dark-muted">Joined {new Date(s.createdAt).toLocaleDateString()}</div>
+                  <div className="col-span-2 rounded-xl bg-[#fffcf6] p-2.5 text-[11px] text-dark-muted">
+                    <span className="font-bold text-navy">Batches & teachers: </span>
+                    {s.batches?.length ? s.batches.map((batch: any) => `${batch.name} — ${batch.teachers?.map((teacher: any) => teacher.name).join(', ') || 'No teacher assigned'}`).join('; ') : 'No batch assigned'}
+                  </div>
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
@@ -359,6 +366,7 @@ export function AdminStudentsPage() {
                     {s.isActive ? <><CheckCircle2 className="h-3.5 w-3.5" /> Active</> : <><XCircle className="h-3.5 w-3.5" /> Blocked</>}
                   </button>
                   <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setManagingStudent(s)} className="min-h-10 rounded-lg border border-[#d8c19a] bg-[#fffcf6] px-3 text-xs font-bold text-navy hover:bg-[#f7f2e8]">Manage batches</button>
                     {s.studentProfile?.registrationStatus === 'PENDING_APPROVAL' && <>
                       <button type="button" onClick={() => handleReviewRegistration(s, 'APPROVE')} disabled={reviewingId === s.id} aria-label={`Approve ${s.firstName} ${s.lastName}`} className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white disabled:opacity-50"><CheckCircle2 className="h-4 w-4" /></button>
                       <button type="button" onClick={() => handleReviewRegistration(s, 'REJECT')} disabled={reviewingId === s.id} aria-label={`Request changes for ${s.firstName} ${s.lastName}`} className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white disabled:opacity-50"><XCircle className="h-4 w-4" /></button>
@@ -379,6 +387,7 @@ export function AdminStudentsPage() {
                   <th className="p-4">Student</th>
                   <th className="p-4">Contact Info</th>
                   <th className="p-4">Level</th>
+                  <th className="p-4">Batches & Teachers</th>
                   <th className="p-4">Streak</th>
                   <th className="p-4">Status / Access</th>
                   <th className="p-4">Joined</th>
@@ -440,6 +449,9 @@ export function AdminStudentsPage() {
                         {s.studentProfile?.currentLevel || 'A1'}
                       </Badge>
                     </td>
+                    <td className="min-w-[190px] p-4 text-[11px]">
+                      {s.batches?.length ? s.batches.map((batch: any) => <div key={batch.id} className="mb-1"><span className="font-bold text-navy">{batch.name}</span><span className="block text-dark-muted">{batch.teachers?.map((teacher: any) => teacher.name).join(', ') || 'No teacher assigned'}</span></div>) : <span className="text-dark-muted">No batch assigned</span>}
+                    </td>
                     <td className="p-4 font-bold text-amber-600">
                       {s.studentProfile?.streakCount || 1}d
                     </td>
@@ -470,6 +482,7 @@ export function AdminStudentsPage() {
                     {/* Action Buttons: Block/Unblock, Edit & Delete */}
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => setManagingStudent(s)} className="rounded-lg border border-[#d8c19a] bg-[#fffcf6] px-2 py-1.5 text-[11px] font-bold text-navy hover:bg-[#f7f2e8]">Manage batches</button>
                         {s.studentProfile?.registrationStatus === 'PENDING_APPROVAL' && (
                           <>
                             <button onClick={() => handleReviewRegistration(s, 'APPROVE')} disabled={reviewingId === s.id} className="rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-600 hover:text-white disabled:opacity-50" title="Approve registration">
@@ -705,6 +718,7 @@ export function AdminStudentsPage() {
           </div>
         </form>
       </Modal>
+      <StudentBatchManager student={managingStudent} onClose={() => setManagingStudent(null)} onChanged={fetchStudents} />
     </div>
   );
 }

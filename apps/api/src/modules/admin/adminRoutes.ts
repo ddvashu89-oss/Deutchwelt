@@ -51,6 +51,7 @@ import {
 } from '../teacherApplications/teacherApplicationController.js';
 
 import { createTeacherExam, getExamOverview, getTeacherExams, updateAdminExam, updateTeacherExamStatus } from '../exams/examController.js';
+import { enrollStudentInBatch, getStudentBatchHistory, removeStudentFromBatch, transferStudentBatch } from './studentBatchesController.js';
 
 const router = Router();
 
@@ -67,6 +68,10 @@ router.patch('/exams/:examId/status', updateTeacherExamStatus);
 
 // Students CRUD
 router.get('/students', getStudents);
+router.get('/students/:studentId/batch-history', getStudentBatchHistory);
+router.post('/students/:studentId/batches', enrollStudentInBatch);
+router.post('/students/:studentId/batches/transfer', transferStudentBatch);
+router.delete('/students/:studentId/batches/:batchId', removeStudentFromBatch);
 router.post('/students/:studentId/registration-review', reviewStudentRegistration);
 router.post('/students', createStudent);
 router.put('/students/:studentId', updateStudent);

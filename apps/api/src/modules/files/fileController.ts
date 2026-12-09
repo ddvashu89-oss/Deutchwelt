@@ -28,7 +28,7 @@ async function isAuthorizedForSpeakingAttempt(user: AuthenticatedUser, attempt: 
     return memberships.some((item: any) => teacherBatches.has(item.batchId));
   }
 
-  const studentBatches = store.batchMemberships.filter(item => item.userId === attempt.userId).map(item => item.batchId);
+  const studentBatches = store.batchMemberships.filter(item => item.userId === attempt.userId && (!item.status || item.status === 'ACTIVE')).map(item => item.batchId);
   const teacherBatches = store.teacherBatchAssignments
     .filter(item => item.teacherId === teacherProfileId(user))
     .map(item => item.batchId);
@@ -77,8 +77,7 @@ async function authorizeDriveAsset(req: Request, fileId: string): Promise<Author
       return { fileName: material?.originalFilename || lecture?.originalFilename || resource.title, mimeType: material ? undefined : 'video/mp4' };
     }
     if (user.role === UserRole.STUDENT) {
-      const hasBatchAccess = store.batchMemberships.some(item => item.userId === user.id && item.batchId === resource.batchId) ||
-        (user.id === 'user-student-1' && resource.batchId === 'batch-1');
+      const hasBatchAccess = store.batchMemberships.some(item => item.userId === user.id && item.batchId === resource.batchId && (!item.status || item.status === 'ACTIVE'));
       return hasBatchAccess ? { fileName: material?.originalFilename || lecture?.originalFilename || resource.title } : null;
     }
     if (user.role === UserRole.TEACHER) {
