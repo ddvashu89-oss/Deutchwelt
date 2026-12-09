@@ -4,6 +4,7 @@ import { authRateLimiter } from '../../middleware/rateLimiter.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { env } from '../../config/env.js';
 import { generateGeminiText } from '../../services/gemini.js';
+import { helpGuide, normalizeTurns, tutorGuide } from './assistantGuide.js';
 
 const router = Router();
 
@@ -13,26 +14,27 @@ router.get('/status', requireAuth, (_req, res) => {
 
 router.post('/chat', requireAuth, authRateLimiter, async (req, res, next) => {
   try {
-    if (!env.GEMINI_API_KEY) return next(new AppError('The AI tutor is not configured yet. Please ask the academy administrator.', 503, 'AI_NOT_CONFIGURED'));
-    const rawTurns = Array.isArray(req.body?.messages) ? req.body.messages.slice(-12) : [];
-    const messages = rawTurns
-      .filter((turn: any) => ['user', 'model'].includes(turn?.role) && typeof turn?.text === 'string')
-      .map((turn: any) => ({ role: turn.role as 'user' | 'model', text: turn.text.trim().slice(0, 700) }))
-      .filter((turn: any) => turn.text.length > 0);
+    const messages = normalizeTurns(req.body?.messages, 12);
 
     if (!messages.length || messages[messages.length - 1].role !== 'user') {
       return next(new AppError('Send a German question or sentence to start practicing.', 400));
     }
 
-    const reply = await generateGeminiText(messages, [
+    const guide = () => res.json({ success: true, reply: tutorGuide(messages[messages.length - 1].text), mode: 'guide' });
+    if (!env.GEMINI_API_KEY) return guide();
+    try {
+      const reply = await generateGeminiText(messages, [
       'You are DeutschWelt, a patient German language tutor for learners from CEFR A1 to B2.',
       'Answer primarily in simple German at the learner level, then give a concise English or Hindi explanation when useful.',
       'Correct the learner gently: show the corrected German sentence and explain one key grammar or vocabulary point.',
       'Ask one short follow-up question to keep conversation practice going. Keep replies under 130 words.',
       'Do not claim to be a certified human teacher and do not invent learner grades or progress.'
-    ].join(' '));
-
-    return res.json({ success: true, reply });
+      ].join(' '));
+      return res.json({ success: true, reply, mode: 'ai' });
+    } catch (error) {
+      console.warn('[AI tutor] Switching to guided practice:', error instanceof Error ? error.message : 'provider error');
+      return guide();
+    }
   } catch (error) {
     next(error);
   }
@@ -40,30 +42,32 @@ router.post('/chat', requireAuth, authRateLimiter, async (req, res, next) => {
 
 router.post('/help-chat', requireAuth, authRateLimiter, async (req, res, next) => {
   try {
-    if (!env.GEMINI_API_KEY) return next(new AppError('The help assistant is temporarily unavailable. Please use the FAQ or contact the academy.', 503, 'AI_NOT_CONFIGURED'));
     const role = req.user?.role;
     if (!role || !['STUDENT', 'TEACHER'].includes(role)) return next(new AppError('The help assistant is available to student and teacher accounts.', 403));
-    const rawTurns = Array.isArray(req.body?.messages) ? req.body.messages.slice(-10) : [];
-    const messages = rawTurns
-      .filter((turn: any) => ['user', 'model'].includes(turn?.role) && typeof turn?.text === 'string')
-      .map((turn: any) => ({ role: turn.role as 'user' | 'model', text: turn.text.trim().slice(0, 700) }))
-      .filter((turn: any) => turn.text.length > 0);
+    const messages = normalizeTurns(req.body?.messages, 10);
     if (!messages.length || messages[messages.length - 1].role !== 'user') {
       return next(new AppError('Type your question to get help.', 400));
     }
 
+    const guide = () => res.json({ success: true, reply: helpGuide(messages[messages.length - 1].text, role === 'TEACHER' ? 'TEACHER' : 'STUDENT'), mode: 'guide' });
+    if (!env.GEMINI_API_KEY) return guide();
     const roleGuide = role === 'TEACHER'
       ? 'Teacher tools include the teacher dashboard, batches, schedule, assignment creation, submissions, materials, and community Q&A.'
       : 'Student tools include courses, lessons, schedule, assignments, materials, placement test, vocabulary, speaking lab, and community Q&A.';
-    const reply = await generateGeminiText(messages, [
+    try {
+      const reply = await generateGeminiText(messages, [
       'You are the DeutschWelt platform help assistant. Help users get unstuck with practical, short, step-by-step guidance.',
       roleGuide,
       'Explain how to use platform features, but do not claim you can inspect an account, change data, approve registrations, make payments, or fix a server issue yourself.',
       'For account access, enrollment, payment, missing content, or technical failures that need staff action, direct the user to /contact and suggest what non-sensitive details to include.',
       'Never ask for passwords, verification links, session tokens, payment card details, or other secrets. Do not invent pages or settings; when unsure, say so and point to the FAQ or contact page.',
       'Reply in the language the user used. Keep each answer under 120 words.'
-    ].join(' '));
-    return res.json({ success: true, reply });
+      ].join(' '));
+      return res.json({ success: true, reply, mode: 'ai' });
+    } catch (error) {
+      console.warn('[Help assistant] Switching to guided help:', error instanceof Error ? error.message : 'provider error');
+      return guide();
+    }
   } catch (error) { next(error); }
 });
 

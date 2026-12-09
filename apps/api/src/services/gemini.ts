@@ -9,7 +9,8 @@ export async function generateGeminiText(
 ): Promise<string> {
   if (!env.GEMINI_API_KEY) throw new Error('AI tutor is not configured. Add GEMINI_API_KEY to the API environment.');
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`, {
+  const model = env.GEMINI_MODEL === 'gemini-2.5-flash' ? 'gemini-3.5-flash-lite' : env.GEMINI_MODEL;
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -19,8 +20,7 @@ export async function generateGeminiText(
       systemInstruction: { parts: [{ text: systemInstruction }] },
       contents: turns.map(turn => ({ role: turn.role, parts: [{ text: turn.text }] })),
       generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 700,
+        maxOutputTokens: 1200,
         ...(jsonResponse ? { responseMimeType: 'application/json' } : {})
       }
     }),

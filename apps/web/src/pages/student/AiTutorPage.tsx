@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
 import { Sparkles, Send, MessageCircle } from 'lucide-react';
@@ -8,6 +8,11 @@ export function AiTutorPage() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState<'ai' | 'guide' | null>(null);
+
+  useEffect(() => {
+    api.get<{ configured: boolean }>('/ai/status').then(result => setMode(result.configured ? 'ai' : 'guide')).catch(() => {});
+  }, []);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -21,6 +26,7 @@ export function AiTutorPage() {
     try {
       const response: any = await api.post('/ai/chat', { messages: next });
       setMessages([...next, { role: 'model', text: response.reply }]);
+      setMode(response.mode === 'guide' ? 'guide' : 'ai');
     } catch (requestError: any) {
       setError(requestError.message || 'Tutor is unavailable right now.');
     } finally {
@@ -39,6 +45,7 @@ export function AiTutorPage() {
             <p className="text-xs font-bold uppercase tracking-widest text-germanRed-700">A1–B2 practice</p>
             <h1 className="page-title mt-1 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">DeutschWelt AI tutor</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-dark-muted">Ask a grammar question or write in German for gentle corrections.</p>
+            {mode === 'guide' && <p role="status" className="mt-3 rounded-xl border border-[#e5d8bf] bg-[#fffcf6] px-3 py-2 text-xs text-navy">Live AI practice is unavailable. Guided help is available for common grammar topics; ask your teacher for personal corrections.</p>}
           </div>
         </div>
       </header>
