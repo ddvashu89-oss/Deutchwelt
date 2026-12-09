@@ -58,6 +58,9 @@ export function TeacherMaterialsPage() {
   const [lectureLevel, setLectureLevel] = useState('A1');
   const [lectureIsLive, setLectureIsLive] = useState(false);
   const [lectureSaving, setLectureSaving] = useState(false);
+  const [deletingLectureId, setDeletingLectureId] = useState<string | null>(null);
+  const [lectureDeleteMessage, setLectureDeleteMessage] = useState('');
+  const [lectureDeleteError, setLectureDeleteError] = useState('');
 
   // Material Form State
   const [materialTitle, setMaterialTitle] = useState('');
@@ -192,11 +195,20 @@ export function TeacherMaterialsPage() {
 
   const handleDeleteLecture = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this lecture?')) return;
+    setDeletingLectureId(id);
+    setLectureDeleteMessage('');
+    setLectureDeleteError('');
     try {
       const res: any = await api.delete(`/teacher/lectures/${id}`);
-      if (res.success) fetchData();
-    } catch (e) {
+      if (!res.success) throw new Error('Failed to delete lecture. Please try again.');
+      setLectures(current => current.filter(lecture => lecture.id !== id));
+      setLectureDeleteMessage(res.warning || 'Lecture deleted successfully.');
+      await fetchData();
+    } catch (e: any) {
       console.error('Error deleting lecture:', e);
+      setLectureDeleteError(e?.message || 'Failed to delete lecture. Please try again.');
+    } finally {
+      setDeletingLectureId(null);
     }
   };
 
@@ -308,6 +320,13 @@ export function TeacherMaterialsPage() {
           )}
         </div>
       </div>
+
+      {activeTab === 'lectures' && lectureDeleteError && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{lectureDeleteError}</p>
+      )}
+      {activeTab === 'lectures' && lectureDeleteMessage && (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{lectureDeleteMessage}</p>
+      )}
 
       {/* Tabs */}
       <div role="group" aria-label="Class resources" className="-mx-4 flex items-center gap-1 overflow-x-auto border-b border-gray-200 px-4 sm:mx-0 sm:gap-2 sm:px-0">
@@ -456,10 +475,12 @@ export function TeacherMaterialsPage() {
                           )}
                           <button
                             onClick={() => handleDeleteLecture(lec.id)}
-                            className="text-gray-400 hover:text-red-600 transition-colors p-1"
+                            disabled={deletingLectureId !== null}
+                            aria-label={`Delete lecture ${lec.title}`}
+                            className="text-gray-400 hover:text-red-600 transition-colors p-1 disabled:cursor-wait disabled:opacity-50"
                             title="Delete Lecture"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            {deletingLectureId === lec.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                           </button>
                         </div>
                       </div>

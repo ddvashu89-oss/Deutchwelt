@@ -739,9 +739,18 @@ export async function deleteTeacherLecture(req: Request, res: Response, next: Ne
         }
       });
       if (!asset) return next(new AppError('Lecture not found or unauthorized to delete.', 404));
-      await removeStoredFile(driveFileUrl(asset.driveFileId));
+      let warning: string | undefined;
+      try {
+        await removeStoredFile(driveFileUrl(asset.driveFileId));
+      } catch (error: any) {
+        // An old Drive asset can still be listed after the academy's Drive
+        // connection is removed. Keep it deletable from the site in that case.
+        if (error?.statusCode !== 503) throw error;
+        warning = 'Lecture removed from DeutschWelt, but its Google Drive file could not be moved to trash. Ask an admin to reconnect Drive and remove the file.';
+        console.warn('[Teacher lecture] Drive cleanup needed after deletion:', asset.id, error.message);
+      }
       await prisma.driveAsset.delete({ where: { id: asset.id } });
-      return res.json({ success: true, message: 'Lecture deleted successfully.' });
+      return res.json({ success: true, message: 'Lecture deleted successfully.', ...(warning ? { warning } : {}) });
     }
 
     const index = store.teacherLectures.findIndex(l => l.id === lectureId && (l.teacherId === teacherProfileId || req.user?.role === UserRole.ADMIN));
