@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext.js';
 import { Button } from '../../components/ui/Button.js';
 import { Input } from '../../components/ui/Input.js';
 import { Logo } from '../../components/brand/Logo.js';
+import { JourneyLoadingScreen } from '../../components/ui/JourneyLoadingScreen.js';
 import { CheckCircle2, Clock3, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import { countryCallingCodes, splitPhoneCountryCode } from '../../lib/phoneCountryCodes.js';
 
@@ -122,7 +123,7 @@ export function StudentRegistrationPage() {
     catch (e: any) { setError(e.message || 'Could not refresh the registration status.'); setLoading(false); }
   }
 
-  if (loading) return <div className="flex min-h-screen items-center justify-center"><RefreshCw className="h-6 w-6 animate-spin text-navy" /></div>;
+  if (loading) return <JourneyLoadingScreen journey="registration" />;
   if (profile.registrationStatus === 'APPROVED') {
     return <AuthShell title="Registration approved"><div className="text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" /><p className="mt-3 text-sm text-slate-600">Your student account is approved. Continue to your dashboard.</p><Button className="mt-5" onClick={() => navigate('/student/dashboard', { replace: true })}>Open student dashboard</Button></div></AuthShell>;
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { Logo } from '../../components/brand/Logo.js';
 import { LanguageToggle } from '../../components/ui/LanguageToggle.js';
+import { JourneyLoadingScreen } from '../../components/ui/JourneyLoadingScreen.js';
 
 const loginSchema = z.object({
   email: z.string().email('login.invalidEmail'),
@@ -26,10 +27,20 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<(typeof levels)[number]>('A1');
+  const [showLoadingScreen, setShowLoadingScreen] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema)
   });
+
+  useEffect(() => {
+    if (!isSubmitting) {
+      setShowLoadingScreen(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLoadingScreen(true), 350);
+    return () => window.clearTimeout(timer);
+  }, [isSubmitting]);
   const requestedLocation = (location.state as any)?.from;
   const requestedPath = typeof requestedLocation?.pathname === 'string'
     ? `${requestedLocation.pathname}${requestedLocation.search || ''}${requestedLocation.hash || ''}`
@@ -53,6 +64,7 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f4f2ec] font-sans text-gray-950">
+      {showLoadingScreen && <div className="fixed inset-0 z-50"><JourneyLoadingScreen journey="login" /></div>}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(#244f7814 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
       <header className="relative z-10 mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:py-7">

@@ -8,6 +8,7 @@ import { LanguageProvider } from './context/LanguageContext.js';
 import { PublicLayout } from './layouts/PublicLayout.js';
 import { DashboardLayout } from './layouts/DashboardLayout.js';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.js';
+import { JourneyLoadingScreen } from './components/ui/JourneyLoadingScreen.js';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage.js';
@@ -68,20 +69,11 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-ivory text-center">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-navy text-white font-extrabold flex items-center justify-center text-sm">
-            DW
-          </div>
-          <span className="font-heading font-extrabold text-2xl text-navy">
-            Deutsch<span className="text-germanRed">Welt</span>
-          </span>
-        </div>
-        <div className="w-8 h-8 rounded-full border-4 border-navy border-t-germanRed animate-spin" />
-        <p className="mt-3 text-xs font-semibold text-dark-muted">Laden...</p>
-      </div>
-    );
+    const journey = location.pathname.startsWith('/admin') ? 'admin'
+      : location.pathname.startsWith('/teacher') ? 'teacher'
+      : location.pathname === '/student/registration' ? 'registration'
+      : 'student';
+    return <JourneyLoadingScreen journey={journey} />;
   }
 
   if (!user) {
