@@ -1,5 +1,7 @@
 # DeutschWelt — German Learning & Coaching Platform
 
+For day-to-day instructions for administrators, teachers, and students, see the [user guide](docs/USER_GUIDE.md).
+
 > **"Your journey to German fluency."**  
 > A full-stack, production-ready German-language learning and coaching platform covering CEFR levels **A1 to B2**, complete with student learning tools, a spaced-repetition vocabulary trainer, an interactive audio speaking lab, a teacher coaching workspace, and administrative oversight.
 

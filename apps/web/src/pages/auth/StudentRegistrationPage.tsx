@@ -65,6 +65,38 @@ export function StudentRegistrationPage() {
 
   useEffect(() => { loadState().catch((e: any) => { setError(e.message || 'Could not load your registration.'); setLoading(false); }); }, []);
 
+  useEffect(() => {
+    if (profile.registrationStatus !== 'PENDING_APPROVAL') return;
+
+    let active = true;
+    let checking = false;
+    const checkApproval = async () => {
+      if (!active || checking || document.visibilityState === 'hidden') return;
+      checking = true;
+      try {
+        const result: any = await api.get('/student/registration');
+        if (!active || !result.profile || result.profile.registrationStatus === 'PENDING_APPROVAL') return;
+        setProfile(result.profile);
+        if (result.profile.registrationStatus === 'APPROVED') await refreshUser();
+      } catch {
+        // Keep the waiting page usable if a background check temporarily fails.
+      } finally {
+        checking = false;
+      }
+    };
+
+    const checkWhenVisible = () => { if (document.visibilityState === 'visible') void checkApproval(); };
+    const interval = window.setInterval(() => { void checkApproval(); }, 10_000);
+    window.addEventListener('focus', checkWhenVisible);
+    document.addEventListener('visibilitychange', checkWhenVisible);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', checkWhenVisible);
+      document.removeEventListener('visibilitychange', checkWhenVisible);
+    };
+  }, [profile.registrationStatus]);
+
   async function submitForApproval(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('');
     try {
