@@ -50,6 +50,11 @@ export function StudentRegistrationPage() {
   const [learningGoal, setLearningGoal] = useState(profile.learningGoal || '');
   const [preferredLanguage, setPreferredLanguage] = useState(profile.preferredLanguage || 'en');
 
+  const openApprovedDashboard = async () => {
+    await refreshUser();
+    navigate('/student/dashboard', { replace: true });
+  };
+
   const loadState = async () => {
     const result: any = await api.get('/student/registration');
     const nextProfile = result.profile || {};
@@ -61,6 +66,7 @@ export function StudentRegistrationPage() {
     setLearningGoal(nextProfile.learningGoal || '');
     setPreferredLanguage(nextProfile.preferredLanguage || 'en');
     setLoading(false);
+    if (nextProfile.registrationStatus === 'APPROVED') await openApprovedDashboard();
   };
 
   useEffect(() => { loadState().catch((e: any) => { setError(e.message || 'Could not load your registration.'); setLoading(false); }); }, []);
@@ -77,7 +83,7 @@ export function StudentRegistrationPage() {
         const result: any = await api.get('/student/registration');
         if (!active || !result.profile || result.profile.registrationStatus === 'PENDING_APPROVAL') return;
         setProfile(result.profile);
-        if (result.profile.registrationStatus === 'APPROVED') await refreshUser();
+        if (result.profile.registrationStatus === 'APPROVED') await openApprovedDashboard();
       } catch {
         // Keep the waiting page usable if a background check temporarily fails.
       } finally {
@@ -86,7 +92,7 @@ export function StudentRegistrationPage() {
     };
 
     const checkWhenVisible = () => { if (document.visibilityState === 'visible') void checkApproval(); };
-    const interval = window.setInterval(() => { void checkApproval(); }, 10_000);
+    const interval = window.setInterval(() => { void checkApproval(); }, 5_000);
     window.addEventListener('focus', checkWhenVisible);
     document.addEventListener('visibilitychange', checkWhenVisible);
     return () => {
@@ -133,6 +139,7 @@ export function StudentRegistrationPage() {
     {profile.registrationStatus === 'PENDING_APPROVAL' ? <section className="rounded-2xl border border-blue-200 bg-blue-50 p-6">
       <div className="flex items-center gap-3"><Clock3 className="h-6 w-6 text-blue-700" /><h2 className="text-lg font-bold text-blue-950">Waiting for admin approval</h2></div>
       <p className="mt-3 text-sm text-blue-900">Your details were submitted{profile.registrationRequestedAt ? ` on ${new Date(profile.registrationRequestedAt).toLocaleString()}` : ''}. You’ll receive an email when the academy reviews your registration.</p>
+      <p role="status" className="mt-3 flex items-center gap-2 text-xs font-medium text-blue-800"><RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Checking automatically every few seconds. This page will open your dashboard after approval.</p>
       <Button type="button" variant="outline" className="mt-5" onClick={refreshApproval}>Refresh status</Button>
     </section> : <form onSubmit={submitForApproval} className="space-y-4">
       {profile.registrationStatus === 'REJECTED' && <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4"><h2 className="font-bold text-rose-900">Please update your registration</h2><p className="mt-1 text-sm text-rose-800">Admin note: {profile.registrationReviewNote || 'Please review and update your details.'}</p></div>}
