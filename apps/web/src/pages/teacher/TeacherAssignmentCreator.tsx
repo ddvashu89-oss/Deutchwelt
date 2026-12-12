@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
@@ -12,7 +12,18 @@ export function TeacherAssignmentCreator() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [level, setLevel] = useState(GermanLevel.A1);
+  const [batches, setBatches] = useState<Array<{ id: string; name: string; level: GermanLevel; isActive: boolean }>>([]);
+  const [batchId, setBatchId] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const selectedBatch = batches.find(batch => batch.id === batchId);
+  useEffect(() => {
+    api.get('/teacher/batches').then((response: any) => {
+      const active = (response.batches || []).filter((batch: any) => batch.isActive);
+      setBatches(active);
+      setBatchId(active[0]?.id || '');
+    }).catch(() => setLoadError('Could not load your batches. Try refreshing the page.'));
+  }, []);
   const [dueDate, setDueDate] = useState(new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0]);
   const [maxPoints, setMaxPoints] = useState(100);
   const [instructions, setInstructions] = useState('');
@@ -39,14 +50,17 @@ export function TeacherAssignmentCreator() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedBatch) return;
+    setSaveError('');
     setSaving(true);
 
     try {
       const res: any = await api.post('/teacher/assignments', {
         title,
         description,
-        level,
-        dueDate: new Date(dueDate).toISOString(),
+        level: selectedBatch.level,
+        batchId,
+        dueDate: new Date(`${dueDate}T23:59:59`).toISOString(),
         maxPoints: Number(maxPoints),
         instructions,
         rubricCriteria
@@ -55,8 +69,8 @@ export function TeacherAssignmentCreator() {
       if (res.success) {
         navigate('/teacher/submissions');
       }
-    } catch (e) {
-      console.error('Error creating assignment:', e);
+    } catch (e: any) {
+      setSaveError(e?.message || 'Could not publish the assignment.');
     } finally {
       setSaving(false);
     }
@@ -81,18 +95,18 @@ export function TeacherAssignmentCreator() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-dark uppercase tracking-wider">
-                Target Level
+              <label htmlFor="assignment-batch" className="block text-xs font-semibold text-dark uppercase tracking-wider">
+                Target Batch
               </label>
               <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value as any)}
+                id="assignment-batch"
+                value={batchId}
+                onChange={(e) => setBatchId(e.target.value)}
                 className="flex h-11 w-full rounded-xl border border-gray-300 bg-white px-3 text-sm text-dark focus:outline-none focus:ring-2 focus:ring-navy"
+                required
               >
-                <option value={GermanLevel.A1}>A1 Beginner</option>
-                <option value={GermanLevel.A2}>A2 Elementary</option>
-                <option value={GermanLevel.B1}>B1 Intermediate</option>
-                <option value={GermanLevel.B2}>B2 Advanced</option>
+                {!batchId && <option value="">Select a batch</option>}
+                {batches.map(batch => <option key={batch.id} value={batch.id}>{batch.name} ({batch.level})</option>)}
               </select>
             </div>
 
@@ -200,7 +214,9 @@ export function TeacherAssignmentCreator() {
             </div>
           </div>
 
-          <Button type="submit" variant="secondary" size="lg" className="w-full font-bold shadow-md" isLoading={saving}>
+          {!batches.length && <p role="status" className="text-sm text-amber-800">{loadError || 'No active batch is assigned to you yet.'}</p>}
+          {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
+          <Button type="submit" variant="secondary" size="lg" className="w-full font-bold shadow-md" isLoading={saving} disabled={!selectedBatch}>
             Publish Assignment to Students
           </Button>
         </form>

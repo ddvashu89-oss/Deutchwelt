@@ -1,9 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import { GermanLevel, SubmissionStatus } from '@deutschwelt/shared';
+import path from 'node:path';
+import { GermanLevel, SubmissionStatus, UserRole } from '@deutschwelt/shared';
 import { prisma, isDatabaseConnected } from '../../services/prisma.js';
 import { store } from '../../services/store.js';
 import { AppError } from '../../middleware/errorHandler.js';
-import { discardTemporaryUpload, persistUploadedFile } from '../../services/uploadStorage.js';
+import { discardTemporaryUpload } from '../../services/uploadStorage.js';
+import { loadSpeakingAudio, persistSpeakingAudio, speakingAudioUrl } from '../../services/speakingAudioStorage.js';
+import { isUserAuthorizedForSpeakingAttempt } from '../../services/speakingAccess.js';
 import { trashDriveFile } from '../../services/googleDrive.js';
 import fs from 'node:fs/promises';
 import { env } from '../../config/env.js';
@@ -75,6 +78,11 @@ export async function submitSpeakingAttempt(req: Request, res: Response, next: N
       return next(new AppError('Please provide either an audio recording or text response.', 400));
     }
 
+    if (file && file.size === 0) {
+      await discardTemporaryUpload(file);
+      return next(new AppError('Recorded audio was empty. Please record again.', 400));
+    }
+
     const prompt = isDatabaseConnected
       ? await prisma.speakingPrompt.findUnique({ where: { id: promptId } })
       : store.speakingPrompts.find(item => item.id === promptId);
@@ -83,11 +91,12 @@ export async function submitSpeakingAttempt(req: Request, res: Response, next: N
       return next(new AppError('Speaking prompt not found.', 404));
     }
 
-    const storedUpload = file ? await persistUploadedFile(file) : null;
+    const storedUpload = file ? await persistSpeakingAudio(file) : null;
     const audioUrl = storedUpload?.fileUrl || null;
+    const parsedDuration = durationSeconds !== undefined && durationSeconds !== '' ? parseInt(String(durationSeconds), 10) : null;
+    const safeDuration = parsedDuration !== null && Number.isFinite(parsedDuration) && parsedDuration >= 0 ? parsedDuration : null;
 
     if (isDatabaseConnected) {
-
       let attempt;
       try {
         attempt = await prisma.speakingAttempt.create({
@@ -95,7 +104,7 @@ export async function submitSpeakingAttempt(req: Request, res: Response, next: N
             userId: req.user.id,
             promptId,
             audioUrl,
-            durationSeconds: durationSeconds ? parseInt(durationSeconds, 10) : null,
+            durationSeconds: safeDuration,
             transcriptText: transcriptText || null,
             status: SubmissionStatus.SUBMITTED
           }
@@ -103,6 +112,36 @@ export async function submitSpeakingAttempt(req: Request, res: Response, next: N
       } catch (error) {
         if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => undefined);
         throw error;
+      }
+
+      // Notify assigned batch teachers so new audio submissions are surfaced immediately.
+      try {
+        const memberships = await prisma.batchMembership.findMany({
+          where: { userId: req.user.id, status: 'ACTIVE' },
+          include: {
+            batch: {
+              include: {
+                teachers: { include: { teacher: { select: { userId: true } } } }
+              }
+            }
+          }
+        });
+        const teacherUserIds: string[] = Array.from(new Set<string>(
+          memberships.flatMap((m: any) => (m.batch?.teachers || []).map((t: any) => t.teacher?.userId).filter((id: unknown): id is string => typeof id === 'string'))
+        ));
+        if (teacherUserIds.length > 0) {
+          await prisma.notification.createMany({
+            data: teacherUserIds.map((teacherUserId: string) => ({
+              userId: teacherUserId,
+              title: 'Neue Sprechübung eingereicht / New speaking submission',
+              message: `${req.user!.firstName} ${req.user!.lastName} submitted audio for "${prompt.title}".`,
+              type: 'ASSIGNMENT',
+              linkUrl: '/teacher/submissions?tab=speaking'
+            }))
+          });
+        }
+      } catch {
+        // Notification failure must not block speaking submission.
       }
 
       return res.status(201).json({
@@ -116,7 +155,7 @@ export async function submitSpeakingAttempt(req: Request, res: Response, next: N
         userId: req.user.id,
         promptId,
         audioUrl,
-        durationSeconds: durationSeconds ? parseInt(durationSeconds, 10) : null,
+        durationSeconds: safeDuration,
         transcriptText: transcriptText || null,
         status: SubmissionStatus.SUBMITTED,
         submittedAt: new Date().toISOString()
@@ -200,6 +239,63 @@ export async function analyzeSpeakingAudio(req: Request, res: Response, next: Ne
         evaluatedAt: new Date().toISOString()
       }
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function streamSpeakingAudio(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.user) return next(new AppError('Authentication required.', 401));
+    const { audioId } = req.params;
+    if (!audioId || audioId.length > 200 || /[^a-zA-Z0-9_-]/.test(audioId)) {
+      return next(new AppError('Audio file not found.', 404));
+    }
+
+    const url = speakingAudioUrl(audioId);
+    const attempt = isDatabaseConnected
+      ? await prisma.speakingAttempt.findFirst({ where: { audioUrl: url }, include: { prompt: { select: { level: true } } } })
+      : store.speakingAttempts.find(item => item.audioUrl === url);
+
+    if (!attempt) {
+      return next(new AppError('Audio file not found.', 404));
+    }
+
+    const allowed = req.user.role === UserRole.ADMIN || await isUserAuthorizedForSpeakingAttempt(req.user, attempt);
+    if (!allowed) {
+      return next(new AppError('You do not have permission to play this audio.', 403));
+    }
+
+    const stored = await loadSpeakingAudio(audioId);
+    if (!stored) {
+      return next(new AppError('Audio file is unavailable.', 404));
+    }
+
+    const total = stored.data.length;
+    const filename = path.basename(stored.fileName || `speaking-${attempt.id}.webm`).replace(/[\r\n"\\]/g, '_');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Content-Type', stored.mimeType || 'audio/webm');
+    res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(filename)}`);
+
+    const rangeHeader = req.headers.range;
+    if (rangeHeader && typeof rangeHeader === 'string' && rangeHeader.startsWith('bytes=')) {
+      const [startStr, endStr] = rangeHeader.replace(/^bytes=/, '').split('-');
+      const start = startStr ? parseInt(startStr, 10) : 0;
+      const end = endStr ? Math.min(parseInt(endStr, 10), total - 1) : total - 1;
+      if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && end < total) {
+        const chunk = stored.data.subarray(start, end + 1);
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+        res.setHeader('Content-Length', String(chunk.length));
+        return res.end(chunk);
+      }
+    }
+
+    res.status(200);
+    res.setHeader('Content-Length', String(total));
+    return res.end(stored.data);
   } catch (error) {
     next(error);
   }

@@ -4,35 +4,16 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { UserRole } from '@deutschwelt/shared';
 import { AppError } from '../../middleware/errorHandler.js';
-import { AuthenticatedUser } from '../../middleware/auth.js';
 import { driveFileUrl, streamDriveFile } from '../../services/googleDrive.js';
 import { isDatabaseConnected, prisma } from '../../services/prisma.js';
 import { store } from '../../services/store.js';
+import { isUserAuthorizedForSpeakingAttempt, resolveTeacherProfileIdForUser } from '../../services/speakingAccess.js';
+import { normalizeAudioMimeType } from '../../services/speakingAudioStorage.js';
 
-type AuthorizedAsset = { fileName?: string; mimeType?: string };
+type AuthorizedAsset = { fileName?: string; mimeType?: string; isAudio?: boolean };
 
-function teacherProfileId(user: AuthenticatedUser) {
-  return user.teacherProfile?.id || (user.id === 'user-teacher-1' ? 'profile-teacher-1' : user.id === 'user-teacher-2' ? 'profile-teacher-2' : `profile-${user.id}`);
-}
-
-async function isAuthorizedForSpeakingAttempt(user: AuthenticatedUser, attempt: any) {
-  if (user.role === UserRole.ADMIN || attempt.userId === user.id) return true;
-  if (user.role !== UserRole.TEACHER) return false;
-
-  if (isDatabaseConnected) {
-    const [memberships, assignments] = await Promise.all([
-      prisma.batchMembership.findMany({ where: { userId: attempt.userId, status: 'ACTIVE' }, select: { batchId: true } }),
-      prisma.teacherBatchAssignment.findMany({ where: { teacherId: teacherProfileId(user) }, select: { batchId: true } })
-    ]);
-    const teacherBatches = new Set(assignments.map((item: any) => item.batchId));
-    return memberships.some((item: any) => teacherBatches.has(item.batchId));
-  }
-
-  const studentBatches = store.batchMemberships.filter(item => item.userId === attempt.userId && (!item.status || item.status === 'ACTIVE')).map(item => item.batchId);
-  const teacherBatches = store.teacherBatchAssignments
-    .filter(item => item.teacherId === teacherProfileId(user))
-    .map(item => item.batchId);
-  return studentBatches.some(batchId => teacherBatches.includes(batchId));
+function teacherProfileId(user: NonNullable<Request['user']>) {
+  return resolveTeacherProfileIdForUser(user);
 }
 
 async function authorizeDriveAsset(req: Request, fileId: string): Promise<AuthorizedAsset | null> {
@@ -64,8 +45,8 @@ async function authorizeDriveAsset(req: Request, fileId: string): Promise<Author
       return null;
     }
 
-    const attempt = await prisma.speakingAttempt.findFirst({ where: { audioUrl: url } });
-    if (attempt && await isAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm` };
+    const attempt = await prisma.speakingAttempt.findFirst({ where: { audioUrl: url }, include: { prompt: { select: { level: true } } } });
+    if (attempt && await isUserAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm`, isAudio: true };
     return null;
   }
 
@@ -88,7 +69,7 @@ async function authorizeDriveAsset(req: Request, fileId: string): Promise<Author
   }
 
   const attempt = store.speakingAttempts.find(item => item.audioUrl === url);
-  if (attempt && await isAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm` };
+  if (attempt && await isUserAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm`, isAudio: true };
   return null;
 }
 
@@ -107,17 +88,25 @@ export async function streamAuthorizedDriveFile(req: Request, res: Response, nex
     res.status(upstream.status);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Type', asset.mimeType || upstream.headers.get('content-type') || 'application/octet-stream');
+    const rawContentType = asset.mimeType || upstream.headers.get('content-type');
+    const contentType = asset.isAudio
+      ? normalizeAudioMimeType(rawContentType, asset.fileName)
+      : (rawContentType || 'application/octet-stream');
+    res.setHeader('Content-Type', contentType);
     const filename = path.basename(asset.fileName || 'download').replace(/[\r\n"\\]/g, '_');
     res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(filename)}`);
-    for (const header of ['content-length', 'content-range', 'accept-ranges', 'etag']) {
+    res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
+    for (const header of ['content-length', 'content-range', 'etag']) {
       const value = upstream.headers.get(header);
       if (value) res.setHeader(header, value);
     }
 
     if (!upstream.body) return res.end();
     await pipeline(Readable.fromWeb(upstream.body as any), res);
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'ERR_STREAM_PREMATURE_CLOSE' || error?.name === 'AbortError') {
+      return;
+    }
     if (!res.headersSent) return next(error);
     res.destroy(error as Error);
   }

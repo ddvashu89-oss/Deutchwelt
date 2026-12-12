@@ -100,8 +100,8 @@ export function TeacherMaterialsPage() {
       alert('Please select a valid video file (.mp4, .webm, .mov, .mkv).');
       return;
     }
-    if (file.size > 500 * 1024 * 1024) {
-      alert('Video file exceeds 500MB limit. Please compress or choose a smaller file.');
+    if (file.size > 4 * 1024 * 1024) {
+      alert('Direct upload supports files up to 4 MB. For larger videos, use an external video URL.');
       return;
     }
     if (videoPreviewUrl) {
@@ -214,6 +214,14 @@ export function TeacherMaterialsPage() {
 
   const handleCreateMaterial = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!materialFile && !/^https?:\/\/[^\s]+$/i.test(materialFileUrl)) {
+      alert('Upload a file or enter a valid public material URL.');
+      return;
+    }
+    if (materialFile && materialFile.size > 4 * 1024 * 1024) {
+      alert('Direct upload supports files up to 4 MB. For larger materials, use a public URL.');
+      return;
+    }
     setMaterialSaving(true);
     try {
       if (materialFile) {
@@ -239,7 +247,7 @@ export function TeacherMaterialsPage() {
           description: materialDesc,
           category: materialCategory,
           batchId: materialBatchId,
-          fileUrl: materialFileUrl || '/uploads/materials/sample_doc.pdf',
+          fileUrl: materialFileUrl,
           fileType: materialFileType,
           level: materialLevel,
           fileSize: '1.2 MB'
@@ -728,7 +736,7 @@ export function TeacherMaterialsPage() {
                       Click to choose video file or drag and drop
                     </p>
                     <p className="text-[11px] text-dark-muted mt-1">
-                      Supports MP4, WebM, MOV, MKV files up to 500 MB
+                      Supports MP4, WebM, MOV, MKV files up to 4 MB. Use a video URL for larger files.
                     </p>
                   </div>
                 ) : (
@@ -972,7 +980,7 @@ export function TeacherMaterialsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Document URL / Cloud Path (Fallback)"
-              placeholder="/uploads/materials/A1_Grammatik.pdf"
+              placeholder="https://example.com/A1_Grammatik.pdf"
               value={materialFileUrl}
               onChange={(e) => setMaterialFileUrl(e.target.value)}
             />

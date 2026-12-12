@@ -38,7 +38,7 @@ export function AdminStudentsPage() {
   const [newEmail, setNewEmail] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newAddress, setNewAddress] = useState('');
-  const [newPassword, setNewPassword] = useState('StudentPass123!');
+  const [newPassword, setNewPassword] = useState('');
   const [newLevel, setNewLevel] = useState<GermanLevel>(GermanLevel.A1);
   const [newGoal, setNewGoal] = useState('');
   const [creating, setCreating] = useState(false);
@@ -105,7 +105,7 @@ export function AdminStudentsPage() {
         setNewEmail('');
         setNewPhone('');
         setNewAddress('');
-        setNewPassword('StudentPass123!');
+        setNewPassword('');
         setNewGoal('');
         fetchStudents();
       }
@@ -586,6 +586,8 @@ export function AdminStudentsPage() {
             <Input
               label="Initial Password"
               type="password"
+              minLength={12}
+              placeholder="At least 12 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required

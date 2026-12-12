@@ -336,7 +336,11 @@ export async function streamDriveFile(fileId: string, range?: string) {
   const headers: Record<string, string> = {};
   if (range) headers.Range = range;
   const token = await getDriveAccessToken();
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers } });
+  let response = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers } });
+  if (range && response.status === 416) {
+    await response.body?.cancel().catch(() => undefined);
+    response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as any;
     const status = response.status === 404 ? 404 : response.status === 403 ? 403 : response.status >= 400 && response.status < 500 ? 400 : 502;

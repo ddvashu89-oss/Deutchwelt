@@ -12,7 +12,7 @@ For day-to-day instructions for administrators, teachers, and students, see the 
 2. [Technology Stack](#technology-stack)
 3. [Architecture & Monorepo Structure](#architecture--monorepo-structure)
 4. [Design System & Visual Identity](#design-system--visual-identity)
-5. [Demo Accounts & Credentials](#demo-accounts--credentials)
+5. [Accounts & Access](#accounts--access)
 6. [Getting Started & Local Setup](#getting-started--local-setup)
 7. [Running with Docker Compose](#running-with-docker-compose)
 8. [Database Schema & Prisma](#database-schema--prisma)
@@ -186,15 +186,9 @@ Articles are color-coded consistently across the vocabulary trainer, reading blo
 
 ---
 
-## 5. Demo Accounts & Credentials
+## 5. Accounts & Access
 
-The platform is pre-configured with three role-based accounts. On the **Login page**, convenient one-click quick-fill buttons allow testing any role instantly:
-
-| Role | Email | Password | Permissions |
-| :--- | :--- | :--- | :--- |
-| **Student** | `student@deutschwelt.de` | `StudentPass123!` | Access courses, lessons, exercises, Leitner SRS trainer, speaking lab, homework submissions, streak progress. |
-| **Teacher** | `teacher@deutschwelt.de` | `TeacherPass123!` | Batch overview, student progress tracking, speaking audio review, homework grading with rubrics. |
-| **Administrator** | `admin@deutschwelt.de` | `AdminPass123!` | Platform analytics telemetry, student/teacher accounts, course authoring, contact enquiry inbox, settings. |
+Students register with their own email and password. Administrators create teacher accounts and can create student accounts with unique initial passwords. Local test fixtures use passwords generated at test runtime; production has no shared demo credentials.
 
 ---
 
@@ -301,7 +295,7 @@ WHATSAPP_TEMPLATE_LANGUAGE="en"
 
 Use Razorpay test keys while verifying checkout, then configure live keys after the merchant account is activated. Verify purchases server-side before course enrollment; the frontend never receives the secret key. Email and WhatsApp reminders remain off per student until they opt in, and WhatsApp needs an approved template. AI speaking feedback evaluates the learner's supplied transcript; it does not claim to measure audio pronunciation. The AI tutor requires `GEMINI_API_KEY`.
 
-The added database tables and `Course.pricePaise` field must be applied to MySQL before deploying these features. Back up production data and inspect the proposed schema change first. This repo currently uses Prisma `db push`; it does not contain a versioned migration for the new tables, so do not run the command against an existing production database without a reviewed backup and schema diff.
+Apply reviewed database changes before deploying code that uses new fields. Back up production data first. This database was initialized with `prisma db push` and has no `_prisma_migrations` history table, so do not run `prisma migrate deploy` against it. Apply the additive SQL in `apps/api/prisma/migrations/20261212100000_external_teacher_resources/migration.sql` after review, then deploy this version.
 
 ---
 

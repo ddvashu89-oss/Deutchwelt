@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button.js';
 import { Badge } from '../../components/ui/Badge.js';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
+import { AudioPlayer } from '../../components/ui/AudioPlayer.js';
 import {
   Mic,
   Square,
@@ -18,6 +19,22 @@ import {
   Award,
   Sparkles
 } from 'lucide-react';
+
+function getPreferredAudioMimeType(): string | undefined {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return undefined;
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+  return candidates.find(type => MediaRecorder.isTypeSupported(type));
+}
+
+function extensionForMimeType(mimeType: string): string {
+  const base = mimeType.split(';')[0].trim().toLowerCase();
+  if (base === 'audio/mp4' || base === 'video/mp4') return '.mp4';
+  if (base === 'audio/m4a' || base === 'audio/x-m4a') return '.m4a';
+  if (base === 'audio/ogg') return '.ogg';
+  if (base === 'audio/wav' || base === 'audio/x-wav') return '.wav';
+  if (base === 'audio/mpeg' || base === 'audio/mp3') return '.mp3';
+  return '.webm';
+}
 
 export function SpeakingLabPage() {
   const [prompts, setPrompts] = useState<any[]>([]);
@@ -38,6 +55,7 @@ export function SpeakingLabPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<any>(null);
 
@@ -72,6 +90,7 @@ export function SpeakingLabPage() {
   // Start Audio Recording
   const startRecording = async () => {
     setMicError(null);
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioBlob(null);
     setAudioUrl(null);
     setAiAnalysis(null);
@@ -80,7 +99,11 @@ export function SpeakingLabPage() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
+      mediaStreamRef.current = stream;
+      const preferredMime = getPreferredAudioMimeType();
+      const mediaRecorder = preferredMime
+        ? new MediaRecorder(stream, { mimeType: preferredMime })
+        : new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
 
       mediaRecorder.ondataavailable = (event) => {
@@ -90,16 +113,22 @@ export function SpeakingLabPage() {
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        setAudioBlob(blob);
-        const url = URL.createObjectURL(blob);
-        setAudioUrl(url);
+        const resolvedMime = mediaRecorder.mimeType || audioChunksRef.current[0]?.type || preferredMime || 'audio/webm';
+        const blob = new Blob(audioChunksRef.current, { type: resolvedMime });
+        if (blob.size === 0) {
+          setMicError('No audio was captured. Please check your microphone and try recording again.');
+        } else {
+          setAudioBlob(blob);
+          const url = URL.createObjectURL(blob);
+          setAudioUrl(url);
+        }
 
         // Stop all audio tracks
         stream.getTracks().forEach(track => track.stop());
+        mediaStreamRef.current = null;
       };
 
-      mediaRecorder.start();
+      mediaRecorder.start(250);
       setIsRecording(true);
       setRecordingSeconds(0);
 
@@ -124,11 +153,20 @@ export function SpeakingLabPage() {
   // Reset Recording
   const resetRecording = () => {
     if (timerRef.current) clearInterval(timerRef.current);
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try { mediaRecorderRef.current.stop(); } catch { /* ignore */ }
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      mediaStreamRef.current = null;
+    }
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setIsRecording(false);
     setRecordingSeconds(0);
     setAudioBlob(null);
     setAudioUrl(null);
     setAiAnalysis(null);
+    setMicError(null);
     setTextAlternative('');
   };
 
@@ -153,17 +191,28 @@ export function SpeakingLabPage() {
   // Submit Speaking Attempt
   const handleSubmit = async () => {
     if (!selectedPrompt) return;
+    if (!audioBlob && !textAlternative.trim()) {
+      setMicError('Please record an audio response or type a text response before submitting.');
+      return;
+    }
+    if (audioBlob && audioBlob.size === 0) {
+      setMicError('Recorded audio is empty. Please re-record before submitting.');
+      return;
+    }
+
     setSubmitting(true);
+    setMicError(null);
     setSuccessMessage(null);
 
     try {
       const formData = new FormData();
       if (audioBlob) {
-        formData.append('audio', audioBlob, 'speaking-submission.webm');
+        const ext = extensionForMimeType(audioBlob.type || 'audio/webm');
+        formData.append('audio', audioBlob, `speaking-submission${ext}`);
         formData.append('durationSeconds', String(recordingSeconds));
       }
-      if (textAlternative) {
-        formData.append('transcriptText', textAlternative);
+      if (textAlternative.trim()) {
+        formData.append('transcriptText', textAlternative.trim());
       }
 
       const res: any = await api.upload(`/speaking/prompts/${selectedPrompt.id}/attempts`, formData);
@@ -428,7 +477,7 @@ export function SpeakingLabPage() {
                         {/* Audio playback */}
                         {att.audioUrl && (
                           <div className="my-3">
-                            <audio src={att.audioUrl} controls className="w-full h-9" />
+                            <AudioPlayer src={att.audioUrl} className="w-full h-9" />
                           </div>
                         )}
 

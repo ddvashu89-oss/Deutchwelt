@@ -7,7 +7,9 @@ import { AppError } from './errorHandler.js';
 
 // Ensure upload directories exist
 const uploadDir = env.UPLOAD_DIR;
-const audioDir = path.join(uploadDir, 'audio');
+const audioDir = (process.env.VERCEL || env.GOOGLE_DRIVE_CLIENT_ID)
+  ? path.join(os.tmpdir(), 'deutschwelt-audio-uploads')
+  : path.join(uploadDir, 'audio');
 const videoDir = path.join(uploadDir, 'videos');
 const materialsDir = path.join(uploadDir, 'materials');
 const certificatesDir = path.join(uploadDir, 'certificates');
@@ -25,7 +27,12 @@ const certificatesDir = path.join(uploadDir, 'certificates');
 // Audio storage (Speaking lab & audio recordings)
 const audioStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, audioDir);
+    try {
+      fs.mkdirSync(audioDir, { recursive: true });
+      cb(null, audioDir);
+    } catch (err) {
+      cb(err as Error, audioDir);
+    }
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname) || '.webm';
@@ -34,16 +41,25 @@ const audioStorage = multer.diskStorage({
   }
 });
 
-const allowedAudioMimeTypes = [
+const allowedAudioMimeTypes = new Set([
   'audio/webm',
   'audio/ogg',
   'audio/wav',
+  'audio/x-wav',
   'audio/mpeg',
+  'audio/mp3',
   'audio/mp4',
   'audio/m4a',
   'audio/x-m4a',
-  'video/webm' // Chrome MediaRecorder often labels webm audio as video/webm
-];
+  'audio/aac',
+  'audio/opus',
+  'audio/flac',
+  'audio/3gpp',
+  'video/webm', // Chrome MediaRecorder often labels webm audio as video/webm
+  'video/mp4'
+]);
+
+const allowedAudioExtensions = new Set(['.webm', '.ogg', '.wav', '.mp3', '.mp4', '.m4a', '.aac', '.opus', '.flac', '.3gp']);
 
 export const uploadAudio = multer({
   storage: audioStorage,
@@ -51,10 +67,12 @@ export const uploadAudio = multer({
     fileSize: env.MAX_FILE_SIZE_MB * 1024 * 1024 // 10MB default
   },
   fileFilter: (req, file, cb) => {
-    if (allowedAudioMimeTypes.includes(file.mimetype)) {
+    const baseMime = (file.mimetype || '').split(';')[0].trim().toLowerCase();
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (allowedAudioMimeTypes.has(baseMime) || (baseMime === 'application/octet-stream' && allowedAudioExtensions.has(ext))) {
       cb(null, true);
     } else {
-      cb(new AppError(`Invalid file format (${file.mimetype}). Only audio files (.webm, .ogg, .wav, .mp3) are permitted.`, 400));
+      cb(new AppError(`Invalid file format (${file.mimetype}). Only audio files (.webm, .ogg, .wav, .mp3, .mp4, .m4a) are permitted.`, 400));
     }
   }
 });
@@ -86,7 +104,7 @@ const allowedVideoMimeTypes = [
 export const uploadVideo = multer({
   storage: videoStorage,
   limits: {
-    fileSize: 500 * 1024 * 1024 // 500MB max video file
+    fileSize: 4 * 1024 * 1024 // Keep multipart requests below the hosted function payload limit.
   },
   fileFilter: (req, file, cb) => {
     if (allowedVideoMimeTypes.includes(file.mimetype) || file.mimetype.startsWith('video/')) {
@@ -123,7 +141,7 @@ const disallowedMaterialExtensions = [
 export const uploadMaterial = multer({
   storage: materialStorage,
   limits: {
-    fileSize: 50 * 1024 * 1024 // 50MB max document
+    fileSize: 4 * 1024 * 1024
   },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();

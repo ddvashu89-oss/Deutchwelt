@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
 import { Badge } from '../../components/ui/Badge.js';
@@ -6,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Ca
 import { Modal } from '../../components/ui/Modal.js';
 import { Input } from '../../components/ui/Input.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
+import { AudioPlayer } from '../../components/ui/AudioPlayer.js';
 import {
   PenTool,
   Mic,
@@ -14,31 +16,49 @@ import {
   Clock,
   User,
   MessageSquare,
-  Volume2
+  Volume2,
+  AlertCircle
 } from 'lucide-react';
 
 export function TeacherSubmissionsPage() {
-  const [activeTab, setActiveTab] = useState<'writing' | 'speaking'>('writing');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'writing' | 'speaking'>(requestedTab === 'speaking' ? 'speaking' : 'writing');
   const [writingSubmissions, setWritingSubmissions] = useState<any[]>([]);
   const [speakingAttempts, setSpeakingAttempts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Grading Modal State
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [score, setScore] = useState<number>(85);
   const [feedback, setFeedback] = useState<string>('');
   const [submittingGrade, setSubmittingGrade] = useState(false);
+  const [gradeError, setGradeError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (requestedTab === 'speaking' || requestedTab === 'writing') {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
 
   const fetchSubmissions = async () => {
     try {
       setLoading(true);
+      setErrorMessage(null);
       const res: any = await api.get('/teacher/submissions');
       if (res.success) {
-        setWritingSubmissions(res.writing);
-        setSpeakingAttempts(res.speaking);
+        const writing = res.writing || [];
+        const speaking = res.speaking || [];
+        setWritingSubmissions(writing);
+        setSpeakingAttempts(speaking);
+        if (!requestedTab && writing.length === 0 && speaking.length > 0) {
+          setActiveTab('speaking');
+        }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Error fetching submissions:', e);
+      setErrorMessage(e?.message || 'Could not load student submissions.');
     } finally {
       setLoading(false);
     }
@@ -50,13 +70,15 @@ export function TeacherSubmissionsPage() {
 
   const openGradingModal = (item: any) => {
     setSelectedItem(item);
-    setScore(item.score || 85);
+    setGradeError(null);
+    setScore(item.score ?? 85);
     setFeedback(item.teacherFeedback || 'Sehr gut gearbeitet! Achten Sie auf die Großschreibung der Nomen und die Verbstellung im Nebensatz.');
   };
 
   const submitGrade = async () => {
     if (!selectedItem) return;
     setSubmittingGrade(true);
+    setGradeError(null);
 
     try {
       if (activeTab === 'writing') {
@@ -73,11 +95,17 @@ export function TeacherSubmissionsPage() {
 
       setSelectedItem(null);
       fetchSubmissions();
-    } catch (e) {
+    } catch (e: any) {
       console.error('Error submitting grade:', e);
+      setGradeError(e?.message || 'Failed to save grade. Please try again.');
     } finally {
       setSubmittingGrade(false);
     }
+  };
+
+  const selectTab = (tab: 'writing' | 'speaking') => {
+    setActiveTab(tab);
+    setSearchParams({ tab }, { replace: true });
   };
 
   return (
@@ -97,7 +125,7 @@ export function TeacherSubmissionsPage() {
 
         <div className="flex items-center gap-1.5 bg-gray-200/80 p-1 rounded-xl self-start sm:self-auto">
           <button
-            onClick={() => setActiveTab('writing')}
+            onClick={() => selectTab('writing')}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'writing' ? 'bg-white text-navy shadow-xs' : 'text-gray-600 hover:text-dark'
             }`}
@@ -105,7 +133,7 @@ export function TeacherSubmissionsPage() {
             <PenTool className="w-3.5 h-3.5" /> Writing ({writingSubmissions.length})
           </button>
           <button
-            onClick={() => setActiveTab('speaking')}
+            onClick={() => selectTab('speaking')}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'speaking' ? 'bg-white text-navy shadow-xs' : 'text-gray-600 hover:text-dark'
             }`}
@@ -114,6 +142,13 @@ export function TeacherSubmissionsPage() {
           </button>
         </div>
       </div>
+
+      {errorMessage && (
+        <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
 
       {loading ? (
         <Skeleton className="h-96 w-full rounded-3xl" />
@@ -185,7 +220,9 @@ export function TeacherSubmissionsPage() {
                 {att.audioUrl && (
                   <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center gap-3">
                     <Volume2 className="w-5 h-5 text-germanRed shrink-0" />
-                    <audio src={att.audioUrl} controls className="w-full h-8" />
+                    <div className="flex-1 min-w-0">
+                      <AudioPlayer src={att.audioUrl} className="w-full h-9" />
+                    </div>
                   </div>
                 )}
 
@@ -223,10 +260,17 @@ export function TeacherSubmissionsPage() {
         maxWidth="lg"
       >
         <div className="space-y-4 pt-2">
+          {gradeError && (
+            <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{gradeError}</span>
+            </div>
+          )}
+
           {selectedItem?.audioUrl && (
             <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
               <p className="text-xs font-bold text-navy mb-1.5">Audio Recording Preview:</p>
-              <audio src={selectedItem.audioUrl} controls className="w-full h-8" />
+              <AudioPlayer src={selectedItem.audioUrl} className="w-full h-9" />
             </div>
           )}
 

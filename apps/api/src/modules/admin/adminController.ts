@@ -261,6 +261,7 @@ export async function createStudent(req: Request, res: Response, next: NextFunct
     if (!firstName || !lastName || !email || !password) {
       return next(new AppError('First name, last name, email, and password are required.', 400));
     }
+    if (typeof password !== 'string' || password.length < 12) return next(new AppError('Password must be at least 12 characters.', 400));
     const normalizedEmail = email.toLowerCase().trim();
     const existing = isDatabaseConnected
       ? await prisma.user.findUnique({ where: { email: normalizedEmail } })
@@ -508,9 +509,12 @@ export async function getTeachers(req: Request, res: Response, next: NextFunctio
 export async function createTeacher(req: Request, res: Response, next: NextFunction) {
   try {
     const { firstName, lastName, email, phone, password, bio, qualifications, specialization, batchIds = [] } = req.body;
+    if (!firstName || !lastName || typeof email !== 'string' || !email.trim() || typeof password !== 'string' || password.length < 12) {
+      return next(new AppError('First name, last name, email, and a password of at least 12 characters are required.', 400));
+    }
     const normalizedEmail = email.toLowerCase().trim();
 
-    const passwordHash = await bcrypt.hash(password || 'TeacherDefault2026!', 10);
+    const passwordHash = await bcrypt.hash(password, 10);
 
     if (isDatabaseConnected) {
       const teacher = await prisma.user.create({
@@ -1131,14 +1135,20 @@ export async function getAdminBatches(req: Request, res: Response, next: NextFun
 export async function createAdminBatch(req: Request, res: Response, next: NextFunction) {
   try {
     const { name, level, description, startDate, endDate, maxStudents, teacherProfileId } = req.body;
+    if (typeof name !== 'string' || !name.trim() || !Object.values(GermanLevel).includes(level)) return next(new AppError('Batch name and level are required.', 400));
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return next(new AppError('Choose valid start and end dates.', 400));
+    if (!Number.isInteger(Number(maxStudents)) || Number(maxStudents) < 1 || Number(maxStudents) > 200) return next(new AppError('Maximum students must be between 1 and 200.', 400));
+    if (teacherProfileId) {
+      const teacherExists = isDatabaseConnected
+        ? await prisma.teacherProfile.findUnique({ where: { id: teacherProfileId }, select: { id: true } })
+        : store.teacherProfiles.find(profile => profile.id === teacherProfileId);
+      if (!teacherExists) return next(new AppError('Selected teacher does not exist.', 400));
+    }
     if (isDatabaseConnected) {
-      const batchName = typeof name === 'string' && name.trim() ? name.trim() : 'Neue DeutschWelt Kohorte';
-      const batchLevel = Object.values(GermanLevel).includes(level) ? level : GermanLevel.A1;
-      const start = startDate ? new Date(startDate) : new Date();
-      const end = endDate ? new Date(endDate) : new Date(Date.now() + 60 * 86400000);
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-        return next(new AppError('Invalid batch start or end date.', 400));
-      }
+      const batchName = name.trim();
+      const batchLevel = level;
       const batch = await prisma.teacherBatch.create({
         data: {
           name: batchName,

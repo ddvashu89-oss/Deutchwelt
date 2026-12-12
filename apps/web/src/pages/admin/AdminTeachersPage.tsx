@@ -34,7 +34,7 @@ export function AdminTeachersPage() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('TeacherPass123!');
+  const [password, setPassword] = useState('');
   const [qualifications, setQualifications] = useState('');
   const [specialization, setSpecialization] = useState('');
   const [bio, setBio] = useState('');
@@ -110,7 +110,7 @@ export function AdminTeachersPage() {
         setLastName('');
         setEmail('');
         setPhone('');
-        setPassword('TeacherPass123!');
+        setPassword('');
         setBio('');
         setQualifications('');
         setSpecialization('');
@@ -355,6 +355,8 @@ export function AdminTeachersPage() {
           <Input
             label="Initial Password"
             type="password"
+            minLength={12}
+            placeholder="At least 12 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"Shared lint ok\"",
+    "lint": "tsc --noEmit -p tsconfig.json",
     "test": "node test.js"
   },
   "dependencies": {

@@ -1296,8 +1296,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs5 = __require("fs");
-          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = __require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -14084,11 +14084,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path7) {
-      if (!path7 || typeof path7 !== "string") {
+    function lookup(path10) {
+      if (!path10 || typeof path10 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path7).toLowerCase().substr(1);
+      var extension2 = extname("x." + path10).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -17912,8 +17912,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs5 = __require("fs");
-          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = __require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -18631,8 +18631,8 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs5 = __require("fs");
-          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = __require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -18720,7 +18720,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports, module) {
     module.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path7, keys, options) {
+    function pathToRegexp(path10, keys, options) {
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -18734,8 +18734,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path7 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path7.source)) {
+      if (path10 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path10.source)) {
           if (m[0][0] === "\\") continue;
           keys.push({
             name: m[1] || name++,
@@ -18743,18 +18743,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path7;
+        return path10;
       }
-      if (Array.isArray(path7)) {
-        path7 = path7.map(function(value) {
+      if (Array.isArray(path10)) {
+        path10 = path10.map(function(value) {
           return pathToRegexp(value, keys, options).source;
         });
-        return new RegExp(path7.join("|"), flags);
+        return new RegExp(path10.join("|"), flags);
       }
-      if (typeof path7 !== "string") {
+      if (typeof path10 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path7 = path7.replace(
+      path10 = path10.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -18771,7 +18771,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path7.slice(pos, offset);
+            backtrack += path10.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -18801,7 +18801,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path7)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path10)) {
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
           keys.splice(keysOffset + i, 0, {
@@ -18813,13 +18813,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path7 += strict ? "" : path7[path7.length - 1] === "/" ? "?" : "/?";
+      path10 += strict ? "" : path10[path10.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path7 += "$";
-      } else if (path7[path7.length - 1] !== "/") {
-        path7 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path10 += "$";
+      } else if (path10[path10.length - 1] !== "/") {
+        path10 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path7, flags);
+      return new RegExp("^" + path10, flags);
     }
   }
 });
@@ -18832,19 +18832,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module.exports = Layer;
-    function Layer(path7, options, fn) {
+    function Layer(path10, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path7, options, fn);
+        return new Layer(path10, options, fn);
       }
-      debug("new %o", path7);
+      debug("new %o", path10);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path7, this.keys = [], opts);
-      this.regexp.fast_star = path7 === "*";
-      this.regexp.fast_slash = path7 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path10, this.keys = [], opts);
+      this.regexp.fast_star = path10 === "*";
+      this.regexp.fast_slash = path10 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -18868,20 +18868,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path7) {
+    Layer.prototype.match = function match(path10) {
       var match2;
-      if (path7 != null) {
+      if (path10 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path7) };
-          this.path = path7;
+          this.params = { "0": decode_param(path10) };
+          this.path = path10;
           return true;
         }
-        match2 = this.regexp.exec(path7);
+        match2 = this.regexp.exec(path10);
       }
       if (!match2) {
         this.params = void 0;
@@ -18974,10 +18974,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module.exports = Route;
-    function Route(path7) {
-      this.path = path7;
+    function Route(path10) {
+      this.path = path10;
       this.stack = [];
-      debug("new %o", path7);
+      debug("new %o", path10);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -19189,8 +19189,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path7 = getPathname(req);
-        if (path7 == null) {
+        var path10 = getPathname(req);
+        if (path10 == null) {
           return done(layerError);
         }
         var layer;
@@ -19198,7 +19198,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path7);
+          match = matchLayer(layer, path10);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -19236,18 +19236,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path7);
+            trim_prefix(layer, layerError, layerPath, path10);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path7) {
+      function trim_prefix(layer, layerError, layerPath, path10) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path7.slice(0, layerPath.length)) {
+          if (layerPath !== path10.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path7[layerPath.length];
+          var c = path10[layerPath.length];
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -19325,7 +19325,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path7 = "/";
+      var path10 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -19333,7 +19333,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path7 = fn;
+          path10 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -19345,8 +19345,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path7, fn.name || "<anonymous>");
-        var layer = new Layer(path7, {
+        debug("use %o %s", path10, fn.name || "<anonymous>");
+        var layer = new Layer(path10, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -19356,9 +19356,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path7) {
-      var route2 = new Route(path7);
-      var layer = new Layer(path7, {
+    proto.route = function route(path10) {
+      var route2 = new Route(path10);
+      var layer = new Layer(path10, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -19368,8 +19368,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path7) {
-        var route = this.route(path7);
+      proto[method] = function(path10) {
+        var route = this.route(path10);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -19405,9 +19405,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path7) {
+    function matchLayer(layer, path10) {
       try {
-        return layer.match(path7);
+        return layer.match(path10);
       } catch (err) {
         return err;
       }
@@ -19525,13 +19525,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports, module) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path7 = __require("path");
-    var fs5 = __require("fs");
-    var dirname = path7.dirname;
-    var basename = path7.basename;
-    var extname = path7.extname;
-    var join = path7.join;
-    var resolve = path7.resolve;
+    var path10 = __require("path");
+    var fs6 = __require("fs");
+    var dirname = path10.dirname;
+    var basename = path10.basename;
+    var extname = path10.extname;
+    var join = path10.join;
+    var resolve = path10.resolve;
     module.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -19560,17 +19560,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path8;
+      var path11;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path8; i++) {
+      for (var i = 0; i < roots.length && !path11; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path8 = this.resolve(dir, file);
+        path11 = this.resolve(dir, file);
       }
-      return path8;
+      return path11;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -19578,21 +19578,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path8 = join(dir, file);
-      var stat = tryStat(path8);
+      var path11 = join(dir, file);
+      var stat = tryStat(path11);
       if (stat && stat.isFile()) {
-        return path8;
+        return path11;
       }
-      path8 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path8);
+      path11 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path11);
       if (stat && stat.isFile()) {
-        return path8;
+        return path11;
       }
     };
-    function tryStat(path8) {
-      debug('stat "%s"', path8);
+    function tryStat(path11) {
+      debug('stat "%s"', path11);
       try {
-        return fs5.statSync(path8);
+        return fs6.statSync(path11);
       } catch (e) {
         return void 0;
       }
@@ -20197,8 +20197,8 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs5 = __require("fs");
-          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = __require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -20370,8 +20370,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports, module) {
-    var path7 = __require("path");
-    var fs5 = __require("fs");
+    var path10 = __require("path");
+    var fs6 = __require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -20392,7 +20392,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs5.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs6.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -20400,8 +20400,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path8, fallback) {
-      var ext = path8.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path11, fallback) {
+      var ext = path11.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -20630,33 +20630,33 @@ var require_send = __commonJS({
     var escapeHtml3 = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs5 = __require("fs");
+    var fs6 = __require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path7 = __require("path");
+    var path10 = __require("path");
     var statuses = require_statuses();
     var Stream = __require("stream");
     var util2 = __require("util");
-    var extname = path7.extname;
-    var join = path7.join;
-    var normalize2 = path7.normalize;
-    var resolve = path7.resolve;
-    var sep = path7.sep;
+    var extname = path10.extname;
+    var join = path10.join;
+    var normalize2 = path10.normalize;
+    var resolve = path10.resolve;
+    var sep = path10.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module.exports = send;
     module.exports.mime = mime;
-    function send(req, path8, options) {
-      return new SendStream(req, path8, options);
+    function send(req, path11, options) {
+      return new SendStream(req, path11, options);
     }
-    function SendStream(req, path8, options) {
+    function SendStream(req, path11, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path8;
+      this.path = path11;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -20702,8 +20702,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path8) {
-      this._root = resolve(String(path8));
+    SendStream.prototype.root = function root(path11) {
+      this._root = resolve(String(path11));
       debug("root %s", this._root);
       return this;
     };
@@ -20816,10 +20816,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path8) {
+    SendStream.prototype.redirect = function redirect(path11) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path8);
+        this.emit("directory", res, path11);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -20839,42 +20839,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path8 = decode(this.path);
-      if (path8 === -1) {
+      var path11 = decode(this.path);
+      if (path11 === -1) {
         this.error(400);
         return res;
       }
-      if (~path8.indexOf("\0")) {
+      if (~path11.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path8) {
-          path8 = normalize2("." + sep + path8);
+        if (path11) {
+          path11 = normalize2("." + sep + path11);
         }
-        if (UP_PATH_REGEXP.test(path8)) {
-          debug('malicious path "%s"', path8);
+        if (UP_PATH_REGEXP.test(path11)) {
+          debug('malicious path "%s"', path11);
           this.error(403);
           return res;
         }
-        parts = path8.split(sep);
-        path8 = normalize2(join(root, path8));
+        parts = path11.split(sep);
+        path11 = normalize2(join(root, path11));
       } else {
-        if (UP_PATH_REGEXP.test(path8)) {
-          debug('malicious path "%s"', path8);
+        if (UP_PATH_REGEXP.test(path11)) {
+          debug('malicious path "%s"', path11);
           this.error(403);
           return res;
         }
-        parts = normalize2(path8).split(sep);
-        path8 = resolve(path8);
+        parts = normalize2(path11).split(sep);
+        path11 = resolve(path11);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path8);
+        debug('%s dotfile "%s"', access, path11);
         switch (access) {
           case "allow":
             break;
@@ -20888,13 +20888,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path8);
+        this.sendIndex(path11);
         return res;
       }
-      this.sendFile(path8);
+      this.sendFile(path11);
       return res;
     };
-    SendStream.prototype.send = function send2(path8, stat) {
+    SendStream.prototype.send = function send2(path11, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -20906,9 +20906,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path8);
-      this.setHeader(path8, stat);
-      this.type(path8);
+      debug('pipe "%s"', path11);
+      this.setHeader(path11, stat);
+      this.type(path11);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -20957,28 +20957,28 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path8, opts);
+      this.stream(path11, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path8) {
+    SendStream.prototype.sendFile = function sendFile(path11) {
       var i = 0;
       var self2 = this;
-      debug('stat "%s"', path8);
-      fs5.stat(path8, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path8) && path8[path8.length - 1] !== sep) {
+      debug('stat "%s"', path11);
+      fs6.stat(path11, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path11) && path11[path11.length - 1] !== sep) {
           return next(err);
         }
         if (err) return self2.onStatError(err);
-        if (stat.isDirectory()) return self2.redirect(path8);
-        self2.emit("file", path8, stat);
-        self2.send(path8, stat);
+        if (stat.isDirectory()) return self2.redirect(path11);
+        self2.emit("file", path11, stat);
+        self2.send(path11, stat);
       });
       function next(err) {
         if (self2._extensions.length <= i) {
           return err ? self2.onStatError(err) : self2.error(404);
         }
-        var p = path8 + "." + self2._extensions[i++];
+        var p = path11 + "." + self2._extensions[i++];
         debug('stat "%s"', p);
-        fs5.stat(p, function(err2, stat) {
+        fs6.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -20986,7 +20986,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path8) {
+    SendStream.prototype.sendIndex = function sendIndex(path11) {
       var i = -1;
       var self2 = this;
       function next(err) {
@@ -20994,9 +20994,9 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-        var p = join(path8, self2._index[i]);
+        var p = join(path11, self2._index[i]);
         debug('stat "%s"', p);
-        fs5.stat(p, function(err2, stat) {
+        fs6.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -21005,10 +21005,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path8, options) {
+    SendStream.prototype.stream = function stream(path11, options) {
       var self2 = this;
       var res = this.res;
-      var stream2 = fs5.createReadStream(path8, options);
+      var stream2 = fs6.createReadStream(path11, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -21023,10 +21023,10 @@ var require_send = __commonJS({
         self2.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path8) {
+    SendStream.prototype.type = function type(path11) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path8);
+      var type2 = mime.lookup(path11);
       if (!type2) {
         debug("no content-type");
         return;
@@ -21035,9 +21035,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader(path8, stat) {
+    SendStream.prototype.setHeader = function setHeader(path11, stat) {
       var res = this.res;
-      this.emit("headers", res, path8, stat);
+      this.emit("headers", res, path11, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -21096,9 +21096,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode(path8) {
+    function decode(path11) {
       try {
-        return decodeURIComponent(path8);
+        return decodeURIComponent(path11);
       } catch (err) {
         return -1;
       }
@@ -22023,10 +22023,10 @@ var require_utils2 = __commonJS({
     var querystring = __require("querystring");
     exports.etag = createETagGenerator({ weak: false });
     exports.wetag = createETagGenerator({ weak: true });
-    exports.isAbsolute = function(path7) {
-      if ("/" === path7[0]) return true;
-      if (":" === path7[1] && ("\\" === path7[2] || "/" === path7[2])) return true;
-      if ("\\\\" === path7.substring(0, 2)) return true;
+    exports.isAbsolute = function(path10) {
+      if ("/" === path10[0]) return true;
+      if (":" === path10[1] && ("\\" === path10[2] || "/" === path10[2])) return true;
+      if ("\\\\" === path10.substring(0, 2)) return true;
     };
     exports.flatten = deprecate.function(
       flatten,
@@ -22238,7 +22238,7 @@ var require_application = __commonJS({
     };
     app2.use = function use(fn) {
       var offset = 0;
-      var path7 = "/";
+      var path10 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -22246,7 +22246,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path7 = fn;
+          path10 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -22257,12 +22257,12 @@ var require_application = __commonJS({
       var router19 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router19.use(path7, fn2);
+          return router19.use(path10, fn2);
         }
-        debug(".use app under %s", path7);
-        fn2.mountpath = path7;
+        debug(".use app under %s", path10);
+        fn2.mountpath = path10;
         fn2.parent = this;
-        router19.use(path7, function mounted_app(req, res, next) {
+        router19.use(path10, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22274,9 +22274,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app2.route = function route(path7) {
+    app2.route = function route(path10) {
       this.lazyrouter();
-      return this._router.route(path7);
+      return this._router.route(path10);
     };
     app2.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -22327,7 +22327,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.path = function path7() {
+    app2.path = function path10() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app2.enabled = function enabled(setting) {
@@ -22343,19 +22343,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app2[method] = function(path7) {
+      app2[method] = function(path10) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path7);
+          return this.set(path10);
         }
         this.lazyrouter();
-        var route = this._router.route(path7);
+        var route = this._router.route(path10);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app2.all = function all(path7) {
+    app2.all = function all(path10) {
       this.lazyrouter();
-      var route = this._router.route(path7);
+      var route = this._router.route(path10);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -23114,7 +23114,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP2(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path7() {
+    defineGetter(req, "path", function path10() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -23436,7 +23436,7 @@ var require_response = __commonJS({
     var http = __require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path7 = __require("path");
+    var path10 = __require("path");
     var statuses = require_statuses();
     var merge = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -23445,9 +23445,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path7.extname;
+    var extname = path10.extname;
     var mime = send.mime;
-    var resolve = path7.resolve;
+    var resolve = path10.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module.exports = res;
@@ -23624,26 +23624,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path8, options, callback) {
+    res.sendFile = function sendFile(path11, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path8) {
+      if (!path11) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path8 !== "string") {
+      if (typeof path11 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path8)) {
+      if (!opts.root && !isAbsolute(path11)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path8);
+      var pathname = encodeURI(path11);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -23653,7 +23653,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path8, options, callback) {
+    res.sendfile = function(path11, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -23663,7 +23663,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path8, opts);
+      var file = send(req, path11, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -23676,7 +23676,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path8, filename, options, callback) {
+    res.download = function download(path11, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23693,7 +23693,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path8)
+        "Content-Disposition": contentDisposition(name || path11)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23706,7 +23706,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path8) : path8;
+      var fullPath = !opts.root ? resolve(path11) : path11;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -24007,11 +24007,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path7 = parseUrl(req).pathname;
-        if (path7 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path7 = "";
+        var path10 = parseUrl(req).pathname;
+        if (path10 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path10 = "";
         }
-        var stream = send(req, path7, opts);
+        var stream = send(req, path10, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -24999,8 +24999,8 @@ var require_node5 = __commonJS({
           }
           break;
         case "FILE":
-          var fs5 = __require("fs");
-          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = __require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -25476,8 +25476,8 @@ var require_package = __commonJS({
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports, module) {
-    var fs5 = __require("fs");
-    var path7 = __require("path");
+    var fs6 = __require("fs");
+    var path10 = __require("path");
     var os2 = __require("os");
     var crypto4 = __require("crypto");
     var packageJson = require_package();
@@ -25585,7 +25585,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs5.existsSync(filepath)) {
+            if (fs6.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -25593,15 +25593,15 @@ var require_main = __commonJS({
           possibleVaultPath = options.path.endsWith(".vault") ? options.path : `${options.path}.vault`;
         }
       } else {
-        possibleVaultPath = path7.resolve(process.cwd(), ".env.vault");
+        possibleVaultPath = path10.resolve(process.cwd(), ".env.vault");
       }
-      if (fs5.existsSync(possibleVaultPath)) {
+      if (fs6.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path7.join(os2.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path10.join(os2.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = Boolean(options && options.debug);
@@ -25618,7 +25618,7 @@ var require_main = __commonJS({
       return { parsed };
     }
     function configDotenv(options) {
-      const dotenvPath = path7.resolve(process.cwd(), ".env");
+      const dotenvPath = path10.resolve(process.cwd(), ".env");
       let encoding = "utf8";
       const debug = Boolean(options && options.debug);
       const quiet = options && "quiet" in options ? options.quiet : true;
@@ -25642,13 +25642,13 @@ var require_main = __commonJS({
       }
       let lastError;
       const parsedAll = {};
-      for (const path8 of optionPaths) {
+      for (const path11 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs5.readFileSync(path8, { encoding }));
+          const parsed = DotenvModule.parse(fs6.readFileSync(path11, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
-            _debug(`Failed to load ${path8} ${e.message}`);
+            _debug(`Failed to load ${path11} ${e.message}`);
           }
           lastError = e;
         }
@@ -25663,7 +25663,7 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-            const relative = path7.relative(process.cwd(), filePath);
+            const relative = path10.relative(process.cwd(), filePath);
             shortPaths.push(relative);
           } catch (e) {
             if (debug) {
@@ -26136,19 +26136,19 @@ var require_utils3 = __commonJS({
       if (decode)
         return decode(data, hint);
     }
-    function basename(path7) {
-      if (typeof path7 !== "string")
+    function basename(path10) {
+      if (typeof path10 !== "string")
         return "";
-      for (let i = path7.length - 1; i >= 0; --i) {
-        switch (path7.charCodeAt(i)) {
+      for (let i = path10.length - 1; i >= 0; --i) {
+        switch (path10.charCodeAt(i)) {
           case 47:
           // '/'
           case 92:
-            path7 = path7.slice(i + 1);
-            return path7 === ".." || path7 === "." ? "" : path7;
+            path10 = path10.slice(i + 1);
+            return path10 === ".." || path10 === "." ? "" : path10;
         }
       }
-      return path7 === ".." || path7 === "." ? "" : path7;
+      return path10 === ".." || path10 === "." ? "" : path10;
     }
     var TOKEN = [
       0,
@@ -29950,8 +29950,8 @@ var require_make_middleware = __commonJS({
 // node_modules/mkdirp/index.js
 var require_mkdirp = __commonJS({
   "node_modules/mkdirp/index.js"(exports, module) {
-    var path7 = __require("path");
-    var fs5 = __require("fs");
+    var path10 = __require("path");
+    var fs6 = __require("fs");
     var _0777 = parseInt("0777", 8);
     module.exports = mkdirP.mkdirp = mkdirP.mkdirP = mkdirP;
     function mkdirP(p, opts, f, made) {
@@ -29962,7 +29962,7 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs5;
+      var xfs = opts.fs || fs6;
       if (mode === void 0) {
         mode = _0777;
       }
@@ -29970,7 +29970,7 @@ var require_mkdirp = __commonJS({
       var cb = f || /* istanbul ignore next */
       function() {
       };
-      p = path7.resolve(p);
+      p = path10.resolve(p);
       xfs.mkdir(p, mode, function(er) {
         if (!er) {
           made = made || p;
@@ -29978,8 +29978,8 @@ var require_mkdirp = __commonJS({
         }
         switch (er.code) {
           case "ENOENT":
-            if (path7.dirname(p) === p) return cb(er);
-            mkdirP(path7.dirname(p), opts, function(er2, made2) {
+            if (path10.dirname(p) === p) return cb(er);
+            mkdirP(path10.dirname(p), opts, function(er2, made2) {
               if (er2) cb(er2, made2);
               else mkdirP(p, opts, cb, made2);
             });
@@ -30001,19 +30001,19 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs5;
+      var xfs = opts.fs || fs6;
       if (mode === void 0) {
         mode = _0777;
       }
       if (!made) made = null;
-      p = path7.resolve(p);
+      p = path10.resolve(p);
       try {
         xfs.mkdirSync(p, mode);
         made = made || p;
       } catch (err0) {
         switch (err0.code) {
           case "ENOENT":
-            made = sync(path7.dirname(p), opts, made);
+            made = sync(path10.dirname(p), opts, made);
             sync(p, opts, made);
             break;
           // In the case of any other error, just see if there's a dir
@@ -30038,9 +30038,9 @@ var require_mkdirp = __commonJS({
 // node_modules/multer/storage/disk.js
 var require_disk = __commonJS({
   "node_modules/multer/storage/disk.js"(exports, module) {
-    var fs5 = __require("fs");
+    var fs6 = __require("fs");
     var os2 = __require("os");
-    var path7 = __require("path");
+    var path10 = __require("path");
     var crypto4 = __require("crypto");
     var mkdirp = require_mkdirp();
     function getFilename(req, file, cb) {
@@ -30068,8 +30068,8 @@ var require_disk = __commonJS({
         if (err) return cb(err);
         that.getFilename(req, file, function(err2, filename) {
           if (err2) return cb(err2);
-          var finalPath = path7.join(destination, filename);
-          var outStream = fs5.createWriteStream(finalPath);
+          var finalPath = path10.join(destination, filename);
+          var outStream = fs6.createWriteStream(finalPath);
           file.stream.pipe(outStream);
           outStream.on("error", cb);
           outStream.on("finish", function() {
@@ -30084,11 +30084,11 @@ var require_disk = __commonJS({
       });
     };
     DiskStorage.prototype._removeFile = function _removeFile(req, file, cb) {
-      var path8 = file.path;
+      var path11 = file.path;
       delete file.destination;
       delete file.filename;
       delete file.path;
-      fs5.unlink(path8, cb);
+      fs6.unlink(path11, cb);
     };
     module.exports = function(opts) {
       return new DiskStorage(opts);
@@ -33480,6 +33480,7 @@ var helmet = Object.assign(
 // apps/api/src/app.ts
 var import_cookie_parser = __toESM(require_cookie_parser(), 1);
 var import_morgan = __toESM(require_morgan(), 1);
+import path9 from "path";
 
 // apps/api/src/config/env.ts
 var import_dotenv = __toESM(require_main(), 1);
@@ -34205,8 +34206,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path7, errorMaps, issueData } = params;
-  const fullPath = [...path7, ...issueData.path || []];
+  const { data, path: path10, errorMaps, issueData } = params;
+  const fullPath = [...path10, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -34322,11 +34323,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path7, key) {
+  constructor(parent, value, path10, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path7;
+    this._path = path10;
     this._key = key;
   }
   get path() {
@@ -43289,6 +43290,9 @@ var vocabularyRoutes_default = router5;
 // apps/api/src/modules/speaking/speakingRoutes.ts
 var import_express6 = __toESM(require_express2(), 1);
 
+// apps/api/src/modules/speaking/speakingController.ts
+import path5 from "node:path";
+
 // apps/api/src/services/uploadStorage.ts
 import fs from "node:fs/promises";
 import path3 from "node:path";
@@ -43535,7 +43539,7 @@ async function uploadDriveFile(localPath, originalName, mimeType) {
   const folder = await getSelectedDriveFolder();
   if (!folder) throw new GoogleDriveError("Select the Google Drive storage folder from Admin settings first.", 503);
   const safeName = path2.basename(originalName.replace(/\\/g, "/")).replace(/[\u0000-\u001f]/g, "_");
-  const stat = await import("node:fs/promises").then((fs5) => fs5.stat(localPath));
+  const stat = await import("node:fs/promises").then((fs6) => fs6.stat(localPath));
   const token = await getDriveAccessToken();
   const start = await fetch(`${DRIVE_UPLOAD_API}/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,mimeType,size`, {
     method: "POST",
@@ -43593,7 +43597,11 @@ async function streamDriveFile(fileId, range) {
   const headers = {};
   if (range) headers.Range = range;
   const token = await getDriveAccessToken();
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers } });
+  let response = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers } });
+  if (range && response.status === 416) {
+    await response.body?.cancel().catch(() => void 0);
+    response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const status = response.status === 404 ? 404 : response.status === 403 ? 403 : response.status >= 400 && response.status < 500 ? 400 : 502;
@@ -43625,6 +43633,10 @@ function localUploadUrl(file) {
 }
 async function persistUploadedFile(file) {
   if (!isGoogleDriveConfigured()) {
+    if (env.isProd) {
+      await discardTemporaryUpload(file);
+      throw new AppError("File uploads require the academy Drive connection. Use a public URL or ask an admin to connect Drive.", 503);
+    }
     return {
       fileUrl: localUploadUrl(file),
       driveFileId: null,
@@ -43660,8 +43672,341 @@ async function removeStoredFile(fileUrl) {
   await fs.unlink(filePath).catch(() => void 0);
 }
 
-// apps/api/src/modules/speaking/speakingController.ts
+// apps/api/src/services/speakingAudioStorage.ts
 import fs2 from "node:fs/promises";
+import path4 from "node:path";
+import { randomUUID as randomUUID2 } from "node:crypto";
+var memoryAudioStore = /* @__PURE__ */ new Map();
+var EXT_TO_AUDIO_MIME = {
+  ".webm": "audio/webm",
+  ".ogg": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".wav": "audio/wav",
+  ".mp3": "audio/mpeg",
+  ".mp4": "audio/mp4",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".flac": "audio/flac",
+  ".3gp": "audio/3gpp"
+};
+function normalizeAudioMimeType(mimeType, fileName) {
+  const base = (mimeType || "").split(";")[0].trim().toLowerCase();
+  if (base === "video/webm") return "audio/webm";
+  if (base === "video/mp4") return "audio/mp4";
+  if (base.startsWith("audio/")) return base;
+  const ext = path4.extname(fileName || "").toLowerCase();
+  return EXT_TO_AUDIO_MIME[ext] || "audio/webm";
+}
+function speakingAudioUrl(audioId) {
+  return `/api/v1/speaking/audio/${encodeURIComponent(audioId)}`;
+}
+var tableEnsured = false;
+async function ensureSpeakingAudioTable() {
+  if (tableEnsured) return;
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS \`SpeakingAudioFile\` (
+      \`id\` varchar(191) NOT NULL,
+      \`mimeType\` varchar(191) NOT NULL,
+      \`fileName\` varchar(191) NOT NULL,
+      \`data\` longblob NOT NULL,
+      \`createdAt\` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+      PRIMARY KEY (\`id\`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  tableEnsured = true;
+}
+async function storeLocally(file, normalizedMime) {
+  const audioDir2 = path4.resolve(env.UPLOAD_DIR, "audio");
+  await fs2.mkdir(audioDir2, { recursive: true });
+  const ext = path4.extname(file.originalname || file.filename || "") || ".webm";
+  const targetName = path4.basename(file.filename || `speaking-${Date.now()}${ext}`);
+  const targetPath = path4.join(audioDir2, targetName);
+  if (path4.resolve(file.path) !== targetPath) {
+    try {
+      await fs2.rename(file.path, targetPath);
+    } catch {
+      await fs2.copyFile(file.path, targetPath);
+      await discardTemporaryUpload(file);
+    }
+  }
+  return {
+    fileUrl: `/uploads/audio/${encodeURIComponent(targetName)}`,
+    driveFileId: null,
+    fileName: file.originalname || targetName,
+    mimeType: normalizedMime,
+    sizeBytes: file.size
+  };
+}
+async function storeInDatabaseOrMemory(file, normalizedMime) {
+  let data;
+  try {
+    data = await fs2.readFile(file.path);
+  } finally {
+    await discardTemporaryUpload(file);
+  }
+  const audioId = randomUUID2();
+  const safeFileName = path4.basename(file.originalname || `speaking-${audioId}.webm`).slice(0, 180);
+  if (isDatabaseConnected) {
+    await ensureSpeakingAudioTable();
+    await prisma.$executeRawUnsafe(
+      "INSERT INTO `SpeakingAudioFile` (`id`, `mimeType`, `fileName`, `data`) VALUES (?, ?, ?, ?)",
+      audioId,
+      normalizedMime,
+      safeFileName,
+      data
+    );
+  } else {
+    memoryAudioStore.set(audioId, { data, mimeType: normalizedMime, fileName: safeFileName });
+  }
+  return {
+    fileUrl: speakingAudioUrl(audioId),
+    driveFileId: null,
+    fileName: safeFileName,
+    mimeType: normalizedMime,
+    sizeBytes: data.length
+  };
+}
+async function persistSpeakingAudio(file) {
+  const normalizedMime = normalizeAudioMimeType(file.mimetype, file.originalname);
+  const safeName = file.originalname || "speaking-submission.webm";
+  if (isGoogleDriveConfigured()) {
+    try {
+      const driveFile = await uploadDriveFile(file.path, safeName, normalizedMime);
+      await discardTemporaryUpload(file);
+      return {
+        fileUrl: driveFileUrl(driveFile.driveFileId),
+        driveFileId: driveFile.driveFileId,
+        fileName: driveFile.fileName,
+        mimeType: normalizeAudioMimeType(driveFile.mimeType, driveFile.fileName),
+        sizeBytes: driveFile.sizeBytes
+      };
+    } catch (error) {
+      console.warn("[Speaking Audio] Google Drive upload unavailable, using fallback storage:", error?.message || error);
+    }
+  }
+  if (!process.env.VERCEL) {
+    try {
+      return await storeLocally(file, normalizedMime);
+    } catch (error) {
+      console.warn("[Speaking Audio] Local disk storage failed, falling back to DB/memory:", error?.message || error);
+    }
+  }
+  return storeInDatabaseOrMemory(file, normalizedMime);
+}
+async function loadSpeakingAudio(audioId) {
+  const mem = memoryAudioStore.get(audioId);
+  if (mem) return mem;
+  if (!isDatabaseConnected) return null;
+  try {
+    await ensureSpeakingAudioTable();
+    const rows = await prisma.$queryRawUnsafe(
+      "SELECT `mimeType`, `fileName`, `data` FROM `SpeakingAudioFile` WHERE `id` = ? LIMIT 1",
+      audioId
+    );
+    const row = rows?.[0];
+    if (!row || !row.data) return null;
+    return {
+      mimeType: row.mimeType || "audio/webm",
+      fileName: row.fileName || `speaking-${audioId}.webm`,
+      data: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data)
+    };
+  } catch (error) {
+    console.warn("[Speaking Audio] Failed to load fallback audio from database:", error?.message || error);
+    return null;
+  }
+}
+
+// apps/api/src/services/speakingAccess.ts
+function resolveTeacherProfileIdForUser(user) {
+  if (!user) return "";
+  if (user.teacherProfile?.id) return user.teacherProfile.id;
+  if (user.id === "user-teacher-1") return "profile-teacher-1";
+  if (user.id === "user-teacher-2") return "profile-teacher-2";
+  const found = store.teacherProfiles.find((tp) => tp.userId === user.id);
+  if (found) return found.id;
+  return `profile-${user.id}`;
+}
+async function getTeacherAssignedBatchIds(teacherProfileId2, userId) {
+  if (isDatabaseConnected) {
+    const assignments = await prisma.teacherBatchAssignment.findMany({
+      where: { teacherId: teacherProfileId2 },
+      select: { batchId: true }
+    });
+    return assignments.map((item) => item.batchId);
+  }
+  return store.teacherBatchAssignments.filter((item) => item.teacherId === teacherProfileId2 || item.teacherId === `profile-${userId}`).map((item) => item.batchId);
+}
+async function getTeacherVisibleSpeakingAttempts(user) {
+  if (user.role === UserRole.ADMIN) {
+    if (isDatabaseConnected) {
+      return prisma.speakingAttempt.findMany({
+        include: {
+          user: { select: { id: true, firstName: true, lastName: true, email: true } },
+          prompt: true
+        },
+        orderBy: { submittedAt: "desc" }
+      });
+    }
+    return [...store.speakingAttempts].sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()).map((sa) => ({
+      ...sa,
+      user: store.users.find((u) => u.id === sa.userId),
+      prompt: store.speakingPrompts.find((p) => p.id === sa.promptId)
+    }));
+  }
+  const teacherProfileId2 = resolveTeacherProfileIdForUser(user);
+  const assignedBatchIds2 = await getTeacherAssignedBatchIds(teacherProfileId2, user.id);
+  if (assignedBatchIds2.length === 0) return [];
+  if (isDatabaseConnected) {
+    const [allMemberships, allBatchEnrollments, teacherBatches, allBatchesWithTeachers] = await Promise.all([
+      prisma.batchMembership.findMany({
+        where: { status: "ACTIVE" },
+        select: { userId: true, batchId: true }
+      }),
+      prisma.enrollment.findMany({
+        where: { status: "ACTIVE", batchId: { not: null } },
+        select: { userId: true, batchId: true }
+      }),
+      prisma.teacherBatch.findMany({
+        where: { id: { in: assignedBatchIds2 }, isActive: true },
+        select: { id: true, level: true }
+      }),
+      prisma.teacherBatch.findMany({
+        where: { isActive: true, teachers: { some: {} } },
+        select: { level: true }
+      })
+    ]);
+    const assignedSet2 = new Set(assignedBatchIds2);
+    const assignedStudentIds2 = /* @__PURE__ */ new Set();
+    const anyBatchedStudentIds2 = /* @__PURE__ */ new Set();
+    for (const m of allMemberships) {
+      anyBatchedStudentIds2.add(m.userId);
+      if (assignedSet2.has(m.batchId)) assignedStudentIds2.add(m.userId);
+    }
+    for (const e of allBatchEnrollments) {
+      if (e.batchId) {
+        anyBatchedStudentIds2.add(e.userId);
+        if (assignedSet2.has(e.batchId)) assignedStudentIds2.add(e.userId);
+      }
+    }
+    const teacherLevels2 = new Set(teacherBatches.map((b) => b.level));
+    const allAssignedLevels2 = new Set(allBatchesWithTeachers.map((b) => b.level));
+    const attempts = await prisma.speakingAttempt.findMany({
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true, email: true } },
+        prompt: true
+      },
+      orderBy: { submittedAt: "desc" }
+    });
+    return attempts.filter((att) => {
+      if (assignedStudentIds2.has(att.userId)) return true;
+      if (anyBatchedStudentIds2.has(att.userId)) return false;
+      const promptLevel = att.prompt?.level;
+      if (promptLevel && allAssignedLevels2.has(promptLevel)) {
+        return teacherLevels2.has(promptLevel);
+      }
+      return true;
+    });
+  }
+  const assignedSet = new Set(assignedBatchIds2);
+  const assignedStudentIds = /* @__PURE__ */ new Set();
+  const anyBatchedStudentIds = /* @__PURE__ */ new Set();
+  for (const bm of store.batchMemberships) {
+    if (!bm.status || bm.status === "ACTIVE") {
+      anyBatchedStudentIds.add(bm.userId);
+      if (assignedSet.has(bm.batchId)) assignedStudentIds.add(bm.userId);
+    }
+  }
+  for (const enr of store.enrollments) {
+    if (enr.batchId && (!enr.status || enr.status === "ACTIVE")) {
+      anyBatchedStudentIds.add(enr.userId);
+      if (assignedSet.has(enr.batchId)) assignedStudentIds.add(enr.userId);
+    }
+  }
+  const teacherLevels = new Set(
+    store.batches.filter((b) => assignedSet.has(b.id) && b.isActive !== false).map((b) => b.level)
+  );
+  const assignedBatchIdsWithTeachers = new Set(store.teacherBatchAssignments.map((a) => a.batchId));
+  const allAssignedLevels = new Set(
+    store.batches.filter((b) => assignedBatchIdsWithTeachers.has(b.id) && b.isActive !== false).map((b) => b.level)
+  );
+  return [...store.speakingAttempts].sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()).map((sa) => ({
+    ...sa,
+    user: store.users.find((u) => u.id === sa.userId),
+    prompt: store.speakingPrompts.find((p) => p.id === sa.promptId)
+  })).filter((att) => {
+    if (assignedStudentIds.has(att.userId)) return true;
+    if (anyBatchedStudentIds.has(att.userId)) return false;
+    const promptLevel = att.prompt?.level;
+    if (promptLevel && allAssignedLevels.has(promptLevel)) {
+      return teacherLevels.has(promptLevel);
+    }
+    return true;
+  });
+}
+async function isUserAuthorizedForSpeakingAttempt(user, attempt) {
+  if (user.role === UserRole.ADMIN || attempt.userId === user.id) return true;
+  if (user.role !== UserRole.TEACHER) return false;
+  const teacherProfileId2 = resolveTeacherProfileIdForUser(user);
+  const assignedBatchIds2 = await getTeacherAssignedBatchIds(teacherProfileId2, user.id);
+  if (assignedBatchIds2.length === 0) return false;
+  const assignedSet = new Set(assignedBatchIds2);
+  if (isDatabaseConnected) {
+    const [studentMemberships, studentEnrollments, prompt2, teacherBatches, allBatchesWithTeachers] = await Promise.all([
+      prisma.batchMembership.findMany({
+        where: { userId: attempt.userId, status: "ACTIVE" },
+        select: { batchId: true }
+      }),
+      prisma.enrollment.findMany({
+        where: { userId: attempt.userId, status: "ACTIVE", batchId: { not: null } },
+        select: { batchId: true }
+      }),
+      attempt.prompt?.level ? Promise.resolve(attempt.prompt) : prisma.speakingPrompt.findUnique({ where: { id: attempt.promptId }, select: { level: true } }),
+      prisma.teacherBatch.findMany({
+        where: { id: { in: assignedBatchIds2 }, isActive: true },
+        select: { level: true }
+      }),
+      prisma.teacherBatch.findMany({
+        where: { isActive: true, teachers: { some: {} } },
+        select: { level: true }
+      })
+    ]);
+    const studentBatchIds2 = [
+      ...studentMemberships.map((m) => m.batchId),
+      ...studentEnrollments.map((e) => e.batchId).filter(Boolean)
+    ];
+    if (studentBatchIds2.length > 0) {
+      return studentBatchIds2.some((batchId) => assignedSet.has(batchId));
+    }
+    const teacherLevels2 = new Set(teacherBatches.map((b) => b.level));
+    const allAssignedLevels2 = new Set(allBatchesWithTeachers.map((b) => b.level));
+    if (prompt2?.level && allAssignedLevels2.has(prompt2.level)) {
+      return teacherLevels2.has(prompt2.level);
+    }
+    return true;
+  }
+  const studentBatchIds = [
+    ...store.batchMemberships.filter((item) => item.userId === attempt.userId && (!item.status || item.status === "ACTIVE")).map((item) => item.batchId),
+    ...store.enrollments.filter((item) => item.userId === attempt.userId && item.batchId && (!item.status || item.status === "ACTIVE")).map((item) => item.batchId)
+  ];
+  if (studentBatchIds.length > 0) {
+    return studentBatchIds.some((batchId) => assignedSet.has(batchId));
+  }
+  const prompt = attempt.prompt || store.speakingPrompts.find((p) => p.id === attempt.promptId);
+  const teacherLevels = new Set(
+    store.batches.filter((b) => assignedSet.has(b.id) && b.isActive !== false).map((b) => b.level)
+  );
+  const assignedBatchIdsWithTeachers = new Set(store.teacherBatchAssignments.map((a) => a.batchId));
+  const allAssignedLevels = new Set(
+    store.batches.filter((b) => assignedBatchIdsWithTeachers.has(b.id) && b.isActive !== false).map((b) => b.level)
+  );
+  if (prompt?.level && allAssignedLevels.has(prompt.level)) {
+    return teacherLevels.has(prompt.level);
+  }
+  return true;
+}
+
+// apps/api/src/modules/speaking/speakingController.ts
+import fs3 from "node:fs/promises";
 
 // apps/api/src/services/gemini.ts
 async function generateGeminiText(turns, systemInstruction, jsonResponse = false) {
@@ -43752,13 +44097,19 @@ async function submitSpeakingAttempt(req, res, next) {
     if (!file && !transcriptText) {
       return next(new AppError("Please provide either an audio recording or text response.", 400));
     }
+    if (file && file.size === 0) {
+      await discardTemporaryUpload(file);
+      return next(new AppError("Recorded audio was empty. Please record again.", 400));
+    }
     const prompt = isDatabaseConnected ? await prisma.speakingPrompt.findUnique({ where: { id: promptId } }) : store.speakingPrompts.find((item) => item.id === promptId);
     if (!prompt) {
       await discardTemporaryUpload(file);
       return next(new AppError("Speaking prompt not found.", 404));
     }
-    const storedUpload = file ? await persistUploadedFile(file) : null;
+    const storedUpload = file ? await persistSpeakingAudio(file) : null;
     const audioUrl = storedUpload?.fileUrl || null;
+    const parsedDuration = durationSeconds !== void 0 && durationSeconds !== "" ? parseInt(String(durationSeconds), 10) : null;
+    const safeDuration = parsedDuration !== null && Number.isFinite(parsedDuration) && parsedDuration >= 0 ? parsedDuration : null;
     if (isDatabaseConnected) {
       let attempt;
       try {
@@ -43767,7 +44118,7 @@ async function submitSpeakingAttempt(req, res, next) {
             userId: req.user.id,
             promptId,
             audioUrl,
-            durationSeconds: durationSeconds ? parseInt(durationSeconds, 10) : null,
+            durationSeconds: safeDuration,
             transcriptText: transcriptText || null,
             status: SubmissionStatus.SUBMITTED
           }
@@ -43775,6 +44126,33 @@ async function submitSpeakingAttempt(req, res, next) {
       } catch (error) {
         if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => void 0);
         throw error;
+      }
+      try {
+        const memberships = await prisma.batchMembership.findMany({
+          where: { userId: req.user.id, status: "ACTIVE" },
+          include: {
+            batch: {
+              include: {
+                teachers: { include: { teacher: { select: { userId: true } } } }
+              }
+            }
+          }
+        });
+        const teacherUserIds = Array.from(new Set(
+          memberships.flatMap((m) => (m.batch?.teachers || []).map((t) => t.teacher?.userId).filter((id) => typeof id === "string"))
+        ));
+        if (teacherUserIds.length > 0) {
+          await prisma.notification.createMany({
+            data: teacherUserIds.map((teacherUserId) => ({
+              userId: teacherUserId,
+              title: "Neue Sprech\xFCbung eingereicht / New speaking submission",
+              message: `${req.user.firstName} ${req.user.lastName} submitted audio for "${prompt.title}".`,
+              type: "ASSIGNMENT",
+              linkUrl: "/teacher/submissions?tab=speaking"
+            }))
+          });
+        }
+      } catch {
       }
       return res.status(201).json({
         success: true,
@@ -43787,7 +44165,7 @@ async function submitSpeakingAttempt(req, res, next) {
         userId: req.user.id,
         promptId,
         audioUrl,
-        durationSeconds: durationSeconds ? parseInt(durationSeconds, 10) : null,
+        durationSeconds: safeDuration,
         transcriptText: transcriptText || null,
         status: SubmissionStatus.SUBMITTED,
         submittedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -43830,7 +44208,7 @@ async function analyzeSpeakingAudio(req, res, next) {
   try {
     const { promptId, durationSeconds, transcriptText } = req.body;
     const file = req.file;
-    if (file?.path) await fs2.unlink(file.path).catch(() => void 0);
+    if (file?.path) await fs3.unlink(file.path).catch(() => void 0);
     if (!req.user) return next(new AppError("Unauthorized", 401));
     if (!env.GEMINI_API_KEY) return next(new AppError("AI speaking feedback is not configured yet. You can still submit your response to your teacher.", 503, "AI_NOT_CONFIGURED"));
     const transcript = typeof transcriptText === "string" ? transcriptText.trim().slice(0, 1200) : "";
@@ -43867,21 +44245,68 @@ Learner transcript: ${transcript}` }], "You are a patient German tutor. You cann
     next(error);
   }
 }
+async function streamSpeakingAudio(req, res, next) {
+  try {
+    if (!req.user) return next(new AppError("Authentication required.", 401));
+    const { audioId } = req.params;
+    if (!audioId || audioId.length > 200 || /[^a-zA-Z0-9_-]/.test(audioId)) {
+      return next(new AppError("Audio file not found.", 404));
+    }
+    const url = speakingAudioUrl(audioId);
+    const attempt = isDatabaseConnected ? await prisma.speakingAttempt.findFirst({ where: { audioUrl: url }, include: { prompt: { select: { level: true } } } }) : store.speakingAttempts.find((item) => item.audioUrl === url);
+    if (!attempt) {
+      return next(new AppError("Audio file not found.", 404));
+    }
+    const allowed = req.user.role === UserRole.ADMIN || await isUserAuthorizedForSpeakingAttempt(req.user, attempt);
+    if (!allowed) {
+      return next(new AppError("You do not have permission to play this audio.", 403));
+    }
+    const stored = await loadSpeakingAudio(audioId);
+    if (!stored) {
+      return next(new AppError("Audio file is unavailable.", 404));
+    }
+    const total = stored.data.length;
+    const filename = path5.basename(stored.fileName || `speaking-${attempt.id}.webm`).replace(/[\r\n"\\]/g, "_");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Content-Type", stored.mimeType || "audio/webm");
+    res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(filename)}`);
+    const rangeHeader = req.headers.range;
+    if (rangeHeader && typeof rangeHeader === "string" && rangeHeader.startsWith("bytes=")) {
+      const [startStr, endStr] = rangeHeader.replace(/^bytes=/, "").split("-");
+      const start = startStr ? parseInt(startStr, 10) : 0;
+      const end = endStr ? Math.min(parseInt(endStr, 10), total - 1) : total - 1;
+      if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && end < total) {
+        const chunk = stored.data.subarray(start, end + 1);
+        res.status(206);
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${total}`);
+        res.setHeader("Content-Length", String(chunk.length));
+        return res.end(chunk);
+      }
+    }
+    res.status(200);
+    res.setHeader("Content-Length", String(total));
+    return res.end(stored.data);
+  } catch (error) {
+    next(error);
+  }
+}
 
 // apps/api/src/middleware/upload.ts
 var import_multer = __toESM(require_multer(), 1);
-import path4 from "path";
-import fs3 from "fs";
+import path6 from "path";
+import fs4 from "fs";
 import os from "node:os";
 var uploadDir = env.UPLOAD_DIR;
-var audioDir = path4.join(uploadDir, "audio");
-var videoDir = path4.join(uploadDir, "videos");
-var materialsDir = path4.join(uploadDir, "materials");
-var certificatesDir = path4.join(uploadDir, "certificates");
+var audioDir = process.env.VERCEL || env.GOOGLE_DRIVE_CLIENT_ID ? path6.join(os.tmpdir(), "deutschwelt-audio-uploads") : path6.join(uploadDir, "audio");
+var videoDir = path6.join(uploadDir, "videos");
+var materialsDir = path6.join(uploadDir, "materials");
+var certificatesDir = path6.join(uploadDir, "certificates");
 [audioDir, videoDir, materialsDir, certificatesDir].forEach((dir) => {
   try {
-    if (!fs3.existsSync(dir)) {
-      fs3.mkdirSync(dir, { recursive: true });
+    if (!fs4.existsSync(dir)) {
+      fs4.mkdirSync(dir, { recursive: true });
     }
   } catch (e) {
     console.warn(`[Upload Directory Warning] Could not create directory ${dir}:`, e);
@@ -43889,25 +44314,38 @@ var certificatesDir = path4.join(uploadDir, "certificates");
 });
 var audioStorage = import_multer.default.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, audioDir);
+    try {
+      fs4.mkdirSync(audioDir, { recursive: true });
+      cb(null, audioDir);
+    } catch (err) {
+      cb(err, audioDir);
+    }
   },
   filename: (req, file, cb) => {
-    const ext = path4.extname(file.originalname) || ".webm";
+    const ext = path6.extname(file.originalname) || ".webm";
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     cb(null, `speaking-${uniqueSuffix}${ext}`);
   }
 });
-var allowedAudioMimeTypes = [
+var allowedAudioMimeTypes = /* @__PURE__ */ new Set([
   "audio/webm",
   "audio/ogg",
   "audio/wav",
+  "audio/x-wav",
   "audio/mpeg",
+  "audio/mp3",
   "audio/mp4",
   "audio/m4a",
   "audio/x-m4a",
-  "video/webm"
+  "audio/aac",
+  "audio/opus",
+  "audio/flac",
+  "audio/3gpp",
+  "video/webm",
   // Chrome MediaRecorder often labels webm audio as video/webm
-];
+  "video/mp4"
+]);
+var allowedAudioExtensions = /* @__PURE__ */ new Set([".webm", ".ogg", ".wav", ".mp3", ".mp4", ".m4a", ".aac", ".opus", ".flac", ".3gp"]);
 var uploadAudio = (0, import_multer.default)({
   storage: audioStorage,
   limits: {
@@ -43915,10 +44353,12 @@ var uploadAudio = (0, import_multer.default)({
     // 10MB default
   },
   fileFilter: (req, file, cb) => {
-    if (allowedAudioMimeTypes.includes(file.mimetype)) {
+    const baseMime = (file.mimetype || "").split(";")[0].trim().toLowerCase();
+    const ext = path6.extname(file.originalname || "").toLowerCase();
+    if (allowedAudioMimeTypes.has(baseMime) || baseMime === "application/octet-stream" && allowedAudioExtensions.has(ext)) {
       cb(null, true);
     } else {
-      cb(new AppError(`Invalid file format (${file.mimetype}). Only audio files (.webm, .ogg, .wav, .mp3) are permitted.`, 400));
+      cb(new AppError(`Invalid file format (${file.mimetype}). Only audio files (.webm, .ogg, .wav, .mp3, .mp4, .m4a) are permitted.`, 400));
     }
   }
 });
@@ -43927,8 +44367,8 @@ var videoStorage = import_multer.default.diskStorage({
     cb(null, videoDir);
   },
   filename: (req, file, cb) => {
-    const ext = path4.extname(file.originalname) || ".mp4";
-    const safeBase = path4.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "_").substring(0, 40);
+    const ext = path6.extname(file.originalname) || ".mp4";
+    const safeBase = path6.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "_").substring(0, 40);
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     cb(null, `video-${safeBase}-${uniqueSuffix}${ext}`);
   }
@@ -43946,8 +44386,8 @@ var allowedVideoMimeTypes = [
 var uploadVideo = (0, import_multer.default)({
   storage: videoStorage,
   limits: {
-    fileSize: 500 * 1024 * 1024
-    // 500MB max video file
+    fileSize: 4 * 1024 * 1024
+    // Keep multipart requests below the hosted function payload limit.
   },
   fileFilter: (req, file, cb) => {
     if (allowedVideoMimeTypes.includes(file.mimetype) || file.mimetype.startsWith("video/")) {
@@ -43962,8 +44402,8 @@ var materialStorage = import_multer.default.diskStorage({
     cb(null, materialsDir);
   },
   filename: (req, file, cb) => {
-    const ext = path4.extname(file.originalname) || ".pdf";
-    const safeBase = path4.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "_").substring(0, 40);
+    const ext = path6.extname(file.originalname) || ".pdf";
+    const safeBase = path6.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "_").substring(0, 40);
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     cb(null, `doc-${safeBase}-${uniqueSuffix}${ext}`);
   }
@@ -44009,11 +44449,10 @@ var disallowedMaterialExtensions = [
 var uploadMaterial = (0, import_multer.default)({
   storage: materialStorage,
   limits: {
-    fileSize: 50 * 1024 * 1024
-    // 50MB max document
+    fileSize: 4 * 1024 * 1024
   },
   fileFilter: (req, file, cb) => {
-    const ext = path4.extname(file.originalname).toLowerCase();
+    const ext = path6.extname(file.originalname).toLowerCase();
     if (disallowedMaterialExtensions.includes(ext)) {
       return cb(new AppError(`File type blocked for security (${ext}). Executables and scripts are strictly prohibited.`, 400));
     }
@@ -44026,16 +44465,16 @@ var uploadMaterial = (0, import_multer.default)({
     cb(new AppError(`File format (${ext || file.mimetype}) is not permitted. Please upload a PDF, Word, PowerPoint, Excel, or Text document.`, 400));
   }
 });
-var applicationTempDir = path4.join(os.tmpdir(), "deutschwelt-teacher-applications");
+var applicationTempDir = path6.join(os.tmpdir(), "deutschwelt-teacher-applications");
 try {
-  fs3.mkdirSync(applicationTempDir, { recursive: true });
+  fs4.mkdirSync(applicationTempDir, { recursive: true });
 } catch (error) {
   console.warn("[Application Upload] Could not prepare temporary directory:", error);
 }
 var applicationStorage = import_multer.default.diskStorage({
   destination: (_req, _file, cb) => cb(null, applicationTempDir),
   filename: (_req, file, cb) => {
-    const ext = path4.extname(file.originalname).toLowerCase();
+    const ext = path6.extname(file.originalname).toLowerCase();
     cb(null, `application-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
   }
 });
@@ -44044,7 +44483,7 @@ var uploadApplicationDocuments = (0, import_multer.default)({
   storage: applicationStorage,
   limits: { fileSize: 5 * 1024 * 1024, files: 4 },
   fileFilter: (_req, file, cb) => {
-    const ext = path4.extname(file.originalname).toLowerCase();
+    const ext = path6.extname(file.originalname).toLowerCase();
     const allowedMime = file.mimetype === "application/pdf" || file.mimetype === "application/msword" || file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || file.mimetype === "application/vnd.oasis.opendocument.text" || ["image/jpeg", "image/png"].includes(file.mimetype);
     if (applicationExtensions.has(ext) && allowedMime) return cb(null, true);
     cb(new AppError("Upload a PDF, Word document, ODT, JPG, or PNG file.", 400));
@@ -44057,6 +44496,7 @@ router6.get("/prompts", getSpeakingPrompts);
 router6.get("/prompts/:promptId", getSpeakingPromptById);
 router6.post("/prompts/:promptId/attempts", requireAuth, uploadAudio.single("audio"), submitSpeakingAttempt);
 router6.post("/analyze", requireAuth, authRateLimiter, uploadAudio.single("audio"), analyzeSpeakingAudio);
+router6.get("/audio/:audioId", requireAuth, streamSpeakingAudio);
 router6.get("/my-attempts", requireAuth, getUserSpeakingAttempts);
 var speakingRoutes_default = router6;
 
@@ -44064,11 +44504,34 @@ var speakingRoutes_default = router6;
 var import_express7 = __toESM(require_express2(), 1);
 
 // apps/api/src/modules/assignments/assignmentController.ts
+async function getAssignmentAccess(userId) {
+  if (isDatabaseConnected) {
+    const memberships2 = await prisma.batchMembership.findMany({
+      where: { userId, status: "ACTIVE", batch: { isActive: true } },
+      include: { batch: { include: { teachers: { select: { teacherId: true } } } } }
+    });
+    return {
+      batchIds: new Set(memberships2.map((membership) => membership.batchId)),
+      legacyScopes: new Set(memberships2.flatMap((membership) => membership.batch.teachers.map((teacher) => `${teacher.teacherId}:${membership.batch.level}`)))
+    };
+  }
+  const memberships = store.batchMemberships.filter((membership) => membership.userId === userId && (!membership.status || membership.status === "ACTIVE"));
+  const batches = memberships.map((membership) => store.batches.find((batch) => batch.id === membership.batchId)).filter((batch) => batch?.isActive);
+  return {
+    batchIds: new Set(batches.map((batch) => batch.id)),
+    legacyScopes: new Set(batches.flatMap((batch) => store.teacherBatchAssignments.filter((teacher) => teacher.batchId === batch.id).map((teacher) => `${teacher.teacherId}:${batch.level}`)))
+  };
+}
+function canAccessAssignment(assignment, access) {
+  if (assignment.status && assignment.status !== "PUBLISHED") return false;
+  return assignment.batchId ? access.batchIds.has(assignment.batchId) : access.legacyScopes.has(`${assignment.teacherId}:${assignment.level}`);
+}
 async function getAssignments(req, res, next) {
   try {
     if (!req.user) {
       return next(new AppError("Unauthorized", 401));
     }
+    const access = await getAssignmentAccess(req.user.id);
     if (isDatabaseConnected) {
       const assignments = await prisma.assignment.findMany({
         orderBy: { dueDate: "asc" },
@@ -44078,13 +44541,13 @@ async function getAssignments(req, res, next) {
           }
         }
       });
-      const formatted = assignments.map((a) => ({
+      const formatted = assignments.filter((assignment) => canAccessAssignment(assignment, access)).map((a) => ({
         ...a,
         submission: a.submissions[0] || null
       }));
       return res.json({ success: true, assignments: formatted });
     } else {
-      const formatted = store.assignments.map((a) => {
+      const formatted = store.assignments.filter((a) => canAccessAssignment(a, access)).map((a) => {
         const sub = store.submissions.find((s) => s.assignmentId === a.id && s.userId === req.user?.id);
         return { ...a, submission: sub || null };
       });
@@ -44097,6 +44560,7 @@ async function getAssignments(req, res, next) {
 async function getAssignmentById(req, res, next) {
   try {
     const { assignmentId } = req.params;
+    const access = await getAssignmentAccess(req.user.id);
     if (isDatabaseConnected) {
       const assignment = await prisma.assignment.findUnique({
         where: { id: assignmentId },
@@ -44113,7 +44577,7 @@ async function getAssignmentById(req, res, next) {
           } : void 0
         }
       });
-      if (!assignment) {
+      if (!assignment || !canAccessAssignment(assignment, access)) {
         return next(new AppError("Assignment not found.", 404));
       }
       return res.json({
@@ -44125,7 +44589,7 @@ async function getAssignmentById(req, res, next) {
       });
     } else {
       const assignment = store.assignments.find((a) => a.id === assignmentId);
-      if (!assignment) {
+      if (!assignment || !canAccessAssignment(assignment, access)) {
         return next(new AppError("Assignment not found.", 404));
       }
       const submission = req.user ? store.submissions.find((s) => s.assignmentId === assignment.id && s.userId === req.user?.id) : null;
@@ -44142,11 +44606,19 @@ async function submitAssignment(req, res, next) {
     }
     const { assignmentId } = req.params;
     const { content, isDraft = false } = req.body;
+    if (typeof content !== "string" || !isDraft && !content.trim()) {
+      return next(new AppError("Write a response before submitting.", 400));
+    }
     const status = isDraft ? SubmissionStatus.DRAFT : SubmissionStatus.SUBMITTED;
+    const access = await getAssignmentAccess(req.user.id);
     if (isDatabaseConnected) {
+      const assignment = await prisma.assignment.findUnique({ where: { id: assignmentId } });
+      if (!assignment || !canAccessAssignment(assignment, access)) return next(new AppError("Assignment not found.", 404));
+      if (new Date(assignment.dueDate).getTime() < Date.now()) return next(new AppError("This assignment deadline has passed.", 409));
       const existing = await prisma.assignmentSubmission.findFirst({
         where: { assignmentId, userId: req.user.id }
       });
+      if (existing && existing.status !== SubmissionStatus.DRAFT) return next(new AppError("This assignment has already been submitted.", 409));
       let submission;
       if (existing) {
         submission = await prisma.assignmentSubmission.update({
@@ -44174,7 +44646,11 @@ async function submitAssignment(req, res, next) {
         submission
       });
     } else {
+      const assignment = store.assignments.find((item) => item.id === assignmentId);
+      if (!assignment || !canAccessAssignment(assignment, access)) return next(new AppError("Assignment not found.", 404));
+      if (new Date(assignment.dueDate).getTime() < Date.now()) return next(new AppError("This assignment deadline has passed.", 409));
       let submission = store.submissions.find((s) => s.assignmentId === assignmentId && s.userId === req.user?.id);
+      if (submission && submission.status !== SubmissionStatus.DRAFT) return next(new AppError("This assignment has already been submitted.", 409));
       if (submission) {
         submission.content = content;
         submission.status = status;
@@ -44204,9 +44680,10 @@ async function submitAssignment(req, res, next) {
 
 // apps/api/src/modules/assignments/assignmentRoutes.ts
 var router7 = (0, import_express7.Router)();
-router7.get("/", requireAuth, getAssignments);
-router7.get("/:assignmentId", requireAuth, getAssignmentById);
-router7.post("/:assignmentId/submissions", requireAuth, submitAssignment);
+router7.use(requireAuth, requireRole(UserRole.STUDENT));
+router7.get("/", getAssignments);
+router7.get("/:assignmentId", getAssignmentById);
+router7.post("/:assignmentId/submissions", submitAssignment);
 var assignmentRoutes_default = router7;
 
 // apps/api/src/modules/student/studentRoutes.ts
@@ -44515,7 +44992,7 @@ async function getStudentBatchMaterials(req, res, next) {
           title: asset.title,
           category: asset.category || "WORKSHEET",
           description: asset.description || "",
-          fileUrl: driveFileUrl(asset.driveFileId),
+          fileUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ""),
           fileType: asset.fileName.split(".").pop()?.toUpperCase() || "FILE",
           fileSize: `${(Number(asset.sizeBytes) / (1024 * 1024)).toFixed(1)} MB`,
           level: asset.level,
@@ -44590,7 +45067,7 @@ async function getStudentBatchLectures(req, res, next) {
           title: asset.title,
           description: asset.description || "",
           level: asset.level,
-          videoUrl: driveFileUrl(asset.driveFileId),
+          videoUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ""),
           durationMinutes: asset.durationMinutes || 45,
           scheduledFor: asset.scheduledFor || asset.createdAt,
           isLive: asset.isLive,
@@ -44969,33 +45446,48 @@ async function requestRegistrationApproval(req, res, next) {
   try {
     if (!req.user) return next(new AppError("Authentication required.", 401));
     const now = /* @__PURE__ */ new Date();
+    const suppliedDetails = Object.keys(req.body || {}).length > 0;
+    const parsed = suppliedDetails ? studentOnboardingSchema.safeParse(req.body) : null;
+    if (parsed && !parsed.success) return next(new AppError("Complete your registration details before submitting for approval.", 400, "ONBOARDING_INCOMPLETE"));
+    const details = parsed?.success ? parsed.data : null;
     if (isDatabaseConnected) {
       const profile2 = await prisma.studentProfile.findUnique({ where: { userId: req.user.id } });
       if (!profile2) return next(new AppError("Student registration profile was not found.", 404));
-      if (!profile2.learningGoal?.trim()) return next(new AppError("Complete your learning goal before submitting for approval.", 400, "ONBOARDING_INCOMPLETE"));
       if (profile2.registrationStatus === StudentRegistrationStatus.PENDING_APPROVAL) {
         return res.json({ success: true, profile: profile2, alreadyPending: true });
       }
       if (profile2.registrationStatus === StudentRegistrationStatus.APPROVED) {
         return next(new AppError("This student registration has already been approved.", 409));
       }
-      const updated = await prisma.studentProfile.update({
-        where: { userId: req.user.id },
-        data: {
-          registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
-          registrationRequestedAt: now,
-          registrationReviewedAt: null,
-          registrationReviewedById: null,
-          registrationReviewNote: null
-        }
+      if (!(details?.learningGoal || profile2.learningGoal)?.trim()) return next(new AppError("Complete your learning goal before submitting for approval.", 400, "ONBOARDING_INCOMPLETE"));
+      const updated = await prisma.$transaction(async (transaction) => {
+        if (details?.phone !== void 0) await transaction.user.update({ where: { id: req.user.id }, data: { phone: details.phone || null } });
+        return transaction.studentProfile.update({
+          where: { userId: req.user.id },
+          data: {
+            ...details ? { currentLevel: details.currentLevel, learningGoal: details.learningGoal, preferredLanguage: details.preferredLanguage } : {},
+            registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
+            registrationRequestedAt: now,
+            registrationReviewedAt: null,
+            registrationReviewedById: null,
+            registrationReviewNote: null
+          }
+        });
       });
       return res.json({ success: true, profile: updated, message: "Your registration is with the academy admin for review." });
     }
     const profile = currentProfile(req.user.id);
     if (!profile) return next(new AppError("Student registration profile was not found.", 404));
-    if (!profile.learningGoal?.trim()) return next(new AppError("Complete your learning goal before submitting for approval.", 400, "ONBOARDING_INCOMPLETE"));
     if (profile.registrationStatus === StudentRegistrationStatus.PENDING_APPROVAL) return res.json({ success: true, profile, alreadyPending: true });
     if (profile.registrationStatus === StudentRegistrationStatus.APPROVED) return next(new AppError("This student registration has already been approved.", 409));
+    if (!(details?.learningGoal || profile.learningGoal)?.trim()) return next(new AppError("Complete your learning goal before submitting for approval.", 400, "ONBOARDING_INCOMPLETE"));
+    if (details) {
+      Object.assign(profile, { currentLevel: details.currentLevel, learningGoal: details.learningGoal, preferredLanguage: details.preferredLanguage });
+      if (details.phone !== void 0) {
+        const user = store.users.find((item) => item.id === req.user.id);
+        if (user) user.phone = details.phone || null;
+      }
+    }
     Object.assign(profile, {
       registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
       registrationRequestedAt: now.toISOString(),
@@ -45035,25 +45527,12 @@ var studentRoutes_default = router8;
 var import_express9 = __toESM(require_express2(), 1);
 
 // apps/api/src/modules/teacher/teacherController.ts
-import path5 from "path";
+import path7 from "path";
 function resolveTeacherProfileId(req) {
-  if (req.user?.teacherProfile?.id) return req.user.teacherProfile.id;
-  if (req.user?.id === "user-teacher-1") return "profile-teacher-1";
-  if (req.user?.id === "user-teacher-2") return "profile-teacher-2";
-  const found = store.teacherProfiles.find((tp) => tp.userId === req.user?.id);
-  if (found) return found.id;
-  return `profile-${req.user?.id}`;
+  return resolveTeacherProfileIdForUser(req.user);
 }
 async function getAssignedBatchIds(teacherProfileId2, userId) {
-  if (isDatabaseConnected) {
-    const assignments = await prisma.teacherBatchAssignment.findMany({
-      where: { teacherId: teacherProfileId2 },
-      select: { batchId: true }
-    });
-    return assignments.map((a) => a.batchId);
-  } else {
-    return store.teacherBatchAssignments.filter((tba) => tba.teacherId === teacherProfileId2 || tba.teacherId === `profile-${userId}`).map((tba) => tba.batchId);
-  }
+  return getTeacherAssignedBatchIds(teacherProfileId2, userId);
 }
 function formatDriveAssetSize(sizeBytes) {
   return `${(Number(sizeBytes) / (1024 * 1024)).toFixed(1)} MB`;
@@ -45066,10 +45545,10 @@ function driveAssetToLecture(asset) {
     title: asset.title,
     description: asset.description || "",
     level: asset.level,
-    videoUrl: driveFileUrl(asset.driveFileId),
+    videoUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ""),
     durationMinutes: asset.durationMinutes || 45,
     scheduledFor: asset.scheduledFor || asset.createdAt,
-    isLive: false,
+    isLive: asset.isLive,
     meetingUrl: asset.meetingUrl || "",
     fileSize: formatDriveAssetSize(asset.sizeBytes),
     originalFilename: asset.fileName,
@@ -45079,6 +45558,7 @@ function driveAssetToLecture(asset) {
   };
 }
 function driveAssetToMaterial(asset) {
+  const legacyLocalUpload = asset.externalUrl?.startsWith("/uploads/");
   return {
     id: asset.id,
     teacherId: asset.teacherProfileId,
@@ -45086,8 +45566,9 @@ function driveAssetToMaterial(asset) {
     title: asset.title,
     category: asset.category || "WORKSHEET",
     description: asset.description || "",
-    fileUrl: driveFileUrl(asset.driveFileId),
-    fileType: path5.extname(asset.fileName).replace(".", "").toUpperCase() || "FILE",
+    fileUrl: legacyLocalUpload ? "" : asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ""),
+    fileUnavailable: Boolean(legacyLocalUpload),
+    fileType: path7.extname(asset.fileName).replace(".", "").toUpperCase() || "FILE",
     fileSize: formatDriveAssetSize(asset.sizeBytes),
     level: asset.level,
     createdAt: asset.createdAt,
@@ -45111,10 +45592,10 @@ async function getTeacherDashboard(req, res, next) {
       const studentUserIds = Array.from(
         new Set(batches.flatMap((b) => b.memberships.map((m) => m.userId)))
       );
-      const [pendingSubmissions, pendingSpeaking, evaluatedSubmissions] = await Promise.all([
+      const [pendingSubmissions, visibleSpeaking, evaluatedSubmissions] = await Promise.all([
         prisma.assignmentSubmission.findMany({
           where: {
-            userId: { in: studentUserIds },
+            ...req.user.role === UserRole.ADMIN ? {} : { userId: { in: studentUserIds } },
             status: SubmissionStatus.SUBMITTED
           },
           include: {
@@ -45122,24 +45603,16 @@ async function getTeacherDashboard(req, res, next) {
             assignment: { select: { id: true, title: true, maxPoints: true } }
           }
         }),
-        prisma.speakingAttempt.findMany({
-          where: {
-            userId: { in: studentUserIds },
-            status: SubmissionStatus.SUBMITTED
-          },
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true } },
-            prompt: { select: { id: true, title: true, level: true } }
-          }
-        }),
+        getTeacherVisibleSpeakingAttempts(req.user),
         prisma.assignmentSubmission.findMany({
           where: {
-            userId: { in: studentUserIds },
+            ...req.user.role === UserRole.ADMIN ? {} : { userId: { in: studentUserIds } },
             status: SubmissionStatus.GRADED
           },
           select: { score: true }
         })
       ]);
+      const pendingSpeaking = visibleSpeaking.filter((s) => s.status === SubmissionStatus.SUBMITTED);
       const upcomingClasses = await prisma.liveClass.findMany({
         where: { teacherProfileId: teacherProfileId2, startsAt: { gte: /* @__PURE__ */ new Date() } },
         orderBy: { startsAt: "asc" },
@@ -45179,11 +45652,10 @@ async function getTeacherDashboard(req, res, next) {
       const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId) && (!bm.status || bm.status === "ACTIVE"));
       const studentUserIds = Array.from(new Set(myMemberships.map((bm) => bm.userId)));
       const pendingWriting = store.submissions.filter(
-        (s) => studentUserIds.includes(s.userId) && s.status === SubmissionStatus.SUBMITTED
+        (s) => (req.user?.role === UserRole.ADMIN || studentUserIds.includes(s.userId)) && s.status === SubmissionStatus.SUBMITTED
       );
-      const pendingSpeaking = store.speakingAttempts.filter(
-        (sa) => studentUserIds.includes(sa.userId) && sa.status === SubmissionStatus.SUBMITTED
-      );
+      const visibleSpeaking = await getTeacherVisibleSpeakingAttempts(req.user);
+      const pendingSpeaking = visibleSpeaking.filter((sa) => sa.status === SubmissionStatus.SUBMITTED);
       return res.json({
         success: true,
         stats: {
@@ -45204,7 +45676,14 @@ async function getTeacherDashboard(req, res, next) {
                 submittedAt: s.submittedAt,
                 type: "WRITING"
               };
-            })
+            }),
+            ...pendingSpeaking.map((s) => ({
+              id: s.id,
+              studentName: s.user ? `${s.user.firstName} ${s.user.lastName}` : "Student",
+              assignmentTitle: s.prompt ? s.prompt.title : "Speaking Prompt",
+              submittedAt: s.submittedAt,
+              type: "SPEAKING"
+            }))
           ]
         }
       });
@@ -45312,44 +45791,37 @@ async function getTeacherSubmissions(req, res, next) {
   try {
     const teacherProfileId2 = resolveTeacherProfileId(req);
     const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
+    const isAdmin = req.user?.role === UserRole.ADMIN;
     if (isDatabaseConnected) {
-      const myMemberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds2 }, status: "ACTIVE" },
-        select: { userId: true }
-      });
-      const studentUserIds = myMemberships.map((m) => m.userId);
+      let studentUserIds = [];
+      if (!isAdmin) {
+        const myMemberships = await prisma.batchMembership.findMany({
+          where: { batchId: { in: assignedBatchIds2 }, status: "ACTIVE" },
+          select: { userId: true }
+        });
+        studentUserIds = myMemberships.map((m) => m.userId);
+      }
       const [writing, speaking] = await Promise.all([
         prisma.assignmentSubmission.findMany({
-          where: { userId: { in: studentUserIds } },
+          where: isAdmin ? {} : { userId: { in: studentUserIds } },
           include: {
             user: { select: { id: true, firstName: true, lastName: true, email: true } },
             assignment: true
           },
           orderBy: { submittedAt: "desc" }
         }),
-        prisma.speakingAttempt.findMany({
-          where: { userId: { in: studentUserIds } },
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true } },
-            prompt: true
-          },
-          orderBy: { submittedAt: "desc" }
-        })
+        getTeacherVisibleSpeakingAttempts(req.user)
       ]);
       return res.json({ success: true, writing, speaking });
     } else {
       const myMemberships = store.batchMemberships.filter((bm) => assignedBatchIds2.includes(bm.batchId) && (!bm.status || bm.status === "ACTIVE"));
       const studentUserIds = myMemberships.map((bm) => bm.userId);
-      const writing = store.submissions.filter((s) => studentUserIds.includes(s.userId)).map((s) => ({
+      const writing = store.submissions.filter((s) => isAdmin || studentUserIds.includes(s.userId)).sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()).map((s) => ({
         ...s,
         user: store.users.find((u) => u.id === s.userId),
         assignment: store.assignments.find((a) => a.id === s.assignmentId)
       }));
-      const speaking = store.speakingAttempts.filter((sa) => studentUserIds.includes(sa.userId)).map((sa) => ({
-        ...sa,
-        user: store.users.find((u) => u.id === sa.userId),
-        prompt: store.speakingPrompts.find((p) => p.id === sa.promptId)
-      }));
+      const speaking = await getTeacherVisibleSpeakingAttempts(req.user);
       return res.json({ success: true, writing, speaking });
     }
   } catch (error) {
@@ -45360,11 +45832,22 @@ async function createAssignment(req, res, next) {
   try {
     const { title, description, level, dueDate, maxPoints: maxPoints2 = 100, instructions, rubricCriteria, batchId } = req.body;
     const teacherProfileId2 = resolveTeacherProfileId(req);
+    if (!batchId || typeof batchId !== "string") return next(new AppError("Choose a target batch for this assignment.", 400));
+    const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
+    if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds2.includes(batchId)) {
+      return next(new AppError("You can only create assignments for your assigned batches.", 403));
+    }
+    const batch = isDatabaseConnected ? await prisma.teacherBatch.findUnique({ where: { id: batchId } }) : store.batches.find((item) => item.id === batchId);
+    if (!batch?.isActive) return next(new AppError("Choose an active batch.", 400));
+    if (batch.level !== level) return next(new AppError("Assignment level must match the target batch.", 400));
+    const deadline = new Date(dueDate);
+    if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= Date.now()) return next(new AppError("Choose a future assignment deadline.", 400));
+    if (!title?.trim() || !description?.trim() || !instructions?.trim() || !Number.isFinite(Number(maxPoints2)) || Number(maxPoints2) <= 0) return next(new AppError("Complete the assignment details and enter valid points.", 400));
     if (isDatabaseConnected) {
       const assignment = await prisma.assignment.create({
         data: {
           teacherId: teacherProfileId2,
-          batchId: batchId || null,
+          batchId,
           title,
           description,
           level,
@@ -45379,7 +45862,7 @@ async function createAssignment(req, res, next) {
       const assignment = {
         id: `assign-${Date.now()}`,
         teacherId: teacherProfileId2,
-        batchId: batchId || "batch-1",
+        batchId,
         title,
         description,
         level,
@@ -45401,7 +45884,22 @@ async function gradeWritingSubmission(req, res, next) {
   try {
     const { submissionId } = req.params;
     const { score, teacherFeedback, rubricScores } = req.body;
+    const teacherProfileId2 = resolveTeacherProfileId(req);
+    const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
+    if (typeof score !== "number" || !Number.isFinite(score)) return next(new AppError("Enter a valid score.", 400));
     if (isDatabaseConnected) {
+      const current = await prisma.assignmentSubmission.findUnique({ where: { id: submissionId }, include: { assignment: true } });
+      if (!current) return next(new AppError("Submission not found.", 404));
+      const membership = await prisma.batchMembership.findFirst({ where: {
+        userId: current.userId,
+        status: "ACTIVE",
+        batchId: current.assignment.batchId || { in: assignedBatchIds2 },
+        batch: { isActive: true, ...current.assignment.batchId ? {} : { level: current.assignment.level } }
+      } });
+      if (!membership || current.assignment.teacherId !== teacherProfileId2 || current.assignment.batchId && !assignedBatchIds2.includes(current.assignment.batchId)) {
+        return next(new AppError("This submission is outside your assigned batches.", 403));
+      }
+      if (score < 0 || score > current.assignment.maxPoints) return next(new AppError("Score is outside the allowed range.", 400));
       const submission = await prisma.assignmentSubmission.update({
         where: { id: submissionId },
         data: {
@@ -45425,6 +45923,15 @@ async function gradeWritingSubmission(req, res, next) {
     } else {
       const sub = store.submissions.find((s) => s.id === submissionId);
       if (!sub) return next(new AppError("Submission not found.", 404));
+      const assignment = store.assignments.find((item) => item.id === sub.assignmentId);
+      const studentInBatch = store.batchMemberships.some((item) => {
+        const batch = store.batches.find((candidate) => candidate.id === item.batchId);
+        return item.userId === sub.userId && assignedBatchIds2.includes(item.batchId) && (!item.status || item.status === "ACTIVE") && batch?.isActive && (assignment?.batchId ? item.batchId === assignment.batchId : batch.level === assignment?.level);
+      });
+      if (!assignment || !studentInBatch || assignment.teacherId !== teacherProfileId2 || assignment.batchId && !assignedBatchIds2.includes(assignment.batchId)) {
+        return next(new AppError("This submission is outside your assigned batches.", 403));
+      }
+      if (score < 0 || score > assignment.maxPoints) return next(new AppError("Score is outside the allowed range.", 400));
       sub.score = score;
       sub.teacherFeedback = teacherFeedback;
       sub.rubricScores = rubricScores;
@@ -45451,7 +45958,13 @@ async function gradeSpeakingAttempt(req, res, next) {
     const { attemptId } = req.params;
     const { score, teacherFeedback, rubricScores } = req.body;
     const teacherProfileId2 = resolveTeacherProfileId(req);
+    if (typeof score !== "number" || !Number.isFinite(score) || score < 0 || score > 100) return next(new AppError("Enter a score from 0 to 100.", 400));
     if (isDatabaseConnected) {
+      const current = await prisma.speakingAttempt.findUnique({ where: { id: attemptId }, include: { prompt: { select: { level: true } } } });
+      if (!current) return next(new AppError("Speaking attempt not found.", 404));
+      const allowed = await isUserAuthorizedForSpeakingAttempt(req.user, current);
+      if (!allowed) return next(new AppError("This attempt is outside your assigned batches.", 403));
+      const evaluatorTeacherId = req.user?.teacherProfile?.id || null;
       const attempt = await prisma.speakingAttempt.update({
         where: { id: attemptId },
         data: {
@@ -45460,7 +45973,7 @@ async function gradeSpeakingAttempt(req, res, next) {
           rubricScores,
           status: SubmissionStatus.GRADED,
           evaluatedAt: /* @__PURE__ */ new Date(),
-          teacherId: teacherProfileId2
+          teacherId: evaluatorTeacherId
         }
       });
       await prisma.notification.create({
@@ -45476,6 +45989,8 @@ async function gradeSpeakingAttempt(req, res, next) {
     } else {
       const att = store.speakingAttempts.find((a) => a.id === attemptId);
       if (!att) return next(new AppError("Speaking attempt not found.", 404));
+      const allowed = await isUserAuthorizedForSpeakingAttempt(req.user, att);
+      if (!allowed) return next(new AppError("This attempt is outside your assigned batches.", 403));
       att.score = score;
       att.teacherFeedback = teacherFeedback;
       att.rubricScores = rubricScores;
@@ -45574,21 +46089,25 @@ async function createTeacherLecture(req, res, next) {
       originalFilename = storedUpload.fileName;
     }
     const isLive = req.body.isLive === "true" || req.body.isLive === true;
-    if (isDatabaseConnected && storedUpload?.driveFileId) {
+    if (!req.file && !isLive && (typeof videoUrl !== "string" || !/^https?:\/\/[^\s]+$/i.test(videoUrl))) {
+      return next(new AppError("Upload a video or provide a valid public video URL.", 400));
+    }
+    if (isDatabaseConnected) {
       let asset;
       try {
         asset = await prisma.driveAsset.create({
           data: {
-            driveFileId: storedUpload.driveFileId,
+            driveFileId: storedUpload?.driveFileId || null,
+            externalUrl: storedUpload?.driveFileId ? null : videoUrl || null,
             type: "TEACHER_LECTURE",
             ownerId: req.user.id,
             teacherProfileId: teacherProfileId2,
             batchId,
             title,
             description: description || "",
-            fileName: storedUpload.fileName,
-            mimeType: storedUpload.mimeType,
-            sizeBytes: BigInt(storedUpload.sizeBytes),
+            fileName: storedUpload?.fileName || title,
+            mimeType: storedUpload?.mimeType || "text/uri-list",
+            sizeBytes: BigInt(storedUpload?.sizeBytes || 0),
             level: level || "A1",
             durationMinutes: Number(durationMinutes) || 45,
             scheduledFor: scheduledFor ? new Date(scheduledFor) : null,
@@ -45598,12 +46117,12 @@ async function createTeacherLecture(req, res, next) {
           include: { batch: true }
         });
       } catch (error) {
-        await trashDriveFile(storedUpload.driveFileId).catch(() => void 0);
+        if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => void 0);
         throw error;
       }
       return res.status(201).json({
         success: true,
-        message: "Lecture uploaded and saved to Google Drive.",
+        message: storedUpload ? "Lecture uploaded and saved to Google Drive." : "Lecture published successfully.",
         lecture: driveAssetToLecture(asset)
       });
     }
@@ -45658,7 +46177,7 @@ async function deleteTeacherLecture(req, res, next) {
       if (!asset) return next(new AppError("Lecture not found or unauthorized to delete.", 404));
       let warning;
       try {
-        await removeStoredFile(driveFileUrl(asset.driveFileId));
+        if (asset.driveFileId) await removeStoredFile(driveFileUrl(asset.driveFileId));
       } catch (error) {
         if (error?.statusCode !== 503) throw error;
         warning = "Lecture removed from DeutschWelt, but its Google Drive file could not be moved to trash. Ask an admin to reconnect Drive and remove the file.";
@@ -45718,6 +46237,9 @@ async function createTeacherMaterial(req, res, next) {
       await discardTemporaryUpload(req.file);
       return next(new AppError("Material title and target batch are required.", 400));
     }
+    if (!req.file && (typeof fileUrl !== "string" || !/^https?:\/\/[^\s]+$/i.test(fileUrl))) {
+      return next(new AppError("Upload a file or provide a valid public URL for this material.", 400));
+    }
     const assignedBatchIds2 = await getAssignedBatchIds(teacherProfileId2, req.user.id);
     if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds2.includes(batchId)) {
       await discardTemporaryUpload(req.file);
@@ -45728,36 +46250,37 @@ async function createTeacherMaterial(req, res, next) {
       storedUpload = await persistUploadedFile(req.file);
       fileUrl = storedUpload.fileUrl;
       fileSize = `${(storedUpload.sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
-      const ext = path5.extname(storedUpload.fileName).replace(".", "").toUpperCase();
+      const ext = path7.extname(storedUpload.fileName).replace(".", "").toUpperCase();
       if (ext) fileType = ext;
     }
-    if (isDatabaseConnected && storedUpload?.driveFileId) {
+    if (isDatabaseConnected) {
       let asset;
       try {
         asset = await prisma.driveAsset.create({
           data: {
-            driveFileId: storedUpload.driveFileId,
+            driveFileId: storedUpload?.driveFileId || null,
+            externalUrl: storedUpload?.driveFileId ? null : fileUrl,
             type: "TEACHER_MATERIAL",
             ownerId: req.user.id,
             teacherProfileId: teacherProfileId2,
             batchId,
             title,
             description: description || "",
-            fileName: storedUpload.fileName,
-            mimeType: storedUpload.mimeType,
-            sizeBytes: BigInt(storedUpload.sizeBytes),
+            fileName: storedUpload?.fileName || title,
+            mimeType: storedUpload?.mimeType || "text/uri-list",
+            sizeBytes: BigInt(storedUpload?.sizeBytes || 0),
             level: level || "A1",
             category: category || "WORKSHEET"
           },
           include: { batch: true }
         });
       } catch (error) {
-        await trashDriveFile(storedUpload.driveFileId).catch(() => void 0);
+        if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => void 0);
         throw error;
       }
       return res.status(201).json({
         success: true,
-        message: "Material uploaded and saved to Google Drive.",
+        message: storedUpload ? "Material uploaded and saved to Google Drive." : "Material published successfully.",
         material: driveAssetToMaterial(asset)
       });
     }
@@ -45768,7 +46291,7 @@ async function createTeacherMaterial(req, res, next) {
       title,
       category: category || "WORKSHEET",
       description: description || "",
-      fileUrl: fileUrl || "/uploads/materials/sample_doc.pdf",
+      fileUrl,
       fileType: fileType.toUpperCase(),
       fileSize,
       level: level || "A1",
@@ -45806,7 +46329,7 @@ async function deleteTeacherMaterial(req, res, next) {
         }
       });
       if (!asset) return next(new AppError("Material not found or unauthorized to delete.", 404));
-      await removeStoredFile(driveFileUrl(asset.driveFileId));
+      if (asset.driveFileId) await removeStoredFile(driveFileUrl(asset.driveFileId));
       await prisma.driveAsset.delete({ where: { id: asset.id } });
       return res.json({ success: true, message: "Material deleted successfully." });
     }
@@ -46302,6 +46825,7 @@ async function createStudent(req, res, next) {
     if (!firstName || !lastName || !email || !password) {
       return next(new AppError("First name, last name, email, and password are required.", 400));
     }
+    if (typeof password !== "string" || password.length < 12) return next(new AppError("Password must be at least 12 characters.", 400));
     const normalizedEmail = email.toLowerCase().trim();
     const existing = isDatabaseConnected ? await prisma.user.findUnique({ where: { email: normalizedEmail } }) : store.users.find((u) => u.email.toLowerCase() === normalizedEmail);
     if (existing) {
@@ -46526,8 +47050,11 @@ async function getTeachers(req, res, next) {
 async function createTeacher(req, res, next) {
   try {
     const { firstName, lastName, email, phone, password, bio, qualifications, specialization, batchIds = [] } = req.body;
+    if (!firstName || !lastName || typeof email !== "string" || !email.trim() || typeof password !== "string" || password.length < 12) {
+      return next(new AppError("First name, last name, email, and a password of at least 12 characters are required.", 400));
+    }
     const normalizedEmail = email.toLowerCase().trim();
-    const passwordHash = await bcryptjs_default.hash(password || "TeacherDefault2026!", 10);
+    const passwordHash = await bcryptjs_default.hash(password, 10);
     if (isDatabaseConnected) {
       const teacher = await prisma.user.create({
         data: {
@@ -47089,14 +47616,18 @@ async function getAdminBatches(req, res, next) {
 async function createAdminBatch(req, res, next) {
   try {
     const { name, level, description, startDate, endDate, maxStudents, teacherProfileId: teacherProfileId2 } = req.body;
+    if (typeof name !== "string" || !name.trim() || !Object.values(GermanLevel).includes(level)) return next(new AppError("Batch name and level are required.", 400));
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return next(new AppError("Choose valid start and end dates.", 400));
+    if (!Number.isInteger(Number(maxStudents)) || Number(maxStudents) < 1 || Number(maxStudents) > 200) return next(new AppError("Maximum students must be between 1 and 200.", 400));
+    if (teacherProfileId2) {
+      const teacherExists = isDatabaseConnected ? await prisma.teacherProfile.findUnique({ where: { id: teacherProfileId2 }, select: { id: true } }) : store.teacherProfiles.find((profile) => profile.id === teacherProfileId2);
+      if (!teacherExists) return next(new AppError("Selected teacher does not exist.", 400));
+    }
     if (isDatabaseConnected) {
-      const batchName = typeof name === "string" && name.trim() ? name.trim() : "Neue DeutschWelt Kohorte";
-      const batchLevel = Object.values(GermanLevel).includes(level) ? level : GermanLevel.A1;
-      const start = startDate ? new Date(startDate) : /* @__PURE__ */ new Date();
-      const end = endDate ? new Date(endDate) : new Date(Date.now() + 60 * 864e5);
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-        return next(new AppError("Invalid batch start or end date.", 400));
-      }
+      const batchName = name.trim();
+      const batchLevel = level;
       const batch = await prisma.teacherBatch.create({
         data: {
           name: batchName,
@@ -47354,7 +47885,7 @@ async function saveGoogleDriveFolder(req, res, next) {
 
 // apps/api/src/modules/teacherApplications/teacherApplicationController.ts
 import crypto3 from "node:crypto";
-import fs4 from "node:fs/promises";
+import fs5 from "node:fs/promises";
 var activeStatuses = [
   TeacherApplicationStatus.SUBMITTED,
   TeacherApplicationStatus.IN_REVIEW,
@@ -47384,7 +47915,7 @@ async function sendApplicationEmail(email, language, subject, enHeading, deHeadi
 }
 async function removeTemporaryFiles(files) {
   for (const file of [...files.cv || [], ...files.certificates || []]) {
-    await fs4.unlink(file.path).catch(() => void 0);
+    await fs5.unlink(file.path).catch(() => void 0);
   }
 }
 async function persistApplicationDocuments(files) {
@@ -47396,7 +47927,7 @@ async function persistApplicationDocuments(files) {
       fileName: file.originalname,
       mimeType: file.mimetype,
       sizeBytes: file.size,
-      localData: (await fs4.readFile(file.path)).toString("base64")
+      localData: (await fs5.readFile(file.path)).toString("base64")
     });
     return { cv: await saveInMemory(cv), certificates: await Promise.all(certificates.map(saveInMemory)) };
   }
@@ -47696,7 +48227,7 @@ function eligibility(exam, membership, attempts, now) {
 }
 
 // apps/api/src/modules/exams/examController.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { randomUUID as randomUUID3 } from "node:crypto";
 import { ExamAttemptStatus } from "@prisma/client";
 var SECTIONS = ["LISTENING", "READING", "WRITING", "SPEAKING", "LANGUAGE_USE"];
 var QUESTION_TYPES = ["MULTIPLE_CHOICE", "SHORT_ANSWER", "WRITING", "SPEAKING"];
@@ -47737,7 +48268,7 @@ function asQuestions(value, strict = false) {
       throw new AppError(`Question ${index + 1}: each correct answer must match one of the answer choices.`, 400);
     }
     return {
-      id: typeof raw.id === "string" && raw.id ? raw.id : randomUUID2(),
+      id: typeof raw.id === "string" && raw.id ? raw.id : randomUUID3(),
       section,
       part: typeof raw.part === "string" ? raw.part.trim().slice(0, 80) || void 0 : void 0,
       type,
@@ -48445,26 +48976,11 @@ var systemRoutes_default = router12;
 var import_express13 = __toESM(require_express2(), 1);
 
 // apps/api/src/modules/files/fileController.ts
-import path6 from "node:path";
+import path8 from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 function teacherProfileId(user) {
-  return user.teacherProfile?.id || (user.id === "user-teacher-1" ? "profile-teacher-1" : user.id === "user-teacher-2" ? "profile-teacher-2" : `profile-${user.id}`);
-}
-async function isAuthorizedForSpeakingAttempt(user, attempt) {
-  if (user.role === UserRole.ADMIN || attempt.userId === user.id) return true;
-  if (user.role !== UserRole.TEACHER) return false;
-  if (isDatabaseConnected) {
-    const [memberships, assignments] = await Promise.all([
-      prisma.batchMembership.findMany({ where: { userId: attempt.userId, status: "ACTIVE" }, select: { batchId: true } }),
-      prisma.teacherBatchAssignment.findMany({ where: { teacherId: teacherProfileId(user) }, select: { batchId: true } })
-    ]);
-    const teacherBatches2 = new Set(assignments.map((item) => item.batchId));
-    return memberships.some((item) => teacherBatches2.has(item.batchId));
-  }
-  const studentBatches = store.batchMemberships.filter((item) => item.userId === attempt.userId && (!item.status || item.status === "ACTIVE")).map((item) => item.batchId);
-  const teacherBatches = store.teacherBatchAssignments.filter((item) => item.teacherId === teacherProfileId(user)).map((item) => item.batchId);
-  return studentBatches.some((batchId) => teacherBatches.includes(batchId));
+  return resolveTeacherProfileIdForUser(user);
 }
 async function authorizeDriveAsset(req, fileId) {
   const user = req.user;
@@ -48491,8 +49007,8 @@ async function authorizeDriveAsset(req, fileId) {
       }
       return null;
     }
-    const attempt2 = await prisma.speakingAttempt.findFirst({ where: { audioUrl: url } });
-    if (attempt2 && await isAuthorizedForSpeakingAttempt(user, attempt2)) return { fileName: `speaking-${attempt2.id}.webm` };
+    const attempt2 = await prisma.speakingAttempt.findFirst({ where: { audioUrl: url }, include: { prompt: { select: { level: true } } } });
+    if (attempt2 && await isUserAuthorizedForSpeakingAttempt(user, attempt2)) return { fileName: `speaking-${attempt2.id}.webm`, isAudio: true };
     return null;
   }
   const material = store.teacherMaterials.find((item) => item.fileUrl === url);
@@ -48513,7 +49029,7 @@ async function authorizeDriveAsset(req, fileId) {
     return null;
   }
   const attempt = store.speakingAttempts.find((item) => item.audioUrl === url);
-  if (attempt && await isAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm` };
+  if (attempt && await isUserAuthorizedForSpeakingAttempt(user, attempt)) return { fileName: `speaking-${attempt.id}.webm`, isAudio: true };
   return null;
 }
 async function streamAuthorizedDriveFile(req, res, next) {
@@ -48529,16 +49045,22 @@ async function streamAuthorizedDriveFile(req, res, next) {
     res.status(upstream.status);
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Type", asset.mimeType || upstream.headers.get("content-type") || "application/octet-stream");
-    const filename = path6.basename(asset.fileName || "download").replace(/[\r\n"\\]/g, "_");
+    const rawContentType = asset.mimeType || upstream.headers.get("content-type");
+    const contentType = asset.isAudio ? normalizeAudioMimeType(rawContentType, asset.fileName) : rawContentType || "application/octet-stream";
+    res.setHeader("Content-Type", contentType);
+    const filename = path8.basename(asset.fileName || "download").replace(/[\r\n"\\]/g, "_");
     res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(filename)}`);
-    for (const header of ["content-length", "content-range", "accept-ranges", "etag"]) {
+    res.setHeader("Accept-Ranges", upstream.headers.get("accept-ranges") || "bytes");
+    for (const header of ["content-length", "content-range", "etag"]) {
       const value = upstream.headers.get(header);
       if (value) res.setHeader(header, value);
     }
     if (!upstream.body) return res.end();
     await pipeline(Readable.fromWeb(upstream.body), res);
   } catch (error) {
+    if (error?.code === "ERR_STREAM_PREMATURE_CLOSE" || error?.name === "AbortError") {
+      return;
+    }
     if (!res.headersSent) return next(error);
     res.destroy(error);
   }
@@ -48779,9 +49301,9 @@ var import_express16 = __toESM(require_express2(), 1);
 import { createHmac as createHmac2, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var router16 = (0, import_express16.Router)();
 var razorpayConfigured = () => Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
-async function razorpayRequest(path7, init = {}) {
+async function razorpayRequest(path10, init = {}) {
   const auth = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString("base64");
-  const response = await fetch(`https://api.razorpay.com/v1${path7}`, {
+  const response = await fetch(`https://api.razorpay.com/v1${path10}`, {
     ...init,
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json", ...init.headers || {} },
     signal: AbortSignal.timeout(2e4)
@@ -49181,8 +49703,22 @@ if (!env.isTest) {
 app.use("/uploads", import_express20.default.static(env.UPLOAD_DIR, {
   setHeaders: (res, filePath) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
-    if (filePath.endsWith(".html") || filePath.endsWith(".htm") || filePath.endsWith(".svg") || filePath.endsWith(".js")) {
+    res.setHeader("Accept-Ranges", "bytes");
+    const lower = filePath.toLowerCase();
+    if (lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".svg") || lower.endsWith(".js")) {
       res.setHeader("Content-Type", "text/plain");
+    } else if (lower.endsWith(".webm") && filePath.includes(`${path9.sep}audio${path9.sep}`)) {
+      res.setHeader("Content-Type", "audio/webm");
+    } else if (lower.endsWith(".ogg") || lower.endsWith(".opus")) {
+      res.setHeader("Content-Type", "audio/ogg");
+    } else if (lower.endsWith(".m4a")) {
+      res.setHeader("Content-Type", "audio/mp4");
+    } else if (lower.endsWith(".aac")) {
+      res.setHeader("Content-Type", "audio/aac");
+    } else if (lower.endsWith(".wav")) {
+      res.setHeader("Content-Type", "audio/wav");
+    } else if (lower.endsWith(".mp3")) {
+      res.setHeader("Content-Type", "audio/mpeg");
     }
   }
 }));

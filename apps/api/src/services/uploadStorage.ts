@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../config/env.js';
 import { driveFileUrl, isGoogleDriveConfigured, trashDriveFile, uploadDriveFile } from './googleDrive.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 export type StoredUpload = {
   fileUrl: string;
@@ -22,6 +23,10 @@ function localUploadUrl(file: Express.Multer.File) {
 
 export async function persistUploadedFile(file: Express.Multer.File): Promise<StoredUpload> {
   if (!isGoogleDriveConfigured()) {
+    if (env.isProd) {
+      await discardTemporaryUpload(file);
+      throw new AppError('File uploads require the academy Drive connection. Use a public URL or ask an admin to connect Drive.', 503);
+    }
     return {
       fileUrl: localUploadUrl(file),
       driveFileId: null,

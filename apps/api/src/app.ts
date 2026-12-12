@@ -115,8 +115,22 @@ if (!env.isTest) {
 app.use('/uploads', express.static(env.UPLOAD_DIR, {
   setHeaders: (res, filePath) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (filePath.endsWith('.html') || filePath.endsWith('.htm') || filePath.endsWith('.svg') || filePath.endsWith('.js')) {
+    res.setHeader('Accept-Ranges', 'bytes');
+    const lower = filePath.toLowerCase();
+    if (lower.endsWith('.html') || lower.endsWith('.htm') || lower.endsWith('.svg') || lower.endsWith('.js')) {
       res.setHeader('Content-Type', 'text/plain');
+    } else if (lower.endsWith('.webm') && filePath.includes(`${path.sep}audio${path.sep}`)) {
+      res.setHeader('Content-Type', 'audio/webm');
+    } else if (lower.endsWith('.ogg') || lower.endsWith('.opus')) {
+      res.setHeader('Content-Type', 'audio/ogg');
+    } else if (lower.endsWith('.m4a')) {
+      res.setHeader('Content-Type', 'audio/mp4');
+    } else if (lower.endsWith('.aac')) {
+      res.setHeader('Content-Type', 'audio/aac');
+    } else if (lower.endsWith('.wav')) {
+      res.setHeader('Content-Type', 'audio/wav');
+    } else if (lower.endsWith('.mp3')) {
+      res.setHeader('Content-Type', 'audio/mpeg');
     }
   }
 }));

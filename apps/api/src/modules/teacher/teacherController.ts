@@ -6,34 +6,25 @@ import { store } from '../../services/store.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { driveFileUrl, isGoogleDriveConfigured, trashDriveFile } from '../../services/googleDrive.js';
 import { discardTemporaryUpload, persistUploadedFile, removeStoredFile } from '../../services/uploadStorage.js';
+import {
+  getTeacherAssignedBatchIds,
+  getTeacherVisibleSpeakingAttempts,
+  isUserAuthorizedForSpeakingAttempt,
+  resolveTeacherProfileIdForUser
+} from '../../services/speakingAccess.js';
 
 /**
  * Resolves the active teacher's TeacherProfile ID
  */
 function resolveTeacherProfileId(req: Request): string {
-  if (req.user?.teacherProfile?.id) return req.user.teacherProfile.id;
-  if (req.user?.id === 'user-teacher-1') return 'profile-teacher-1';
-  if (req.user?.id === 'user-teacher-2') return 'profile-teacher-2';
-  const found = store.teacherProfiles.find(tp => tp.userId === req.user?.id);
-  if (found) return found.id;
-  return `profile-${req.user?.id}`;
+  return resolveTeacherProfileIdForUser(req.user);
 }
 
 /**
  * Resolves the batch IDs assigned strictly to this teacher
  */
 async function getAssignedBatchIds(teacherProfileId: string, userId: string): Promise<string[]> {
-  if (isDatabaseConnected) {
-    const assignments = await prisma.teacherBatchAssignment.findMany({
-      where: { teacherId: teacherProfileId },
-      select: { batchId: true }
-    });
-    return assignments.map(a => a.batchId);
-  } else {
-    return store.teacherBatchAssignments
-      .filter(tba => tba.teacherId === teacherProfileId || tba.teacherId === `profile-${userId}`)
-      .map(tba => tba.batchId);
-  }
+  return getTeacherAssignedBatchIds(teacherProfileId, userId);
 }
 
 function formatDriveAssetSize(sizeBytes: bigint | number) {
@@ -107,10 +98,10 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
         new Set(batches.flatMap(b => b.memberships.map(m => m.userId)))
       );
 
-      const [pendingSubmissions, pendingSpeaking, evaluatedSubmissions] = await Promise.all([
+      const [pendingSubmissions, visibleSpeaking, evaluatedSubmissions] = await Promise.all([
         prisma.assignmentSubmission.findMany({
           where: {
-            userId: { in: studentUserIds },
+            ...(req.user.role === UserRole.ADMIN ? {} : { userId: { in: studentUserIds } }),
             status: SubmissionStatus.SUBMITTED
           },
           include: {
@@ -118,24 +109,16 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
             assignment: { select: { id: true, title: true, maxPoints: true } }
           }
         }),
-        prisma.speakingAttempt.findMany({
-          where: {
-            userId: { in: studentUserIds },
-            status: SubmissionStatus.SUBMITTED
-          },
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true } },
-            prompt: { select: { id: true, title: true, level: true } }
-          }
-        }),
+        getTeacherVisibleSpeakingAttempts(req.user),
         prisma.assignmentSubmission.findMany({
           where: {
-            userId: { in: studentUserIds },
+            ...(req.user.role === UserRole.ADMIN ? {} : { userId: { in: studentUserIds } }),
             status: SubmissionStatus.GRADED
           },
           select: { score: true }
         })
       ]);
+      const pendingSpeaking = visibleSpeaking.filter((s: any) => s.status === SubmissionStatus.SUBMITTED);
 
       const upcomingClasses = await prisma.liveClass.findMany({
         where: { teacherProfileId, startsAt: { gte: new Date() } },
@@ -180,11 +163,10 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
       const studentUserIds = Array.from(new Set(myMemberships.map(bm => bm.userId)));
 
       const pendingWriting = store.submissions.filter(
-        s => studentUserIds.includes(s.userId) && s.status === SubmissionStatus.SUBMITTED
+        s => (req.user?.role === UserRole.ADMIN || studentUserIds.includes(s.userId)) && s.status === SubmissionStatus.SUBMITTED
       );
-      const pendingSpeaking = store.speakingAttempts.filter(
-        sa => studentUserIds.includes(sa.userId) && sa.status === SubmissionStatus.SUBMITTED
-      );
+      const visibleSpeaking = await getTeacherVisibleSpeakingAttempts(req.user);
+      const pendingSpeaking = visibleSpeaking.filter((sa: any) => sa.status === SubmissionStatus.SUBMITTED);
 
       return res.json({
         success: true,
@@ -206,7 +188,14 @@ export async function getTeacherDashboard(req: Request, res: Response, next: Nex
                 submittedAt: s.submittedAt,
                 type: 'WRITING'
               };
-            })
+            }),
+            ...pendingSpeaking.map((s: any) => ({
+              id: s.id,
+              studentName: s.user ? `${s.user.firstName} ${s.user.lastName}` : 'Student',
+              assignmentTitle: s.prompt ? s.prompt.title : 'Speaking Prompt',
+              submittedAt: s.submittedAt,
+              type: 'SPEAKING'
+            }))
           ]
         }
       });
@@ -339,31 +328,28 @@ export async function getTeacherSubmissions(req: Request, res: Response, next: N
   try {
     const teacherProfileId = resolveTeacherProfileId(req);
     const assignedBatchIds = await getAssignedBatchIds(teacherProfileId, req.user!.id);
+    const isAdmin = req.user?.role === UserRole.ADMIN;
 
     if (isDatabaseConnected) {
-      const myMemberships = await prisma.batchMembership.findMany({
-        where: { batchId: { in: assignedBatchIds }, status: 'ACTIVE' },
-        select: { userId: true }
-      });
-      const studentUserIds = myMemberships.map(m => m.userId);
+      let studentUserIds: string[] = [];
+      if (!isAdmin) {
+        const myMemberships = await prisma.batchMembership.findMany({
+          where: { batchId: { in: assignedBatchIds }, status: 'ACTIVE' },
+          select: { userId: true }
+        });
+        studentUserIds = myMemberships.map((m: any) => m.userId);
+      }
 
       const [writing, speaking] = await Promise.all([
         prisma.assignmentSubmission.findMany({
-          where: { userId: { in: studentUserIds } },
+          where: isAdmin ? {} : { userId: { in: studentUserIds } },
           include: {
             user: { select: { id: true, firstName: true, lastName: true, email: true } },
             assignment: true
           },
           orderBy: { submittedAt: 'desc' }
         }),
-        prisma.speakingAttempt.findMany({
-          where: { userId: { in: studentUserIds } },
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true } },
-            prompt: true
-          },
-          orderBy: { submittedAt: 'desc' }
-        })
+        getTeacherVisibleSpeakingAttempts(req.user!)
       ]);
 
       return res.json({ success: true, writing, speaking });
@@ -372,20 +358,15 @@ export async function getTeacherSubmissions(req: Request, res: Response, next: N
       const studentUserIds = myMemberships.map(bm => bm.userId);
 
       const writing = store.submissions
-        .filter(s => studentUserIds.includes(s.userId))
+        .filter(s => isAdmin || studentUserIds.includes(s.userId))
+        .sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime())
         .map(s => ({
           ...s,
           user: store.users.find(u => u.id === s.userId),
           assignment: store.assignments.find(a => a.id === s.assignmentId)
         }));
 
-      const speaking = store.speakingAttempts
-        .filter(sa => studentUserIds.includes(sa.userId))
-        .map(sa => ({
-          ...sa,
-          user: store.users.find(u => u.id === sa.userId),
-          prompt: store.speakingPrompts.find(p => p.id === sa.promptId)
-        }));
+      const speaking = await getTeacherVisibleSpeakingAttempts(req.user!);
 
       return res.json({ success: true, writing, speaking });
     }
@@ -401,12 +382,25 @@ export async function createAssignment(req: Request, res: Response, next: NextFu
   try {
     const { title, description, level, dueDate, maxPoints = 100, instructions, rubricCriteria, batchId } = req.body;
     const teacherProfileId = resolveTeacherProfileId(req);
+    if (!batchId || typeof batchId !== 'string') return next(new AppError('Choose a target batch for this assignment.', 400));
+    const assignedBatchIds = await getAssignedBatchIds(teacherProfileId, req.user!.id);
+    if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds.includes(batchId)) {
+      return next(new AppError('You can only create assignments for your assigned batches.', 403));
+    }
+    const batch = isDatabaseConnected
+      ? await prisma.teacherBatch.findUnique({ where: { id: batchId } })
+      : store.batches.find(item => item.id === batchId);
+    if (!batch?.isActive) return next(new AppError('Choose an active batch.', 400));
+    if (batch.level !== level) return next(new AppError('Assignment level must match the target batch.', 400));
+    const deadline = new Date(dueDate);
+    if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= Date.now()) return next(new AppError('Choose a future assignment deadline.', 400));
+    if (!title?.trim() || !description?.trim() || !instructions?.trim() || !Number.isFinite(Number(maxPoints)) || Number(maxPoints) <= 0) return next(new AppError('Complete the assignment details and enter valid points.', 400));
 
     if (isDatabaseConnected) {
       const assignment = await prisma.assignment.create({
         data: {
           teacherId: teacherProfileId,
-          batchId: batchId || null,
+          batchId,
           title,
           description,
           level,
@@ -421,7 +415,7 @@ export async function createAssignment(req: Request, res: Response, next: NextFu
       const assignment = {
         id: `assign-${Date.now()}`,
         teacherId: teacherProfileId,
-        batchId: batchId || 'batch-1',
+        batchId,
         title,
         description,
         level,
@@ -447,8 +441,23 @@ export async function gradeWritingSubmission(req: Request, res: Response, next: 
   try {
     const { submissionId } = req.params;
     const { score, teacherFeedback, rubricScores } = req.body;
+    const teacherProfileId = resolveTeacherProfileId(req);
+    const assignedBatchIds = await getAssignedBatchIds(teacherProfileId, req.user!.id);
+    if (typeof score !== 'number' || !Number.isFinite(score)) return next(new AppError('Enter a valid score.', 400));
 
     if (isDatabaseConnected) {
+      const current = await prisma.assignmentSubmission.findUnique({ where: { id: submissionId }, include: { assignment: true } });
+      if (!current) return next(new AppError('Submission not found.', 404));
+      const membership = await prisma.batchMembership.findFirst({ where: {
+        userId: current.userId,
+        status: 'ACTIVE',
+        batchId: current.assignment.batchId || { in: assignedBatchIds },
+        batch: { isActive: true, ...(current.assignment.batchId ? {} : { level: current.assignment.level }) }
+      } });
+      if (!membership || current.assignment.teacherId !== teacherProfileId || (current.assignment.batchId && !assignedBatchIds.includes(current.assignment.batchId))) {
+        return next(new AppError('This submission is outside your assigned batches.', 403));
+      }
+      if (score < 0 || score > current.assignment.maxPoints) return next(new AppError('Score is outside the allowed range.', 400));
       const submission = await prisma.assignmentSubmission.update({
         where: { id: submissionId },
         data: {
@@ -474,6 +483,17 @@ export async function gradeWritingSubmission(req: Request, res: Response, next: 
     } else {
       const sub = store.submissions.find(s => s.id === submissionId);
       if (!sub) return next(new AppError('Submission not found.', 404));
+      const assignment = store.assignments.find(item => item.id === sub.assignmentId);
+      const studentInBatch = store.batchMemberships.some(item => {
+        const batch = store.batches.find(candidate => candidate.id === item.batchId);
+        return item.userId === sub.userId && assignedBatchIds.includes(item.batchId)
+          && (!item.status || item.status === 'ACTIVE') && batch?.isActive
+          && (assignment?.batchId ? item.batchId === assignment.batchId : batch.level === assignment?.level);
+      });
+      if (!assignment || !studentInBatch || assignment.teacherId !== teacherProfileId || (assignment.batchId && !assignedBatchIds.includes(assignment.batchId))) {
+        return next(new AppError('This submission is outside your assigned batches.', 403));
+      }
+      if (score < 0 || score > assignment.maxPoints) return next(new AppError('Score is outside the allowed range.', 400));
 
       sub.score = score;
       sub.teacherFeedback = teacherFeedback;
@@ -507,8 +527,14 @@ export async function gradeSpeakingAttempt(req: Request, res: Response, next: Ne
     const { attemptId } = req.params;
     const { score, teacherFeedback, rubricScores } = req.body;
     const teacherProfileId = resolveTeacherProfileId(req);
+    if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) return next(new AppError('Enter a score from 0 to 100.', 400));
 
     if (isDatabaseConnected) {
+      const current = await prisma.speakingAttempt.findUnique({ where: { id: attemptId }, include: { prompt: { select: { level: true } } } });
+      if (!current) return next(new AppError('Speaking attempt not found.', 404));
+      const allowed = await isUserAuthorizedForSpeakingAttempt(req.user!, current);
+      if (!allowed) return next(new AppError('This attempt is outside your assigned batches.', 403));
+      const evaluatorTeacherId = req.user?.teacherProfile?.id || null;
       const attempt = await prisma.speakingAttempt.update({
         where: { id: attemptId },
         data: {
@@ -517,7 +543,7 @@ export async function gradeSpeakingAttempt(req: Request, res: Response, next: Ne
           rubricScores,
           status: SubmissionStatus.GRADED,
           evaluatedAt: new Date(),
-          teacherId: teacherProfileId
+          teacherId: evaluatorTeacherId
         }
       });
 
@@ -535,6 +561,8 @@ export async function gradeSpeakingAttempt(req: Request, res: Response, next: Ne
     } else {
       const att = store.speakingAttempts.find(a => a.id === attemptId);
       if (!att) return next(new AppError('Speaking attempt not found.', 404));
+      const allowed = await isUserAuthorizedForSpeakingAttempt(req.user!, att);
+      if (!allowed) return next(new AppError('This attempt is outside your assigned batches.', 403));
 
       att.score = score;
       att.teacherFeedback = teacherFeedback;
@@ -653,22 +681,26 @@ export async function createTeacherLecture(req: Request, res: Response, next: Ne
     }
 
     const isLive = req.body.isLive === 'true' || req.body.isLive === true;
+    if (!req.file && !isLive && (typeof videoUrl !== 'string' || !/^https?:\/\/[^\s]+$/i.test(videoUrl))) {
+      return next(new AppError('Upload a video or provide a valid public video URL.', 400));
+    }
 
-    if (isDatabaseConnected && storedUpload?.driveFileId) {
+    if (isDatabaseConnected) {
       let asset;
       try {
         asset = await prisma.driveAsset.create({
           data: {
-            driveFileId: storedUpload.driveFileId,
+            driveFileId: storedUpload?.driveFileId || null,
+            externalUrl: storedUpload?.driveFileId ? null : videoUrl || null,
             type: 'TEACHER_LECTURE',
             ownerId: req.user!.id,
             teacherProfileId,
             batchId,
             title,
             description: description || '',
-            fileName: storedUpload.fileName,
-            mimeType: storedUpload.mimeType,
-            sizeBytes: BigInt(storedUpload.sizeBytes),
+            fileName: storedUpload?.fileName || title,
+            mimeType: storedUpload?.mimeType || 'text/uri-list',
+            sizeBytes: BigInt(storedUpload?.sizeBytes || 0),
             level: level || 'A1',
             durationMinutes: Number(durationMinutes) || 45,
             scheduledFor: scheduledFor ? new Date(scheduledFor) : null,
@@ -678,12 +710,12 @@ export async function createTeacherLecture(req: Request, res: Response, next: Ne
           include: { batch: true }
         });
       } catch (error) {
-        await trashDriveFile(storedUpload.driveFileId).catch(() => undefined);
+        if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => undefined);
         throw error;
       }
       return res.status(201).json({
         success: true,
-        message: 'Lecture uploaded and saved to Google Drive.',
+        message: storedUpload ? 'Lecture uploaded and saved to Google Drive.' : 'Lecture published successfully.',
         lecture: driveAssetToLecture(asset)
       });
     }
@@ -823,6 +855,9 @@ export async function createTeacherMaterial(req: Request, res: Response, next: N
       await discardTemporaryUpload(req.file);
       return next(new AppError('Material title and target batch are required.', 400));
     }
+    if (!req.file && (typeof fileUrl !== 'string' || !/^https?:\/\/[^\s]+$/i.test(fileUrl))) {
+      return next(new AppError('Upload a file or provide a valid public URL for this material.', 400));
+    }
     const assignedBatchIds = await getAssignedBatchIds(teacherProfileId, req.user!.id);
     if (req.user?.role !== UserRole.ADMIN && !assignedBatchIds.includes(batchId)) {
       await discardTemporaryUpload(req.file);
@@ -839,33 +874,34 @@ export async function createTeacherMaterial(req: Request, res: Response, next: N
       if (ext) fileType = ext;
     }
 
-    if (isDatabaseConnected && storedUpload?.driveFileId) {
+    if (isDatabaseConnected) {
       let asset;
       try {
         asset = await prisma.driveAsset.create({
           data: {
-            driveFileId: storedUpload.driveFileId,
+            driveFileId: storedUpload?.driveFileId || null,
+            externalUrl: storedUpload?.driveFileId ? null : fileUrl,
             type: 'TEACHER_MATERIAL',
             ownerId: req.user!.id,
             teacherProfileId,
             batchId,
             title,
             description: description || '',
-            fileName: storedUpload.fileName,
-            mimeType: storedUpload.mimeType,
-            sizeBytes: BigInt(storedUpload.sizeBytes),
+            fileName: storedUpload?.fileName || title,
+            mimeType: storedUpload?.mimeType || 'text/uri-list',
+            sizeBytes: BigInt(storedUpload?.sizeBytes || 0),
             level: level || 'A1',
             category: category || 'WORKSHEET'
           },
           include: { batch: true }
         });
       } catch (error) {
-        await trashDriveFile(storedUpload.driveFileId).catch(() => undefined);
+        if (storedUpload?.driveFileId) await trashDriveFile(storedUpload.driveFileId).catch(() => undefined);
         throw error;
       }
       return res.status(201).json({
         success: true,
-        message: 'Material uploaded and saved to Google Drive.',
+        message: storedUpload ? 'Material uploaded and saved to Google Drive.' : 'Material published successfully.',
         material: driveAssetToMaterial(asset)
       });
     }
@@ -877,7 +913,7 @@ export async function createTeacherMaterial(req: Request, res: Response, next: N
       title,
       category: category || 'WORKSHEET',
       description: description || '',
-      fileUrl: fileUrl || '/uploads/materials/sample_doc.pdf',
+      fileUrl,
       fileType: fileType.toUpperCase(),
       fileSize,
       level: level || 'A1',

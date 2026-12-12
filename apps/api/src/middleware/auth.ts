@@ -3,6 +3,7 @@ import { UserRole } from '@deutschwelt/shared';
 import { prisma, isDatabaseConnected } from '../services/prisma.js';
 import { store } from '../services/store.js';
 import { AppError } from './errorHandler.js';
+import { deserializeJsonResponse } from '@prisma/client/runtime/library';
 
 export interface AuthenticatedUser {
   id: string;

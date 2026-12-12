@@ -7,7 +7,7 @@
     "build": "npm --prefix ../../packages/shared run build && tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"Web lint ok\"",
+    "lint": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
