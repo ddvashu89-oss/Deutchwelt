@@ -576,7 +576,7 @@ export function AdminStudentsPage() {
 
           <Input
             label="Residential Address"
-            placeholder="e.g. Saket, New Delhi, India"
+            placeholder="e.g. Hisar, Haryana, India"
             value={newAddress}
             onChange={(e) => setNewAddress(e.target.value)}
             required

@@ -36,7 +36,7 @@ const CEFR_JOURNEY = [
     badge: 'Von Null starten',
     skills: ['Umlaute & Phonetik', 'Nominativ & Akkusativ', 'Zahlen & Uhrzeiten', 'Alltägliche Höflichkeit'],
     quote: '„Der wichtigste Schritt ist der erste Laut.“',
-    sampleAudio: 'Guten Tag, wie geht es Ihnen? Ich komme aus Indien und wohne in Saket, Neu-Delhi.',
+    sampleAudio: 'Guten Tag, wie geht es Ihnen? Ich komme aus Indien und wohne in Hisar, Haryana.',
     color: 'from-emerald-500/20 to-mint/20'
   },
   {

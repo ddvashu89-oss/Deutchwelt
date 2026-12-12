@@ -103,7 +103,7 @@ export function StudentProfilePage() {
             label="Residential Address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="e.g. Saket, New Delhi, India"
+            placeholder="e.g. Hisar, Haryana, India"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
