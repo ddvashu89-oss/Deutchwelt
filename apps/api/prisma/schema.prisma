@@ -737,7 +737,8 @@ model ExamAttempt {
 
 model DriveAsset {
   id               String         @id @default(uuid())
-  driveFileId      String         @unique
+  driveFileId      String?        @unique
+  externalUrl      String?        @db.Text
   type             DriveAssetType
   ownerId          String
   teacherProfileId String

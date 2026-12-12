@@ -48,10 +48,10 @@ function driveAssetToLecture(asset: any) {
     title: asset.title,
     description: asset.description || '',
     level: asset.level,
-    videoUrl: driveFileUrl(asset.driveFileId),
+    videoUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ''),
     durationMinutes: asset.durationMinutes || 45,
     scheduledFor: asset.scheduledFor || asset.createdAt,
-    isLive: false,
+    isLive: asset.isLive,
     meetingUrl: asset.meetingUrl || '',
     fileSize: formatDriveAssetSize(asset.sizeBytes),
     originalFilename: asset.fileName,
@@ -69,7 +69,7 @@ function driveAssetToMaterial(asset: any) {
     title: asset.title,
     category: asset.category || 'WORKSHEET',
     description: asset.description || '',
-    fileUrl: driveFileUrl(asset.driveFileId),
+    fileUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ''),
     fileType: path.extname(asset.fileName).replace('.', '').toUpperCase() || 'FILE',
     fileSize: formatDriveAssetSize(asset.sizeBytes),
     level: asset.level,
@@ -741,7 +741,7 @@ export async function deleteTeacherLecture(req: Request, res: Response, next: Ne
       if (!asset) return next(new AppError('Lecture not found or unauthorized to delete.', 404));
       let warning: string | undefined;
       try {
-        await removeStoredFile(driveFileUrl(asset.driveFileId));
+        if (asset.driveFileId) await removeStoredFile(driveFileUrl(asset.driveFileId));
       } catch (error: any) {
         // An old Drive asset can still be listed after the academy's Drive
         // connection is removed. Keep it deletable from the site in that case.
@@ -917,7 +917,7 @@ export async function deleteTeacherMaterial(req: Request, res: Response, next: N
         }
       });
       if (!asset) return next(new AppError('Material not found or unauthorized to delete.', 404));
-      await removeStoredFile(driveFileUrl(asset.driveFileId));
+      if (asset.driveFileId) await removeStoredFile(driveFileUrl(asset.driveFileId));
       await prisma.driveAsset.delete({ where: { id: asset.id } });
       return res.json({ success: true, message: 'Material deleted successfully.' });
     }
