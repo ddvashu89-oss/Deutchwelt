@@ -532,7 +532,7 @@ export function TeacherMaterialsPage() {
                       </div>
 
                       <div className="pt-2 flex items-center justify-between border-t border-gray-100">
-                        <a
+                        {mat.fileUrl ? <a
                           href={mat.fileUrl}
                           download
                           target="_blank"
@@ -540,7 +540,7 @@ export function TeacherMaterialsPage() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-navy hover:text-white text-dark text-xs font-bold transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" /> Download
-                        </a>
+                        </a> : <span className="text-xs font-semibold text-amber-700">File unavailable — upload again</span>}
                         <button
                           onClick={() => handleDeleteMaterial(mat.id)}
                           className="text-gray-400 hover:text-red-600 transition-colors p-1"

@@ -271,7 +271,7 @@ export function StudentMaterialsPage() {
                   </div>
 
                   <div className="pt-2 border-t border-gray-100 space-y-2">
-                    <a
+                    {mat.fileUrl ? <a
                       href={mat.fileUrl}
                       download
                       target="_blank"
@@ -279,10 +279,10 @@ export function StudentMaterialsPage() {
                       className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gray-50 hover:bg-navy hover:text-white text-dark text-xs font-bold transition-colors border border-gray-200"
                     >
                       <Download className="w-3.5 h-3.5" /> Download Resource
-                    </a>
-                    <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => saveOffline(mat)} disabled={offlineSaved[mat.id]}>
+                    </a> : <p className="text-center text-xs font-semibold text-amber-700">File unavailable. Please ask your teacher to upload it again.</p>}
+                    {mat.fileUrl && <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => saveOffline(mat)} disabled={offlineSaved[mat.id]}>
                       {offlineSaved[mat.id] ? 'Saved for offline use' : 'Save offline'}
-                    </Button>
+                    </Button>}
                   </div>
                 </div>
               ))}

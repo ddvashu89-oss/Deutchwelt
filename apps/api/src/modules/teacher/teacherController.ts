@@ -62,6 +62,9 @@ function driveAssetToLecture(asset: any) {
 }
 
 function driveAssetToMaterial(asset: any) {
+  // Legacy local uploads were never deployed with the Vercel application.
+  // Preserve their source URL in the database, but do not offer a broken download.
+  const legacyLocalUpload = asset.externalUrl?.startsWith('/uploads/');
   return {
     id: asset.id,
     teacherId: asset.teacherProfileId,
@@ -69,7 +72,8 @@ function driveAssetToMaterial(asset: any) {
     title: asset.title,
     category: asset.category || 'WORKSHEET',
     description: asset.description || '',
-    fileUrl: asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ''),
+    fileUrl: legacyLocalUpload ? '' : asset.externalUrl || (asset.driveFileId ? driveFileUrl(asset.driveFileId) : ''),
+    fileUnavailable: Boolean(legacyLocalUpload),
     fileType: path.extname(asset.fileName).replace('.', '').toUpperCase() || 'FILE',
     fileSize: formatDriveAssetSize(asset.sizeBytes),
     level: asset.level,
