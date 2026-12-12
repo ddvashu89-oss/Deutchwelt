@@ -464,7 +464,7 @@ This produces:
 1. In cPanel, create a database and a database user, grant that user access to the database, and note the **Remote MySQL host** shown by your hosting provider. Use that host and port `3306`; the cPanel login URL is not the database host.
 2. In Vercel, enable Static IPs for the region used by the API and add the displayed outbound IP addresses to cPanel's **Remote MySQL / Remote Database Access** allowlist. Vercel's outbound addresses are dynamic by default; do not use `%` as a wide-open cPanel allowlist entry. Static IP availability depends on your Vercel plan. If you cannot get a stable allowed IP, host the API where it can connect to MySQL over the hosting provider's local network.
 3. Add `DATABASE_URL` in Vercel Project Settings → Environment Variables using `mysql://DB_USER:DB_PASSWORD@DB_HOST:3306/DB_NAME`. URL-encode special characters in the username and password. Keep the value in Vercel; never commit or paste it into chat.
-4. Before pointing the live app at an existing database, take a backup and inspect its tables. The old `deutschwelt_mysql_schema.sql` includes table drops and must not be imported into a database with data.
+4. Before pointing the live app at an existing database, take a backup and inspect its tables. Use the Prisma schema and migrations in `apps/api/prisma`; the retired snake_case SQL setup and one-time import are no longer part of the deployment workflow.
 
 The Google OAuth project can stay in **Testing** while you verify the connection. Before opening Drive access to all users, confirm the consent screen branding, production domain, privacy policy URL, and production redirect URI, then publish the OAuth app in Google Cloud. Keep the OAuth client secret out of Git and the frontend bundle.
 
