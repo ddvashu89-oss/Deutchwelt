@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { StudentRegistrationStatus } from '@deutschwelt/shared';
+import { StudentRegistrationStatus, studentOnboardingSchema } from '@deutschwelt/shared';
 import { prisma, isDatabaseConnected } from '../../services/prisma.js';
 import { store } from '../../services/store.js';
 import { AppError } from '../../middleware/errorHandler.js';
@@ -45,35 +45,50 @@ export async function requestRegistrationApproval(req: Request, res: Response, n
   try {
     if (!req.user) return next(new AppError('Authentication required.', 401));
     const now = new Date();
+    const suppliedDetails = Object.keys(req.body || {}).length > 0;
+    const parsed = suppliedDetails ? studentOnboardingSchema.safeParse(req.body) : null;
+    if (parsed && !parsed.success) return next(new AppError('Complete your registration details before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
+    const details = parsed?.success ? parsed.data : null;
 
     if (isDatabaseConnected) {
       const profile = await prisma.studentProfile.findUnique({ where: { userId: req.user.id } });
       if (!profile) return next(new AppError('Student registration profile was not found.', 404));
-      if (!profile.learningGoal?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
       if (profile.registrationStatus === StudentRegistrationStatus.PENDING_APPROVAL) {
         return res.json({ success: true, profile, alreadyPending: true });
       }
       if (profile.registrationStatus === StudentRegistrationStatus.APPROVED) {
         return next(new AppError('This student registration has already been approved.', 409));
       }
-      const updated = await prisma.studentProfile.update({
-        where: { userId: req.user.id },
-        data: {
-          registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
-          registrationRequestedAt: now,
-          registrationReviewedAt: null,
-          registrationReviewedById: null,
-          registrationReviewNote: null
-        }
+      if (!(details?.learningGoal || profile.learningGoal)?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
+      const updated = await prisma.$transaction(async (transaction: any) => {
+        if (details?.phone !== undefined) await transaction.user.update({ where: { id: req.user!.id }, data: { phone: details.phone || null } });
+        return transaction.studentProfile.update({
+          where: { userId: req.user!.id },
+          data: {
+            ...(details ? { currentLevel: details.currentLevel, learningGoal: details.learningGoal, preferredLanguage: details.preferredLanguage } : {}),
+            registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
+            registrationRequestedAt: now,
+            registrationReviewedAt: null,
+            registrationReviewedById: null,
+            registrationReviewNote: null
+          }
+        });
       });
       return res.json({ success: true, profile: updated, message: 'Your registration is with the academy admin for review.' });
     }
 
     const profile = currentProfile(req.user.id);
     if (!profile) return next(new AppError('Student registration profile was not found.', 404));
-    if (!profile.learningGoal?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
     if (profile.registrationStatus === StudentRegistrationStatus.PENDING_APPROVAL) return res.json({ success: true, profile, alreadyPending: true });
     if (profile.registrationStatus === StudentRegistrationStatus.APPROVED) return next(new AppError('This student registration has already been approved.', 409));
+    if (!(details?.learningGoal || profile.learningGoal)?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
+    if (details) {
+      Object.assign(profile, { currentLevel: details.currentLevel, learningGoal: details.learningGoal, preferredLanguage: details.preferredLanguage });
+      if (details.phone !== undefined) {
+        const user = store.users.find(item => item.id === req.user!.id);
+        if (user) user.phone = details.phone || null;
+      }
+    }
     Object.assign(profile, {
       registrationStatus: StudentRegistrationStatus.PENDING_APPROVAL,
       registrationRequestedAt: now.toISOString(),

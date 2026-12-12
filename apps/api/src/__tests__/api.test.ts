@@ -108,6 +108,23 @@ describe('DeutschWelt API End-to-End Route Integration Tests', () => {
     expect(login.body.user.email).toBe(email);
   });
 
+  it('submits onboarding details and approval request together', async () => {
+    const email = `one-step-registration-${Date.now()}@example.com`;
+    const registration = await request(app).post('/api/v1/auth/register').send({
+      firstName: 'One', lastName: 'Step', email, password: 'StudentPassword123', consentToTerms: true
+    });
+    expect(registration.status).toBe(201);
+    const cookie = registration.headers['set-cookie'];
+    const approval = await request(app).post('/api/v1/student/registration/request-approval')
+      .set('Cookie', cookie)
+      .send({ phone: '+91 9876543210', currentLevel: 'A1', learningGoal: 'Learn German for work', preferredLanguage: 'en' });
+    expect(approval.status).toBe(200);
+    expect(approval.body.profile.registrationStatus).toBe('PENDING_APPROVAL');
+    expect(approval.body.profile.learningGoal).toBe('Learn German for work');
+    expect(approval.body.profile.registrationRequestedAt).toBeTruthy();
+    expect(store.users.find(user => user.email === email)?.phone).toBe('+91 9876543210');
+  });
+
   it('Protected route rejects unauthenticated requests', async () => {
     const res = await request(app).get('/api/v1/student/dashboard');
     expect(res.status).toBe(401);

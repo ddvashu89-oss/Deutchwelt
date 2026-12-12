@@ -108,8 +108,12 @@ export function StudentRegistrationPage() {
     event.preventDefault(); setSaving(true); setError(''); setNotice('');
     try {
       const mobileNumber = phone.trim();
-      await api.patch('/student/registration', { phone: mobileNumber ? `${countryCode} ${mobileNumber}` : null, currentLevel, learningGoal, preferredLanguage });
-      const result: any = await api.post('/student/registration/request-approval');
+      const result: any = await api.post('/student/registration/request-approval', {
+        phone: mobileNumber ? `${countryCode} ${mobileNumber}` : null,
+        currentLevel,
+        learningGoal,
+        preferredLanguage
+      });
       setProfile(result.profile);
       await refreshUser();
       setNotice('Your registration has been sent to the academy admin for review.');
