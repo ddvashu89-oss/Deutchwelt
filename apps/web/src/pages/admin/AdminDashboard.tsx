@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext.js';
 import { api, ApiError } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { Button } from '../../components/ui/Button.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { BookOpen, BriefcaseBusiness, ChevronRight, CircleDollarSign, GraduationCap, Mail, RefreshCw, Settings, TrendingUp, Users } from 'lucide-react';
 
 const actions = [
@@ -96,7 +97,7 @@ export function AdminDashboard() {
         ))}
       </nav>
 
-      {status === 'loading' && <div role="status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="h-28 animate-pulse rounded-2xl border border-[#e5d8bf] bg-white/70" />)}</div>}
+      {status === 'loading' && <div className="space-y-3"><LoadingState title={language === 'de' ? 'Dashboard wird geladen' : 'Loading academy dashboard'} compact /><div aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="dw-skeleton h-28 rounded-2xl border border-[#e5d8bf]" />)}</div></div>}
       {status === 'error' && <div role="alert" className="dw-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-semibold text-rose-700">{accessDenied
           ? (language === 'de' ? 'Dieses Konto hat keinen Admin-Zugriff. Melden Sie sich mit einem Admin-Konto an.' : 'This account does not have admin access. Sign in with an admin account.')

@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { Badge } from '../../components/ui/Badge.js';
 import { Button } from '../../components/ui/Button.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { Award, BookOpen, CalendarDays, Clock3, Flame, Printer, Target, TrendingUp } from 'lucide-react';
 
 export function StudentProgressPage() {
@@ -34,7 +35,7 @@ export function StudentProgressPage() {
     return () => { active = false; };
   }, []);
 
-  if (loading) return <div className="rounded-3xl border border-gray-200 bg-white p-8 text-sm text-gray-500">Preparing your progress report…</div>;
+  if (loading) return <LoadingState title="Preparing your progress report" detail="Gathering your learning activity and certificates" />;
 
   if (error) return <div className="space-y-4 rounded-3xl border border-rose-200 bg-white p-6"><p role="alert" className="text-sm text-rose-800">{error}</p><Button onClick={() => window.location.reload()}>Try again</Button></div>;
 

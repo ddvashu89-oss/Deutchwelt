@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { ArrowRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock3, FileUp, Mic, PenTool, Plus, TrendingUp, Users, Video } from 'lucide-react';
 
 export function TeacherDashboard() {
@@ -24,7 +25,7 @@ export function TeacherDashboard() {
   };
   useEffect(() => { void load(); }, []);
 
-  if (loading) return <div className="space-y-4" aria-busy="true"><Skeleton className="h-52 rounded-3xl"/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1,2,3,4].map(item => <Skeleton key={item} className="h-28 rounded-2xl"/>)}</div><Skeleton className="h-72 rounded-3xl"/></div>;
+  if (loading) return <div className="space-y-4" aria-busy="true"><LoadingState title={language === 'de' ? 'Klassenraum wird geladen' : 'Loading your classroom'} compact /><Skeleton className="h-52 rounded-3xl"/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1,2,3,4].map(item => <Skeleton key={item} className="h-28 rounded-2xl"/>)}</div><Skeleton className="h-72 rounded-3xl"/></div>;
   if (error) return <div role="alert" className="dw-card mx-auto max-w-xl p-6 text-center"><h1 className="text-xl font-extrabold text-navy-950">{language === 'de' ? 'Lehrkraft-Dashboard nicht verfügbar' : 'Teacher dashboard unavailable'}</h1><p className="mt-2 text-sm text-slate-500">{error}</p><button onClick={() => void load()} className="mt-5 rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-bold text-white">{language === 'de' ? 'Erneut versuchen' : 'Try again'}</button></div>;
 
   const classes = data?.upcomingClasses || [];

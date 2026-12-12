@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js';
 import { Logo } from '../../components/brand/Logo.js';
 import { Button } from '../../components/ui/Button.js';
 import { Input } from '../../components/ui/Input.js';
+import { LoadingMark } from '../../components/ui/LoadingState.js';
 import { Mail, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.js';
 
@@ -84,7 +85,7 @@ export function ForgotPasswordPage() {
                 disabled={loading}
                 className="w-full py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all"
               >
-                {loading ? 'Wird gesendet...' : 'Link zum Zurücksetzen senden'}
+                {loading && <LoadingMark small className="mr-2 align-middle" />}{loading ? 'Wird gesendet...' : 'Link zum Zurücksetzen senden'}
               </button>
 
               <div className="text-center pt-2">
@@ -167,7 +168,7 @@ export function ResetPasswordPage() {
                 disabled={loading || !token}
                 className="w-full py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm shadow-md transition-all"
               >
-                {loading ? (de ? 'Wird aktualisiert…' : 'Updating…') : (de ? 'Passwort aktualisieren' : 'Update password')}
+                {loading && <LoadingMark small className="mr-2 align-middle" />}{loading ? (de ? 'Wird aktualisiert…' : 'Updating…') : (de ? 'Passwort aktualisieren' : 'Update password')}
               </button>
             </form>
           )}

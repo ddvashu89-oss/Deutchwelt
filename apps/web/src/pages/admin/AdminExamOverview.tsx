@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 
 type Student = {id:string; firstName:string; lastName:string; email:string};
 type Batch = {id:string; name:string};
@@ -38,7 +39,7 @@ export function AdminExamOverview() {
         <option value="">{t('ops.selectStudent')}</option>{students.map(s=><option key={s.id} value={s.id}>{s.firstName} {s.lastName} · {s.email}</option>)}
       </select>
     </label>
-    {loading && <p role="status">{t('ops.loading')}</p>}
+    {loading && <LoadingState title={t('ops.loading').replace(/\s*…$/, '')} compact />}
     {error && <div role="alert"><p>{t('ops.reportError')}</p><Button onClick={()=>retry(n=>n+1)}>{t('ops.retry')}</Button></div>}
     {!loading && !error && !students.length && <p>{t('ops.noStudents')}</p>}
     {report && <>

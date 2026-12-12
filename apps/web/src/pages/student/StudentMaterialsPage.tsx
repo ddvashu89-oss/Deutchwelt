@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api.js';
+import { beginRequest } from '../../lib/requestActivity.js';
 import { Badge } from '../../components/ui/Badge.js';
 import { Button } from '../../components/ui/Button.js';
 import { Modal } from '../../components/ui/Modal.js';
@@ -36,6 +37,7 @@ export function StudentMaterialsPage() {
 
   async function saveOffline(material: any) {
     setOfflineError('');
+    const finish = beginRequest();
     try {
       const response = await fetch(material.fileUrl, { credentials: 'include' });
       if (!response.ok) throw new Error('This file could not be downloaded for offline use.');
@@ -44,6 +46,7 @@ export function StudentMaterialsPage() {
       const next = { ...offlineSaved, [material.id]: true }; setOfflineSaved(next);
       localStorage.setItem('dw-offline-materials', JSON.stringify(next));
     } catch (e: any) { setOfflineError(e.message || 'Offline saving is not available in this browser.'); }
+    finally { finish(); }
   }
 
   useEffect(() => {

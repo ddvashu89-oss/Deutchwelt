@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { Skeleton } from '../../components/ui/Skeleton.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { CertificateModal } from '../../components/ui/CertificateModal.js';
 import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Clock3, Flame, GraduationCap, Play, Sparkles, Target, Trophy, Video } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export function StudentDashboard() {
 
   useEffect(() => { void load(); }, []);
 
-  if (loading) return <div className="space-y-4" aria-busy="true"><Skeleton className="h-60 rounded-3xl" /><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1,2,3,4].map(item => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div><div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-72 rounded-3xl lg:col-span-2" /><Skeleton className="h-72 rounded-3xl" /></div></div>;
+  if (loading) return <div className="space-y-4" aria-busy="true"><LoadingState title={language === 'de' ? 'Lernbereich wird geladen' : 'Loading your learning space'} compact /><Skeleton className="h-60 rounded-3xl" /><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1,2,3,4].map(item => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div><div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-72 rounded-3xl lg:col-span-2" /><Skeleton className="h-72 rounded-3xl" /></div></div>;
   if (error) return <div role="alert" className="dw-card mx-auto max-w-xl p-6 text-center"><h1 className="font-heading text-xl font-bold text-navy-950">{language === 'de' ? 'Dashboard konnte nicht geladen werden' : 'We could not load your dashboard'}</h1><p className="mt-2 text-sm text-slate-500">{error}</p><button onClick={() => void load()} className="mt-5 rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-bold text-white">{language === 'de' ? 'Erneut versuchen' : 'Try again'}</button></div>;
 
   const enrollments = data?.enrollments || [];

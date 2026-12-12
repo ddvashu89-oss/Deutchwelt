@@ -9,6 +9,7 @@ import { PublicLayout } from './layouts/PublicLayout.js';
 import { DashboardLayout } from './layouts/DashboardLayout.js';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.js';
 import { JourneyLoadingScreen } from './components/ui/JourneyLoadingScreen.js';
+import { GlobalLoadingIndicator } from './components/ui/GlobalLoadingIndicator.js';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage.js';
@@ -102,6 +103,7 @@ export function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
+          <GlobalLoadingIndicator />
           <AuthProvider>
             <BrowserRouter>
               <Routes>

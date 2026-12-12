@@ -183,6 +183,59 @@
   transform: rotateY(180deg);
 }
 
+/* Shared loading language for public, student, teacher and admin surfaces. */
+.dw-loading-mark {
+  position: relative;
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #f4ead5;
+}
+
+.dw-loading-mark::before {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #e1d2b7;
+  border-top-color: #173b54;
+  border-right-color: #b78b46;
+  border-radius: inherit;
+  content: '';
+  animation: dw-loading-spin 900ms linear infinite;
+}
+
+.dw-loading-mark-small {
+  width: 1rem;
+  height: 1rem;
+  background: transparent;
+}
+
+.dw-loading-mark-small::before { border-width: 2px; }
+
+.dw-loading-progress { animation: dw-loading-travel 1.4s ease-in-out infinite; }
+
+.dw-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #eee7d9;
+}
+
+.dw-skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 15%, #fffcf6b8 50%, transparent 85%);
+  content: '';
+  transform: translateX(-100%);
+  animation: dw-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes dw-loading-spin { to { transform: rotate(360deg); } }
+@keyframes dw-loading-travel { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
+@keyframes dw-skeleton-shimmer { to { transform: translateX(100%); } }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,3 +1,5 @@
+import { beginRequest } from './requestActivity.js';
+
 const API_BASE = '/api/v1';
 
 export class ApiError extends Error {
@@ -48,6 +50,15 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+async function request<T>(url: string, options: RequestInit): Promise<T> {
+  const finish = beginRequest();
+  try {
+    return await handleResponse<T>(await fetch(url, options));
+  } finally {
+    finish();
+  }
+}
+
 export const api = {
   async get<T>(endpoint: string, params?: Record<string, any>): Promise<T> {
     let url = `${API_BASE}${endpoint}`;
@@ -62,19 +73,17 @@ export const api = {
       if (qs) url += `?${qs}`;
     }
 
-    const res = await fetch(url, {
+    return request<T>(url, {
       method: 'GET',
       credentials: 'include',
       headers: {
         'Accept': 'application/json'
       }
     });
-
-    return handleResponse<T>(res);
   },
 
   async post<T>(endpoint: string, body?: any): Promise<T> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    return request<T>(`${API_BASE}${endpoint}`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -83,12 +92,10 @@ export const api = {
       },
       body: body ? JSON.stringify(body) : undefined
     });
-
-    return handleResponse<T>(res);
   },
 
   async put<T>(endpoint: string, body?: any): Promise<T> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    return request<T>(`${API_BASE}${endpoint}`, {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -97,12 +104,10 @@ export const api = {
       },
       body: body ? JSON.stringify(body) : undefined
     });
-
-    return handleResponse<T>(res);
   },
 
   async patch<T>(endpoint: string, body?: any): Promise<T> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    return request<T>(`${API_BASE}${endpoint}`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -111,24 +116,20 @@ export const api = {
       },
       body: body ? JSON.stringify(body) : undefined
     });
-
-    return handleResponse<T>(res);
   },
 
   async delete<T>(endpoint: string): Promise<T> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    return request<T>(`${API_BASE}${endpoint}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: {
         'Accept': 'application/json'
       }
     });
-
-    return handleResponse<T>(res);
   },
 
   async upload<T>(endpoint: string, formData: FormData): Promise<T> {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    return request<T>(`${API_BASE}${endpoint}`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -136,7 +137,5 @@ export const api = {
       },
       body: formData
     });
-
-    return handleResponse<T>(res);
   }
 };

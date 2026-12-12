@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { Badge } from '../../components/ui/Badge.js';
 import { Button } from '../../components/ui/Button.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { Calendar, Clock, Video, Bell, CheckCircle2 } from 'lucide-react';
 
 export function StudentSchedulePage() {
@@ -73,9 +74,9 @@ export function StudentSchedulePage() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preferences.emailReminders} onChange={e=>setPreferences({...preferences,emailReminders:e.target.checked})}/> Email reminders</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preferences.whatsappReminders} onChange={e=>setPreferences({...preferences,whatsappReminders:e.target.checked})}/> WhatsApp reminders</label>
         {preferences.whatsappReminders && <label className="text-xs font-semibold sm:col-span-2">WhatsApp number with country code<input required value={preferences.reminderPhone} onChange={e=>setPreferences({...preferences,reminderPhone:e.target.value})} placeholder="+919876543210" className="mt-1 block w-full rounded-xl border border-gray-300 p-3 text-sm"/></label>}
-        <div className="sm:col-span-2"><Button size="sm" disabled={savingPreferences}>{savingPreferences ? 'Saving…' : 'Save reminder preferences'}</Button></div>
+        <div className="sm:col-span-2"><Button size="sm" isLoading={savingPreferences}>{savingPreferences ? 'Saving…' : 'Save reminder preferences'}</Button></div>
       </form>
-      {loading ? <div className="rounded-2xl bg-white p-8 text-sm text-dark-muted">Loading schedule…</div> : (
+      {loading ? <LoadingState title="Loading your schedule" detail="Checking your upcoming classes and reminders" /> : (
         <>
           <section className="space-y-3"><h2 className="text-lg font-bold text-navy">Upcoming</h2>
             {upcoming.length ? upcoming.map(item => <article key={item.id} className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">

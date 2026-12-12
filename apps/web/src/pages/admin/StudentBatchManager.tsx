@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
+import { LoadingState } from '../../components/ui/LoadingState.js';
 import { Modal } from '../../components/ui/Modal.js';
 
 type Teacher = { id: string; name: string; email: string };
@@ -73,7 +74,7 @@ export function StudentBatchManager({ student, onClose, onChanged }: { student: 
   return (
     <Modal isOpen={Boolean(student)} onClose={onClose} title={student ? `${student.firstName} ${student.lastName} · Batches` : 'Student batches'} description="View assigned teachers and manage this student's cohorts." maxWidth="2xl">
       <div className="space-y-5 text-sm">
-        {loading && <p role="status" className="text-dark-muted">Loading batch details…</p>}
+        {loading && <LoadingState title="Loading batch details" compact />}
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-red-700">{error}</p>}
         {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-800">{notice}</p>}
 
