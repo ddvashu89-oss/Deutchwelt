@@ -1,16 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api"
+      "source": "/api/:path*",
+      "destination": "https://deutschwelt-api.vecosis.shop/api/:path*"
     },
     {
-      "source": "/api",
-      "destination": "/api"
-    },
-    {
-      "source": "/uploads/(.*)",
-      "destination": "/api"
+      "source": "/uploads/:path*",
+      "destination": "https://deutschwelt-api.vecosis.shop/uploads/:path*"
     },
     {
       "source": "/(.*)",

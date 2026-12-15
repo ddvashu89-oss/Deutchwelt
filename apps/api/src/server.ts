@@ -6,7 +6,14 @@ async function bootstrap() {
   if (productionConfigProblems.length) {
     throw new Error(`Invalid production configuration:\n- ${productionConfigProblems.join('\n- ')}`);
   }
-  await checkDatabaseConnection();
+  // A persistent Node process can start before the local MariaDB service is ready.
+  // The production request guard keeps returning 503 until the check succeeds.
+  async function connect() {
+    if (!(await checkDatabaseConnection()) && env.isProd) {
+      setTimeout(connect, 10000).unref();
+    }
+  }
+  await connect();
 
   const server = app.listen(env.PORT, () => {
     console.log(`=================================================`);

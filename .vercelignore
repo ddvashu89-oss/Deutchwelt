@@ -1,0 +1,5 @@
+# cPanel serves the API. Exclude old generated Vercel handlers and local builds.
+/api/
+/apps/web/api/
+/tmp/
+*.sql

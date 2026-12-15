@@ -68,8 +68,7 @@ export async function checkDatabaseConnection(): Promise<boolean> {
     return true;
   } catch (error: any) {
     isDatabaseConnected = false;
-    const sanitizedUrl = env.DATABASE_URL.replace(/:[^:@]+@/, ':****@');
-    console.warn(`[Database Warning] Could not connect to MySQL at ${sanitizedUrl}.`);
+    console.warn('[Database Warning] Could not connect to MySQL.', error?.errorCode ?? error?.code ?? '');
     return false;
   }
 }

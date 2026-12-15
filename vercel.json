@@ -1,23 +1,10 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build --workspace=@deutschwelt/web",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    },
-    {
-      "source": "/api",
-      "destination": "/api"
-    },
-    {
-      "source": "/uploads/(.*)",
-      "destination": "/api"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/:path*", "destination": "https://deutschwelt-api.vecosis.shop/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://deutschwelt-api.vecosis.shop/uploads/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

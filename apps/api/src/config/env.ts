@@ -49,8 +49,10 @@ if (isProd) {
   } else {
     try {
       const databaseHost = new URL(env.DATABASE_URL).hostname;
-      if (!databaseHost || ['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost)) {
-        productionConfigProblems.push('DATABASE_URL must use the remote MySQL host in production.');
+      if (!databaseHost) {
+        productionConfigProblems.push('DATABASE_URL must specify a MySQL host.');
+      } else if (process.env.VERCEL && ['localhost', '127.0.0.1', '[::1]'].includes(databaseHost)) {
+        productionConfigProblems.push('DATABASE_URL must use a remote MySQL host on Vercel.');
       }
     } catch {
       productionConfigProblems.push('DATABASE_URL must be a valid MySQL connection URL.');
