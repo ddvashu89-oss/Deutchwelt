@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.js';
 import { api } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.js';
 import { Badge } from '../../components/ui/Badge.js';
@@ -24,6 +25,7 @@ import {
 export function LessonPlayerPage() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
+  const { isStudent } = useAuth();
 
   const [lesson, setLesson] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -35,24 +37,33 @@ export function LessonPlayerPage() {
   const [showTranscript, setShowTranscript] = useState(false);
 
   useEffect(() => {
+    let active = true;
     async function loadLesson() {
+      setLesson(null);
       setLoading(true);
       setExerciseResult(null);
       setUserAnswers({});
       try {
         const res: any = await api.get(`/lessons/${lessonId}`);
-        if (res.success) {
+        if (active && res.success && res.lesson) {
           setLesson(res.lesson);
           setCompleted(res.lesson.isCompleted || false);
+          if (isStudent && !res.lesson.isCompleted) {
+            // Saving a bookmark must not block reading the lesson.
+            void api.post(`/lessons/${lessonId}/start`).catch(() => {
+              console.warn('Could not save lesson start.');
+            });
+          }
         }
       } catch (e) {
         console.error('Error fetching lesson:', e);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadLesson();
-  }, [lessonId]);
+    return () => { active = false; };
+  }, [lessonId, isStudent]);
 
   const handleOptionSelect = (questionId: string, optionLabel: string) => {
     setUserAnswers(prev => ({

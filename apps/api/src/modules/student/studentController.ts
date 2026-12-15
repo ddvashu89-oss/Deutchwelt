@@ -4,6 +4,7 @@ import { VocabMasteryStatus } from '@deutschwelt/shared';
 import { prisma, isDatabaseConnected } from '../../services/prisma.js';
 import { store } from '../../services/store.js';
 import { AppError } from '../../middleware/errorHandler.js';
+import { learningPath } from './learningPath.js';
 import { driveFileUrl } from '../../services/googleDrive.js';
 
 export async function getStudentDashboard(req: Request, res: Response, next: NextFunction) {
@@ -18,7 +19,7 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
       const [
         profile,
         enrollments,
-        completedLessons,
+        activity,
         vocabStats,
         exerciseAttempts,
         assignments,
@@ -31,8 +32,13 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
             course: {
               include: {
                 units: {
+                  orderBy: { order: 'asc' },
                   include: {
-                    lessons: { select: { id: true, title: true, order: true } }
+                    lessons: {
+                      where: { status: 'PUBLISHED' },
+                      orderBy: { order: 'asc' },
+                      select: { id: true, title: true }
+                    }
                   }
                 }
               }
@@ -66,30 +72,8 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
 
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
-      const minutesSpentToday = Math.round(completedLessons.reduce((sum, lesson) => sum + (lesson.updatedAt >= startOfDay ? lesson.timeSpentSeconds : 0), 0) / 60);
-      const completedLessonCount = completedLessons.filter(lesson => lesson.isCompleted).length;
-
-      // Recommended / Continue learning lesson
-      const activeEnrollment = enrollments[0];
-      let continueLesson: any = null;
-      if (activeEnrollment && activeEnrollment.course.units.length > 0) {
-        const completedIds = new Set(completedLessons.filter(cl => cl.isCompleted).map(cl => cl.lessonId));
-        for (const unit of activeEnrollment.course.units) {
-          for (const lesson of unit.lessons) {
-            if (!completedIds.has(lesson.id)) {
-              continueLesson = {
-                id: lesson.id,
-                title: lesson.title,
-                unitTitle: unit.title,
-                courseSlug: activeEnrollment.course.slug,
-                courseTitle: activeEnrollment.course.title
-              };
-              break;
-            }
-          }
-          if (continueLesson) break;
-        }
-      }
+      const minutesSpentToday = Math.round(activity.reduce((sum, lesson) => sum + (lesson.updatedAt >= startOfDay ? lesson.timeSpentSeconds : 0), 0) / 60);
+      const completedLessonCount = activity.filter(lesson => lesson.isCompleted).length;
 
       return res.json({
         success: true,
@@ -104,17 +88,8 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
           completedLessonsCount: completedLessonCount,
           enrolledCoursesCount: enrollments.length,
           upcomingAssignmentsCount: assignments.filter(a => a.submissions.length === 0).length,
-          continueLesson,
+          ...learningPath(enrollments, activity),
           upcomingClasses: upcomingClasses.map((item: any) => ({ id: item.id, title: item.title, startsAt: item.startsAt, durationMinutes: item.durationMinutes, meetingUrl: item.meetingUrl, batchName: item.batch.name })),
-          enrollments: enrollments.map(e => ({
-            id: e.id,
-            courseId: e.courseId,
-            courseTitle: e.course.title,
-            courseSlug: e.course.slug,
-            level: e.course.level,
-            progressPercentage: e.progressPercentage,
-            status: e.status
-          })),
           recentActivity: [
             ...exerciseAttempts.slice(0, 3).map(a => ({
               id: a.id,
@@ -128,20 +103,19 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
       });
     } else {
       const profile = store.studentProfiles.find(sp => sp.userId === userId);
-      const enrollments = store.enrollments.filter(e => e.userId === userId).map(e => {
+      const enrollments = store.enrollments.filter(e => e.userId === userId).flatMap(e => {
         const course = store.courses.find(c => c.id === e.courseId);
-        return {
-          id: e.id,
-          courseId: e.courseId,
-          courseTitle: course?.title || 'German Course',
-          courseSlug: course?.slug || 'course',
-          level: course?.level || 'A1',
-          progressPercentage: e.progressPercentage,
-          status: e.status
-        };
+        if (!course) return [];
+        const units = store.units.filter(u => u.courseId === course.id).sort((a, b) => a.order - b.order)
+          .map(unit => ({
+            ...unit,
+            lessons: store.lessons.filter(l => l.unitId === unit.id && l.status === 'PUBLISHED')
+              .sort((a, b) => a.order - b.order)
+          }));
+        return [{ ...e, course: { ...course, units } }];
       });
-
-      const completedLessons = store.lessonProgress.filter(lp => lp.userId === userId && lp.isCompleted);
+      const activity = store.lessonProgress.filter(lp => lp.userId === userId);
+      const completedLessons = activity.filter(lp => lp.isCompleted);
       const vocabStats = store.studentVocabProgress.filter(vp => vp.userId === userId);
       const wordsLearned = vocabStats.length;
       const wordsMastered = vocabStats.filter(vp => vp.box === 5 || vp.status === VocabMasteryStatus.MASTERED).length;
@@ -150,29 +124,6 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
       const avgAccuracy = exerciseAttempts.length > 0
         ? Math.round(exerciseAttempts.reduce((acc, curr) => acc + curr.percentage, 0) / exerciseAttempts.length)
         : 0;
-
-      const completedIds = new Set(completedLessons.map(cl => cl.lessonId));
-      const targetLevel = profile?.currentLevel || 'A1';
-      const activeCourse = store.courses.find(c => c.level === targetLevel) || store.courses[0];
-
-      let continueLesson: any = null;
-      if (activeCourse && activeCourse.units) {
-        for (const unit of activeCourse.units) {
-          for (const lesson of unit.lessons) {
-            if (!completedIds.has(lesson.id)) {
-              continueLesson = {
-                id: lesson.id,
-                title: lesson.title,
-                unitTitle: unit.title,
-                courseSlug: activeCourse.slug,
-                courseTitle: activeCourse.title
-              };
-              break;
-            }
-          }
-          if (continueLesson) break;
-        }
-      }
 
       const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
       const minutesSpentToday = Math.round(completedLessons.filter(lesson => new Date(lesson.completedAt || lesson.updatedAt || 0) >= startOfDay).reduce((sum, lesson) => sum + (lesson.timeSpentSeconds || 0), 0) / 60);
@@ -194,8 +145,7 @@ export async function getStudentDashboard(req: Request, res: Response, next: Nex
           completedLessonsCount: completedLessons.length,
           enrolledCoursesCount: enrollments.length,
           upcomingAssignmentsCount: 0,
-          continueLesson,
-          enrollments,
+          ...learningPath(enrollments, activity),
           upcomingClasses: [],
           recentActivity: []
         }

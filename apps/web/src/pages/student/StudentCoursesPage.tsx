@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext.js';
+import { lessonAction } from '../../lib/lessonAction.js';
 import { api } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { Button } from '../../components/ui/Button.js';
@@ -53,18 +55,21 @@ interface Course {
   totalLessons?: number;
   units: Unit[];
   progressPercentage?: number;
+  hasStarted?: boolean;
+  continueLessonId?: string;
+  completedLessonIds?: string[];
   isEnrolled?: boolean;
   pricePaise?: number;
 }
 
 export function StudentCoursesPage() {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<'enrolled' | 'all'>('enrolled');
   const [courses, setCourses] = useState<Course[]>([]);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<Set<string>>(new Set());
-  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState<string>('ALL');
@@ -107,6 +112,7 @@ export function StudentCoursesPage() {
       }
 
       setEnrolledCourseIds(enrolledIds);
+      if (!enrolledIds.size) setActiveTab('all');
 
       // Map progress percentage into courses
       const enrichedCourses = allCourses.map(c => {
@@ -117,6 +123,10 @@ export function StudentCoursesPage() {
         return {
           ...c,
           progressPercentage,
+          hasStarted: enrollment?.hasStarted ?? progressPercentage > 0,
+          continueLessonId: enrollment?.continueLesson?.id ??
+            (dashStats?.continueLesson?.courseSlug === c.slug ? dashStats.continueLesson.id : undefined),
+          completedLessonIds: enrollment?.completedLessonIds,
           isEnrolled: enrolledIds.has(c.id) || enrolledIds.has(c.slug)
         };
       });
@@ -417,8 +427,7 @@ export function StudentCoursesPage() {
             const progress = course.progressPercentage || 0;
             const isEnrolled = course.isEnrolled || enrolledCourseIds.has(course.id);
 
-            // Find first lesson for 1-click continue
-            const firstLessonId = course.units?.[0]?.lessons?.[0]?.id;
+            const lessonId = course.continueLessonId ?? course.units?.find(unit => unit.lessons?.length)?.lessons[0].id;
             const courseCert = certificates.find(c => c.courseId === course.id);
 
             return (
@@ -469,10 +478,10 @@ export function StudentCoursesPage() {
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       {isEnrolled ? (
                         <>
-                          {firstLessonId && <Link to={`/lessons/${firstLessonId}`}>
+                          {lessonId && <Link to={`/lessons/${lessonId}`}>
                             <Button variant="default" size="sm" className="font-bold">
                               <PlayCircle className="w-4 h-4 mr-1.5" />
-                              {progress > 0 ? 'Weiterlernen' : 'Start Lesson'}
+                              {progress >= 100 ? (language === 'de' ? 'Wiederholen' : 'Review course') : lessonAction(!!course.hasStarted, language)}
                             </Button>
                           </Link>}
                           {courseCert ? (
@@ -576,10 +585,8 @@ export function StudentCoursesPage() {
                             {/* Lessons List inside Unit */}
                             <div className="divide-y divide-gray-100">
                               {unit.lessons && unit.lessons.length > 0 ? (
-                                unit.lessons.map((lesson, lIdx) => {
-                                  // Mark lesson 1 completed as sample or based on progress
-                                  const isSampleCompleted =
-                                    progress > 0 && uIdx === 0 && lIdx === 0;
+                                unit.lessons.map(lesson => {
+                                  const isCompleted = course.completedLessonIds?.includes(lesson.id) ?? lesson.isCompleted;
 
                                   return (
                                     <div
@@ -587,7 +594,7 @@ export function StudentCoursesPage() {
                                       className="p-3.5 sm:px-5 flex items-center justify-between hover:bg-gray-50/80 transition-colors"
                                     >
                                       <div className="flex items-center gap-3">
-                                        {isSampleCompleted ? (
+                                        {isCompleted ? (
                                           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                                         ) : (
                                           <PlayCircle className="w-5 h-5 text-navy-400 shrink-0" />
@@ -608,7 +615,7 @@ export function StudentCoursesPage() {
                                       </div>
 
                                       <div className="flex items-center gap-2">
-                                        {isSampleCompleted && (
+                                        {isCompleted && (
                                           <Badge
                                             variant="success"
                                             className="text-[11px] hidden sm:inline-flex"
@@ -618,11 +625,11 @@ export function StudentCoursesPage() {
                                         )}
                                         <Link to={`/lessons/${lesson.id}`}>
                                           <Button
-                                            variant={isSampleCompleted ? 'outline' : 'default'}
+                                            variant={isCompleted ? 'outline' : 'default'}
                                             size="sm"
                                             className="text-xs"
                                           >
-                                            {isSampleCompleted ? 'Wiederholen' : 'Starten'}
+                                            {isCompleted ? 'Wiederholen' : 'Starten'}
                                             <ArrowRight className="w-3 h-3 ml-1" />
                                           </Button>
                                         </Link>

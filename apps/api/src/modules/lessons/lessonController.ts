@@ -138,6 +138,47 @@ export async function getLessonById(req: Request, res: Response, next: NextFunct
   }
 }
 
+export async function startLesson(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.user) return next(new AppError('Unauthorized', 401));
+    const userId = req.user.id;
+    const { lessonId } = req.params;
+    const now = new Date();
+    if (isDatabaseConnected) {
+      const lesson = await prisma.lesson.findFirst({
+        where: {
+          id: lessonId, status: 'PUBLISHED',
+          unit: { course: { enrollments: { some: { userId, status: 'ACTIVE' } } } }
+        },
+        select: { id: true }
+      });
+      if (!lesson) return next(new AppError('Lesson unavailable for this enrollment.', 403));
+
+      // Never reset completion, scores or study time when reopening a lesson.
+      await prisma.lessonProgress.upsert({
+        where: { userId_lessonId: { userId, lessonId } },
+        create: { userId, lessonId },
+        update: { updatedAt: now }
+      });
+    } else {
+      const lesson = store.lessons.find(l => l.id === lessonId && l.status === 'PUBLISHED');
+      const unit = lesson && store.units.find(u => u.id === lesson.unitId);
+      if (!unit || !store.enrollments.some(e => e.userId === userId && e.courseId === unit.courseId && e.status === 'ACTIVE')) {
+        return next(new AppError('Lesson unavailable for this enrollment.', 403));
+      }
+      const row = store.lessonProgress.find(lp => lp.userId === userId && lp.lessonId === lessonId);
+      if (row) row.updatedAt = now.toISOString();
+      else store.lessonProgress.push({
+        id: `lp-${userId}-${lessonId}`, userId, lessonId, isCompleted: false,
+        timeSpentSeconds: 0, updatedAt: now.toISOString(), createdAt: now.toISOString()
+      });
+    }
+    return res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function markLessonComplete(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.user) {
