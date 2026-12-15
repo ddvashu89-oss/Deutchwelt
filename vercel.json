@@ -3,8 +3,8 @@
   "buildCommand": "npm run build --workspace=@deutschwelt/web",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://deutschwelt-api.vecosis.shop/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://deutschwelt-api.vecosis.shop/uploads/:path*" },
+    { "source": "/api/:path*", "destination": "/api/gateway" },
+    { "source": "/uploads/:path*", "destination": "/api/gateway" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

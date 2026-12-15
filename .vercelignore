@@ -1,5 +1,7 @@
-# cPanel serves the API. Exclude old generated Vercel handlers and local builds.
-/api/
+# Exclude previous generated API bundles. Only the HTTPS gateway runs on Vercel.
+/api/index.js
+/api/health.js
+/api/*path*.js
 /apps/web/api/
 /tmp/
 *.sql
