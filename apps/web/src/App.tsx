@@ -52,6 +52,7 @@ import { TeacherSchedulePage } from './pages/teacher/TeacherSchedulePage.js';
 
 // Admin Pages
 import { AdminExamOverview } from './pages/admin/AdminExamOverview.js';
+import { AdminReviewsPage } from './pages/admin/AdminReviewsPage.js';
 import { AdminDashboard } from './pages/admin/AdminDashboard.js';
 import { AdminStudentsPage } from './pages/admin/AdminStudentsPage.js';
 import { AdminTeachersPage } from './pages/admin/AdminTeachersPage.js';
@@ -197,6 +198,7 @@ export function App() {
             >
               <Route index element={<AdminDashboard />} />
               <Route path="exam-overview" element={<AdminExamOverview />} />
+              <Route path="reviews" element={<AdminReviewsPage />} />
               <Route path="exams" element={<TeacherExamsPage admin />} />
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="students" element={<AdminStudentsPage />} />

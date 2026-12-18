@@ -65,6 +65,9 @@ export function TeacherExamsPage({ admin = false }: { admin?: boolean }) {
       if (!batchId && assigned.length) setBatchId(assigned[0].id);
       if (admin && assigned.length && !teacherProfileId) setTeacherProfileId(assigned[0].assignedTeachers?.[0]?.id || '');
       setExams(examRes.exams || []);
+      const requestedReview = admin ? new URLSearchParams(window.location.search).get('review') : null;
+      const requestedExam = requestedReview && (examRes.exams || []).find((exam: any) => exam.id === requestedReview);
+      if (requestedExam) await loadAttempts(requestedExam);
     } catch (e: any) {
       setError(e.message || 'Could not load exams.');
     } finally { setLoading(false); }
@@ -119,7 +122,7 @@ export function TeacherExamsPage({ admin = false }: { admin?: boolean }) {
   };
 
   const loadAttempts = async (exam: any) => {
-    const result: any = await api.get(`/exams/teacher/${exam.id}/attempts`);
+    const result: any = await api.get(admin ? `/admin/exams/${exam.id}/attempts` : `/exams/teacher/${exam.id}/attempts`);
     setReviewExam(exam); setAttempts(result.attempts || []); setAttemptQuestions(result.questions || []);
     const scores: Record<string, string> = {}; const feedback: Record<string, string> = {};
     for (const attempt of result.attempts || []) {
@@ -153,7 +156,7 @@ export function TeacherExamsPage({ admin = false }: { admin?: boolean }) {
     }
     setGradingId(attempt.id);
     try {
-      await api.post(`/exams/teacher/attempts/${attempt.id}/grade`, {
+      await api.post(admin ? `/admin/exams/attempts/${attempt.id}/grade` : `/exams/teacher/attempts/${attempt.id}/grade`, {
         scores: parsedScores.map(({ questionId, points, feedback }) => ({ questionId, points, feedback })),
         teacherFeedback: overallFeedback[attempt.id] || ''
       });
@@ -226,7 +229,7 @@ export function TeacherExamsPage({ admin = false }: { admin?: boolean }) {
         <div className="flex items-center gap-2"><Users className="h-5 w-5 text-navy" /><h2 className="text-xl font-bold text-navy">{t('exam.title')}</h2></div>
         {loading ? <Skeleton className="h-44 w-full rounded-2xl" /> : exams.length === 0 ? <p className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-dark-muted">{t('exam.noTeacherExams')}</p> : <div className="grid gap-4 xl:grid-cols-2">{exams.map(exam => <article key={exam.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-subtle">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{exam.format} · {exam.level}</Badge><Badge variant={exam.status === 'PUBLISHED' ? 'default' : 'outline'}>{t(`exam.${String(exam.status).toLowerCase()}`)}</Badge></div><h3 className="mt-3 text-lg font-bold text-navy">{exam.title}</h3><p className="mt-1 text-sm text-dark-muted">{exam.batch.name} · {Array.isArray(exam.questions) ? exam.questions.length : 0} {t('exam.questionBuilder').toLowerCase()}</p></div><div className="flex items-center gap-1.5 text-xs font-semibold text-dark-muted"><Clock3 className="h-4 w-4" />{exam.durationMinutes} {t('exam.minutesShort')}</div></div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">{!admin && <Button size="sm" variant="outline" onClick={() => review(exam)}>{t('exam.review')}</Button>}{admin && !exam._count.attempts && <Button size="sm" variant="outline" onClick={() => editExam(exam)}>Edit</Button>}{exam.status !== 'PUBLISHED' && <Button size="sm" onClick={() => changeStatus(exam, 'PUBLISHED')}>{t('exam.published')}</Button>}{exam.status !== 'ARCHIVED' && <Button size="sm" variant="outline" onClick={() => changeStatus(exam, 'ARCHIVED')}>{t('exam.archived')}</Button>}{exam.status !== 'DRAFT' && <Button size="sm" variant="outline" onClick={() => changeStatus(exam, 'DRAFT')}>{t('exam.draft')}</Button>}<span className="ml-auto flex items-center gap-1 text-xs text-dark-muted"><CalendarClock className="h-3.5 w-3.5" />{exam._count.attempts} {t('exam.attempts').toLowerCase()}</span></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4"><Button size="sm" variant="outline" onClick={() => review(exam)}>{t('exam.review')}</Button>{admin && !exam._count.attempts && <Button size="sm" variant="outline" onClick={() => editExam(exam)}>Edit</Button>}{exam.status !== 'PUBLISHED' && <Button size="sm" onClick={() => changeStatus(exam, 'PUBLISHED')}>{t('exam.published')}</Button>}{exam.status !== 'ARCHIVED' && <Button size="sm" variant="outline" onClick={() => changeStatus(exam, 'ARCHIVED')}>{t('exam.archived')}</Button>}{exam.status !== 'DRAFT' && <Button size="sm" variant="outline" onClick={() => changeStatus(exam, 'DRAFT')}>{t('exam.draft')}</Button>}<span className="ml-auto flex items-center gap-1 text-xs text-dark-muted"><CalendarClock className="h-3.5 w-3.5" />{exam._count.attempts} {t('exam.attempts').toLowerCase()}</span></div>
           {reviewExam?.id === exam.id && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">{attempts.length === 0 ? <p className="text-sm text-dark-muted">{t('exam.noAttempts')}</p> : attempts.map(attempt => <div key={attempt.id} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold text-navy">{attempt.user.firstName} {attempt.user.lastName}</p><p className="text-xs text-dark-muted">{attempt.user.email} · {t('exam.attempt')} {attempt.attemptNumber}</p></div><Badge variant="outline">{t(attempt.status === 'IN_PROGRESS' ? 'exam.inProgress' : attempt.status === 'NEEDS_REVIEW' ? 'exam.needsReview' : 'exam.graded')}</Badge></div>
             {attempt.status !== 'IN_PROGRESS' && <><p className="mt-2 text-xs font-semibold text-dark-muted">{t('exam.score')}: {attempt.score ?? 0}/{attempt.maxScore}{attempt.percentage !== null ? ` · ${Math.round(attempt.percentage)}%` : ''}</p>

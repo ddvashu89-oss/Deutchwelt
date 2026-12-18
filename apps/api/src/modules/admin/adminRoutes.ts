@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getDashboardInsights, getDashboardReviews } from './dashboardInsights.js';
 import {
   getAdminAnalytics,
   getStudents,
@@ -50,7 +51,7 @@ import {
   updateTeacherApplication
 } from '../teacherApplications/teacherApplicationController.js';
 
-import { createTeacherExam, getExamOverview, getTeacherExams, updateAdminExam, updateTeacherExamStatus } from '../exams/examController.js';
+import { createTeacherExam, getExamOverview, getTeacherExams, getTeacherExamAttempts, gradeTeacherExamAttempt, updateAdminExam, updateTeacherExamStatus } from '../exams/examController.js';
 import { enrollStudentInBatch, getStudentBatchHistory, removeStudentFromBatch, transferStudentBatch } from './studentBatchesController.js';
 
 const router = Router();
@@ -60,8 +61,12 @@ router.use(requireRole(UserRole.ADMIN));
 
 // Analytics
 router.get('/analytics', getAdminAnalytics);
+router.get('/dashboard-insights', getDashboardInsights);
+router.get('/dashboard-reviews', getDashboardReviews);
 router.get('/exam-overview/:studentId', getExamOverview);
 router.get('/exams', getTeacherExams);
+router.get('/exams/:examId/attempts', getTeacherExamAttempts);
+router.post('/exams/attempts/:attemptId/grade', gradeTeacherExamAttempt);
 router.post('/exams', createTeacherExam);
 router.put('/exams/:examId', updateAdminExam);
 router.patch('/exams/:examId/status', updateTeacherExamStatus);

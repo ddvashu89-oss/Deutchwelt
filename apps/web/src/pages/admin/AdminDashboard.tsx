@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AdminInsights } from './AdminInsights.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { api, ApiError } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -53,6 +54,8 @@ export function AdminDashboard() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState<Record<string, any> | null>(null);
+  const [insights, setInsights] = useState<any>(null);
+  const [insightsError, setInsightsError] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [accessDenied, setAccessDenied] = useState(false);
   const [revision, retry] = useState(0);
@@ -61,6 +64,9 @@ export function AdminDashboard() {
     let current = true;
     setStatus('loading');
     setAccessDenied(false);
+    setInsightsError(false);
+    setInsights(null);
+    api.get<any>('/admin/dashboard-insights').then(response => { if (current && response.success) setInsights(response.insights); }).catch(() => { if (current) setInsightsError(true); });
     api.get<any>('/admin/analytics').then(response => {
       if (!response.success || !response.analytics || typeof response.analytics !== 'object' || Array.isArray(response.analytics)) throw Error();
       if (current) { setData(response.analytics); setStatus('ready'); }
@@ -108,6 +114,7 @@ export function AdminDashboard() {
       </div>}
 
       {status === 'ready' && data && <>
+        {insights ? <AdminInsights insights={insights} /> : insightsError ? <div role="alert" className="dw-card p-4 text-sm text-amber-800">{language === 'de' ? 'Die tägliche Übersicht konnte nicht geladen werden.' : 'Could not load the daily overview.'} <button className="font-bold underline" onClick={() => retry(value => value + 1)}>{language === 'de' ? 'Erneut versuchen' : 'Retry'}</button></div> : <LoadingState title={language === 'de' ? 'Tägliche Übersicht wird geladen' : 'Loading daily overview'} compact />}
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map(({ key, label, icon: Icon, tone }) => (
             <div key={key} className="dw-card dw-card-interactive min-w-0 p-4 sm:p-5">

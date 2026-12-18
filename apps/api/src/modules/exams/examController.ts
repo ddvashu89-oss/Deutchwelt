@@ -325,8 +325,9 @@ export async function updateAdminExam(req: Request, res: Response, next: NextFun
 
 export async function getTeacherExamAttempts(req: Request, res: Response, next: NextFunction) {
   try {
-    const profileId = await teacherProfile(req);
-    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, teacherProfileId: profileId }, select: { id: true, questions: true } });
+    const admin = requestUser(req).role === UserRole.ADMIN;
+    const profileId = admin ? null : await teacherProfile(req);
+    const exam = await prisma.exam.findFirst({ where: { id: req.params.examId, ...(profileId ? { teacherProfileId: profileId } : {}) }, select: { id: true, questions: true } });
     if (!exam) throw new AppError('Exam not found.', 404);
     const attempts = await prisma.examAttempt.findMany({ where: { examId: exam.id }, orderBy: { startedAt: 'desc' }, include: { user: { select: { firstName: true, lastName: true, email: true } } } });
     return res.json({ success: true, questions: asQuestions(exam.questions), attempts });
@@ -335,9 +336,10 @@ export async function getTeacherExamAttempts(req: Request, res: Response, next: 
 
 export async function gradeTeacherExamAttempt(req: Request, res: Response, next: NextFunction) {
   try {
-    const profileId = await teacherProfile(req);
+    const admin = requestUser(req).role === UserRole.ADMIN;
+    const profileId = admin ? null : await teacherProfile(req);
     const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
-    if (!attempt || attempt.exam.teacherProfileId !== profileId) throw new AppError('Exam attempt not found.', 404);
+    if (!attempt || (profileId && attempt.exam.teacherProfileId !== profileId)) throw new AppError('Exam attempt not found.', 404);
     if (attempt.status === ExamAttemptStatus.IN_PROGRESS) throw new AppError('The student must submit the exam before grading.', 409);
     const questions = asQuestions(attempt.exam.questions);
     const subjective = questions.filter(question => ['WRITING', 'SPEAKING'].includes(question.type) && String((attempt.answers as any)?.[question.id] || '').trim());
