@@ -170,6 +170,7 @@ export function DashboardLayout() {
     { label: 'Admissions enquiries', href: '/admin/enquiries', icon: Mail },
     { label: 'Audit logs', href: '/admin/audit-logs', icon: ShieldCheck },
     { label: 'Students', href: '/admin/students', icon: Users },
+    { label: language === 'de' ? 'Unvollständige Anmeldungen' : 'Incomplete registrations', href: '/admin/registration-progress', icon: FileCheck },
     { label: 'Teachers', href: '/admin/teachers', icon: GraduationCap },
     { label: 'Batches', href: '/admin/batches', icon: Users },
     { label: language === 'de' ? 'Lehrkraft-Bewerbungen' : 'Teacher applications', href: '/admin/teacher-applications', icon: BriefcaseBusiness },

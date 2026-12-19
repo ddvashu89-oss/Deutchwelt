@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getDashboardInsights, getDashboardReviews } from './dashboardInsights.js';
+import { getRegistrationProgress } from './registrationProgressController.js';
 import {
   getAdminAnalytics,
   getStudents,
@@ -73,6 +74,7 @@ router.patch('/exams/:examId/status', updateTeacherExamStatus);
 
 // Students CRUD
 router.get('/students', getStudents);
+router.get('/registration-progress', getRegistrationProgress);
 router.get('/students/:studentId/batch-history', getStudentBatchHistory);
 router.post('/students/:studentId/batches', enrollStudentInBatch);
 router.post('/students/:studentId/batches/transfer', transferStudentBatch);

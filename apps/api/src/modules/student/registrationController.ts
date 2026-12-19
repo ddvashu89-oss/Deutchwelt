@@ -24,6 +24,11 @@ export async function updateRegistrationOnboarding(req: Request, res: Response, 
     if (!req.user) return next(new AppError('Authentication required.', 401));
     const { phone, currentLevel, learningGoal, preferredLanguage } = req.body;
     if (isDatabaseConnected) {
+      const existing = await prisma.studentProfile.findUnique({ where: { userId: req.user.id } });
+      if (!existing) return next(new AppError('Student registration profile was not found.', 404));
+      if (existing.registrationStatus !== StudentRegistrationStatus.ONBOARDING && existing.registrationStatus !== StudentRegistrationStatus.REJECTED) {
+        return next(new AppError('This registration can no longer be edited.', 409));
+      }
       const profile = await prisma.studentProfile.update({
         where: { userId: req.user.id },
         data: { currentLevel, learningGoal, preferredLanguage }
@@ -35,6 +40,9 @@ export async function updateRegistrationOnboarding(req: Request, res: Response, 
     const profile = currentProfile(req.user.id);
     const user = store.users.find(item => item.id === req.user!.id);
     if (!profile || !user) return next(new AppError('Student registration profile was not found.', 404));
+    if (profile.registrationStatus !== StudentRegistrationStatus.ONBOARDING && profile.registrationStatus !== StudentRegistrationStatus.REJECTED) {
+      return next(new AppError('This registration can no longer be edited.', 409));
+    }
     Object.assign(profile, { currentLevel, learningGoal, preferredLanguage, updatedAt: new Date().toISOString() });
     if (phone !== undefined) user.phone = phone || null;
     return res.json({ success: true, profile });
@@ -59,7 +67,8 @@ export async function requestRegistrationApproval(req: Request, res: Response, n
       if (profile.registrationStatus === StudentRegistrationStatus.APPROVED) {
         return next(new AppError('This student registration has already been approved.', 409));
       }
-      if (!(details?.learningGoal || profile.learningGoal)?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
+      const goal = (details?.learningGoal ?? profile.learningGoal)?.trim() || '';
+      if (goal.length < 3) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
       const updated = await prisma.$transaction(async (transaction: any) => {
         if (details?.phone !== undefined) await transaction.user.update({ where: { id: req.user!.id }, data: { phone: details.phone || null } });
         return transaction.studentProfile.update({
@@ -81,7 +90,8 @@ export async function requestRegistrationApproval(req: Request, res: Response, n
     if (!profile) return next(new AppError('Student registration profile was not found.', 404));
     if (profile.registrationStatus === StudentRegistrationStatus.PENDING_APPROVAL) return res.json({ success: true, profile, alreadyPending: true });
     if (profile.registrationStatus === StudentRegistrationStatus.APPROVED) return next(new AppError('This student registration has already been approved.', 409));
-    if (!(details?.learningGoal || profile.learningGoal)?.trim()) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
+    const goal = (details?.learningGoal ?? profile.learningGoal)?.trim() || '';
+    if (goal.length < 3) return next(new AppError('Complete your learning goal before submitting for approval.', 400, 'ONBOARDING_INCOMPLETE'));
     if (details) {
       Object.assign(profile, { currentLevel: details.currentLevel, learningGoal: details.learningGoal, preferredLanguage: details.preferredLanguage });
       if (details.phone !== undefined) {

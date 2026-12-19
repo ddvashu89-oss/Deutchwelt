@@ -55,6 +55,7 @@ import { AdminExamOverview } from './pages/admin/AdminExamOverview.js';
 import { AdminReviewsPage } from './pages/admin/AdminReviewsPage.js';
 import { AdminDashboard } from './pages/admin/AdminDashboard.js';
 import { AdminStudentsPage } from './pages/admin/AdminStudentsPage.js';
+import { AdminRegistrationProgressPage } from './pages/admin/AdminRegistrationProgressPage.js';
 import { AdminTeachersPage } from './pages/admin/AdminTeachersPage.js';
 import { AdminBatchesPage } from './pages/admin/AdminBatchesPage.js';
 import { AdminCoursesPage } from './pages/admin/AdminCoursesPage.js';
@@ -202,6 +203,7 @@ export function App() {
               <Route path="exams" element={<TeacherExamsPage admin />} />
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="students" element={<AdminStudentsPage />} />
+              <Route path="registration-progress" element={<AdminRegistrationProgressPage />} />
               <Route path="teachers" element={<AdminTeachersPage />} />
               <Route path="batches" element={<AdminBatchesPage />} />
               <Route path="teacher-applications" element={<AdminTeacherApplicationsPage />} />

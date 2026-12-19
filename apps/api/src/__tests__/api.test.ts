@@ -125,6 +125,57 @@ describe('DeutschWelt API End-to-End Route Integration Tests', () => {
     expect(store.users.find(user => user.email === email)?.phone).toBe('+91 9876543210');
   });
 
+  it('shows only unfinished account-created students in the admin registration tab', async () => {
+    const adminLogin = await request(app).post('/api/v1/auth/login').send({
+      email: 'admin@deutschwelt.de', password: process.env.TEST_ADMIN_PASSWORD
+    });
+    expect(adminLogin.status).toBe(200);
+    const adminCookie = adminLogin.headers['set-cookie'];
+    const email = `unfinished-${Date.now()}@example.com`;
+    const registration = await request(app).post('/api/v1/auth/register').send({
+      firstName: 'Unfinished', lastName: 'Learner', email,
+      password: 'StudentPassword123', consentToTerms: true
+    });
+    expect(registration.status).toBe(201);
+    const studentCookie = registration.headers['set-cookie'];
+    const studentId = registration.body.user.id;
+
+    const before = await request(app).get('/api/v1/admin/registration-progress').set('Cookie', adminCookie);
+    expect(before.status).toBe(200);
+    expect(before.body.students.find((student: any) => student.id === studentId)).toMatchObject({
+      email, stage: 'ACCOUNT_CREATED', registrationStatus: 'ONBOARDING'
+    });
+    expect(before.body.students.find((student: any) => student.id === studentId).passwordHash).toBeUndefined();
+    const forbidden = await request(app).get('/api/v1/admin/registration-progress').set('Cookie', studentCookie);
+    expect(forbidden.status).toBe(403);
+
+    const draft = await request(app).patch('/api/v1/student/registration').set('Cookie', studentCookie).send({
+      currentLevel: 'B1', learningGoal: 'G', preferredLanguage: 'hi'
+    });
+    expect(draft.status).toBe(200);
+    const partial = await request(app).get('/api/v1/admin/registration-progress').set('Cookie', adminCookie);
+    expect(partial.body.students.find((student: any) => student.id === studentId)).toMatchObject({
+      stage: 'DETAILS_STARTED', currentLevel: 'B1', learningGoal: 'G'
+    });
+    const incomplete = await request(app).post('/api/v1/student/registration/request-approval').set('Cookie', studentCookie);
+    expect(incomplete.status).toBe(400);
+
+    const submitted = await request(app).post('/api/v1/student/registration/request-approval').set('Cookie', studentCookie).send({
+      currentLevel: 'B1', learningGoal: 'Prepare for the B1 exam', preferredLanguage: 'hi'
+    });
+    expect(submitted.status).toBe(200);
+    const after = await request(app).get('/api/v1/admin/registration-progress').set('Cookie', adminCookie);
+    expect(after.body.students.some((student: any) => student.id === studentId)).toBe(false);
+
+    const review = await request(app).post(`/api/v1/admin/students/${studentId}/registration-review`)
+      .set('Cookie', adminCookie).send({ decision: 'REJECT', reviewNote: 'Please clarify your learning goal.' });
+    expect(review.status).toBe(200);
+    const needsRevision = await request(app).get('/api/v1/admin/registration-progress').set('Cookie', adminCookie);
+    expect(needsRevision.body.students.find((student: any) => student.id === studentId)).toMatchObject({
+      stage: 'CHANGES_REQUESTED', reviewNote: 'Please clarify your learning goal.'
+    });
+  });
+
   it('Protected route rejects unauthenticated requests', async () => {
     const res = await request(app).get('/api/v1/student/dashboard');
     expect(res.status).toBe(401);

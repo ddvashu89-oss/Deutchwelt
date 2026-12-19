@@ -26,6 +26,10 @@ export const studentOnboardingSchema = z.object({
   preferredLanguage: z.enum(['en', 'hi', 'de'])
 });
 
+export const studentOnboardingDraftSchema = studentOnboardingSchema.extend({
+  learningGoal: z.string().trim().max(250)
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().email('Invalid email address').toLowerCase(),
   password: z.string().min(1, 'Password is required')

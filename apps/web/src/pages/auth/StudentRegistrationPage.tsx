@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { GermanLevel } from '@deutschwelt/shared';
 import { api } from '../../lib/api.js';
@@ -43,6 +43,8 @@ export function StudentRegistrationPage() {
   const [profile, setProfile] = useState<any>(user?.studentProfile || {});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [draftState, setDraftState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const lastSavedDraft = useRef('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [phone, setPhone] = useState(() => splitPhoneCountryCode(user?.phone).phone);
@@ -60,6 +62,12 @@ export function StudentRegistrationPage() {
     const result: any = await api.get('/student/registration');
     const nextProfile = result.profile || {};
     const phoneDetails = splitPhoneCountryCode(result.phone || user?.phone);
+    lastSavedDraft.current = JSON.stringify({
+      phone: result.phone || null,
+      currentLevel: nextProfile.currentLevel || GermanLevel.A1,
+      learningGoal: nextProfile.learningGoal || '',
+      preferredLanguage: nextProfile.preferredLanguage || 'en'
+    });
     setProfile(nextProfile);
     setPhone(phoneDetails.phone);
     setCountryCode(phoneDetails.countryCode);
@@ -71,6 +79,31 @@ export function StudentRegistrationPage() {
   };
 
   useEffect(() => { loadState().catch((e: any) => { setError(e.message || 'Could not load your registration.'); setLoading(false); }); }, []);
+
+  useEffect(() => {
+    if (loading || saving || !['ONBOARDING', 'REJECTED'].includes(profile.registrationStatus)) return;
+    const mobileNumber = phone.trim();
+    const draft = {
+      phone: mobileNumber ? `${countryCode} ${mobileNumber}` : null,
+      currentLevel,
+      learningGoal: learningGoal.trim(),
+      preferredLanguage
+    };
+    const snapshot = JSON.stringify(draft);
+    if (snapshot === lastSavedDraft.current) return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setDraftState('saving');
+      try {
+        await api.patch('/student/registration', draft);
+        lastSavedDraft.current = snapshot;
+        if (active) setDraftState('saved');
+      } catch {
+        if (active) setDraftState('error');
+      }
+    }, 900);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [loading, saving, profile.registrationStatus, phone, countryCode, currentLevel, learningGoal, preferredLanguage]);
 
   useEffect(() => {
     if (profile.registrationStatus !== 'PENDING_APPROVAL') return;
@@ -168,6 +201,9 @@ export function StudentRegistrationPage() {
       <label className="block space-y-1.5"><span className="text-xs font-semibold uppercase tracking-wider text-slate-700">Current German level</span><select value={currentLevel} onChange={e => setCurrentLevel(e.target.value)} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm"><option value={GermanLevel.BEGINNER}>Beginner (no German yet)</option><option value={GermanLevel.A1}>A1 — Starter</option><option value={GermanLevel.A2}>A2 — Elementary</option><option value={GermanLevel.B1}>B1 — Intermediate</option><option value={GermanLevel.B2}>B2 — Upper intermediate</option><option value={GermanLevel.UNSURE}>Unsure — I need a level check</option></select></label>
       <label className="block space-y-1.5"><span className="text-xs font-semibold uppercase tracking-wider text-slate-700">What is your main learning goal?</span><textarea required minLength={3} maxLength={250} value={learningGoal} onChange={e => setLearningGoal(e.target.value)} placeholder="For example: prepare for a Goethe exam, work, study, or everyday conversation" className="min-h-24 w-full rounded-xl border border-gray-300 bg-white p-3 text-sm" /></label>
       <label className="block space-y-1.5"><span className="text-xs font-semibold uppercase tracking-wider text-slate-700">Language for explanations</span><select value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value)} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm"><option value="en">English</option><option value="hi">Hindi and English</option><option value="de">German</option></select></label>
+      <p role="status" className={`text-xs ${draftState === 'error' ? 'text-rose-700' : 'text-slate-500'}`}>
+        {draftState === 'saving' ? 'Saving your progress…' : draftState === 'saved' ? 'Progress saved automatically.' : draftState === 'error' ? 'Could not save your progress. We’ll retry when you make another change.' : 'Your details save automatically as you type.'}
+      </p>
       <Button className="w-full" disabled={saving}>{saving ? 'Submitting…' : 'Submit registration for admin approval'}</Button>
     </form>}
     <p className="mt-6 text-center text-xs text-slate-500">Need help? <Link className="font-bold text-navy underline" to="/contact">Contact the academy</Link> · <Link className="font-bold text-navy underline" to="/faq">FAQ</Link></p>
