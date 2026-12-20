@@ -4,18 +4,18 @@ import { cn } from '../../lib/utils.js';
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-2xl border border-[#e5d8bf] bg-[#fffcf6] text-dark shadow-card', className)}
+      className={cn('rounded-2xl border border-[#dfd2bb] bg-[#fffdf8] text-navy-950 shadow-[0_16px_42px_-34px_rgba(28,45,53,.5)]', className)}
       {...props}
     />
   );
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1 border-t-2 border-germanRed px-4 pb-3 pt-4 sm:px-6', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-1 border-t-2 border-[#b48231] px-4 pb-3 pt-4 sm:px-6', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-lg font-heading font-bold leading-tight tracking-tight text-gray-950', className)} {...props} />;
+  return <h3 className={cn('text-lg font-heading font-bold leading-tight tracking-tight text-navy-950', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {

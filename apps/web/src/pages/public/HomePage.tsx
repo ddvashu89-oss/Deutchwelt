@@ -37,7 +37,7 @@ const CEFR_JOURNEY = [
     skills: ['Umlaute & Phonetik', 'Nominativ & Akkusativ', 'Zahlen & Uhrzeiten', 'Alltägliche Höflichkeit'],
     quote: '„Der wichtigste Schritt ist der erste Laut.“',
     sampleAudio: 'Guten Tag, wie geht es Ihnen? Ich komme aus Indien und wohne in Hisar, Haryana.',
-    color: 'from-emerald-500/20 to-mint/20'
+    color: 'from-[#e6c77f]/20 to-[#b48231]/20'
   },
   {
     code: 'A2',
@@ -51,7 +51,7 @@ const CEFR_JOURNEY = [
     skills: ['Dativ & Wechselpräpositionen', 'Perfekt & Präteritum', 'Wegbeschreibungen', 'Einfache Meinungsäußerung'],
     quote: '„Aus einzelnen Wörtern werden echte Geschichten.“',
     sampleAudio: 'Gestern bin ich mit dem Zug nach München gefahren und habe meine Freunde besucht.',
-    color: 'from-teal-500/20 to-emerald-500/20'
+    color: 'from-[#e6c77f]/20 to-[#b48231]/20'
   },
   {
     code: 'B1',
@@ -65,7 +65,7 @@ const CEFR_JOURNEY = [
     skills: ['Konjunktiv II (Wünsche & Höflichkeit)', 'Passiv-Formen', 'Formelle E-Mails & Briefe', 'Prüfungssimulation DTZ'],
     quote: '„Die offizielle Eintrittskarte für Ihr Leben in Deutschland.“',
     sampleAudio: 'Wenn ich mehr Zeit hätte, würde ich gerne ein Auslandspraktikum in Frankfurt absolvieren.',
-    color: 'from-forest-500/20 to-teal-500/20'
+    color: 'from-[#e6c77f]/20 to-[#b48231]/20'
   },
   {
     code: 'B2',
@@ -79,7 +79,7 @@ const CEFR_JOURNEY = [
     skills: ['Nominalstil & Fachterminologie', 'Spontane Fachdebatten', 'Wissenschaftliches Schreiben', 'Verhandlungstaktik'],
     quote: '„Verhandeln und überzeugen auf Augenhöhe mit Muttersprachlern.“',
     sampleAudio: 'Hinsichtlich der vorgeschlagenen Optimierung möchte ich auf wirtschaftliche Rahmenbedingungen hinweisen.',
-    color: 'from-mint/20 to-emerald-400/20'
+    color: 'from-[#e6c77f]/20 to-[#b48231]/20'
   }
 ];
 
@@ -167,13 +167,13 @@ export function HomePage() {
   ];
 
   return (
-    <div className="relative font-sans selection:bg-mint selection:text-forest-950 overflow-x-hidden">
+    <div className="relative font-sans selection:bg-[#e6c77f] selection:text-navy-950 overflow-x-hidden">
       {/* ============================================================== */}
       {/* 0. CINEMATIC SCROLL PROGRESSION BAR                            */}
       {/* ============================================================== */}
       <motion.div
         style={{ scaleX: smoothProgress }}
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-forest-800 via-mint to-forest-500 origin-left z-50 pointer-events-none shadow-[0_0_12px_rgba(46,206,134,0.6)]"
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-navy-950 via-[#e6c77f] to-[#946313] origin-left z-50 pointer-events-none"
       />
 
       {/* ============================================================== */}
@@ -182,7 +182,7 @@ export function HomePage() {
       <section ref={heroRef} className="atlas-cover">
         <div className="atlas-cover-inner">
           <div className="atlas-intro">
-            <p className="text-xs font-bold uppercase tracking-widest text-forest-700">{t('home.hero.badge')}</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-navy-700">{t('home.hero.badge')}</p>
             <h1>{t('home.hero.titlePrefix')} <span>{t('home.hero.titleHighlight')}</span></h1>
             <p className="max-w-xl text-base leading-relaxed text-dark-muted sm:text-lg">{t('home.hero.subtitle')}</p>
             <div className="flex flex-wrap gap-3">
@@ -210,7 +210,7 @@ export function HomePage() {
       {/* ============================================================== */}
       <section ref={journeyRef} className="academy-levels">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-forest-950 sm:text-5xl">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-navy-950 sm:text-5xl">
             {german ? 'Ihr Weg von A1 bis B2' : 'Your path from A1 to B2'}
           </h2>
           <div className="level-layout">
@@ -225,11 +225,11 @@ export function HomePage() {
               ))}
             </div>
             <article id="level-details" className="level-details" key={phase.code}>
-              <p className="text-sm font-semibold text-forest-700">{phase.subtitle}</p>
-              <h3 className="mt-2 font-heading text-2xl font-bold text-forest-950">{phase.title}</h3>
+              <p className="text-sm font-semibold text-navy-700">{phase.subtitle}</p>
+              <h3 className="mt-2 font-heading text-2xl font-bold text-navy-950">{phase.title}</h3>
               <p className="mt-3 leading-relaxed text-dark-muted">{phase.description}</p>
               <ul className="my-5 grid gap-2 sm:grid-cols-2">
-                {phase.skills.map(skill => <li key={skill} className="flex items-start gap-2 text-sm"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-forest-600" />{skill}</li>)}
+                {phase.skills.map(skill => <li key={skill} className="flex items-start gap-2 text-sm"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#a4762c]" />{skill}</li>)}
               </ul>
               <div className="level-audio">
                 <p lang="de" data-no-translate>„{phase.sampleAudio}“</p>
@@ -239,7 +239,7 @@ export function HomePage() {
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm text-dark-muted">{phase.hours}</span>
-                <Link className="inline-flex items-center gap-2 font-bold text-forest-800 hover:underline" to={'/courses?level=' + phase.code}>{german ? 'Kurse ansehen' : 'Explore courses'} <ArrowRight size={16}/></Link>
+                <Link className="inline-flex items-center gap-2 font-bold text-navy-800 hover:underline" to={'/courses?level=' + phase.code}>{german ? 'Kurse ansehen' : 'Explore courses'} <ArrowRight size={16}/></Link>
               </div>
             </article>
           </div>
@@ -252,7 +252,7 @@ export function HomePage() {
       <section className="bg-canvas py-14 sm:py-20 text-gray-900 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-forest-800 bg-forest-50 px-3.5 py-1.5 rounded-full border border-forest-200">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#7b5117] bg-[#f3e8d2] px-3.5 py-1.5 rounded-full border border-[#dfd2bb]">
               {t('home.features.badge')}
             </span>
             <h2 className="text-3xl sm:text-4xl font-heading font-semibold text-gray-950 tracking-tight">
@@ -273,10 +273,10 @@ export function HomePage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="rounded-3xl bg-white p-7 border border-gray-200/90 shadow-xs flex flex-col justify-between hover:shadow-card hover:border-forest-400 transition-all group"
+                  className="dw-feature-card flex flex-col justify-between p-7 group"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-forest-50 text-forest-900 group-hover:bg-forest-900 group-hover:text-mint flex items-center justify-center mb-5 border border-forest-100 transition-colors shadow-xs">
+                    <div className="dw-feature-icon mb-5 transition-colors group-hover:bg-navy-950 group-hover:text-[#e6c77f]">
                       <Icon className="w-6 h-6" />
                     </div>
                     <h3 className="text-base font-heading font-bold text-gray-950 mb-2">
@@ -310,16 +310,16 @@ export function HomePage() {
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-white border border-gray-200/90 shadow-xs overflow-hidden transition-all"
+              className="dw-feature-card overflow-hidden transition-all"
             >
               <button
                 onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm text-gray-950 hover:text-forest-900"
+                className="w-full p-5 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm text-navy-950 hover:text-[#8b5b17]"
               >
                 <span>{faq.q}</span>
                 <ChevronDown
                   className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
-                    expandedFaq === idx ? 'rotate-180 text-forest-900' : ''
+                    expandedFaq === idx ? 'rotate-180 text-[#8b5b17]' : ''
                   }`}
                 />
               </button>
@@ -342,26 +342,26 @@ export function HomePage() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="rounded-4xl bg-[#0A1612] text-white p-8 sm:p-14 shadow-card border border-emerald-500/30 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden"
+          className="dw-public-cta rounded-4xl p-8 text-white shadow-card sm:p-14 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden"
         >
           {/* Subtle Ambient Radial Flare */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-mint/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#e6c77f]/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="space-y-3 max-w-xl text-center md:text-left z-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-mint flex items-center justify-center md:justify-start gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-mint" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#e6c77f] flex items-center justify-center md:justify-start gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#e6c77f]" />
               {t('home.cta.badge')}
             </span>
             <h2 className="text-3xl sm:text-4xl font-heading font-semibold tracking-tight text-white leading-tight">
               {t('home.cta.title')}
             </h2>
-            <p className="text-xs sm:text-sm text-emerald-100/70">
+            <p className="text-xs sm:text-sm text-white/75">
               {t('home.cta.subtitle')}
             </p>
           </div>
 
           <div className="z-10 flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <Link to="/contact" className="text-center px-8 py-4 rounded-full bg-mint hover:bg-emerald-400 text-forest-950 font-black text-sm shadow-card transition-all transform hover:scale-105">
+            <Link to="/contact" className="text-center px-8 py-4 rounded-full bg-[#e6c77f] hover:bg-white text-navy-950 font-black text-sm shadow-card transition-all transform hover:scale-105">
                 {t('home.cta.btn')}
               </Link>
           </div>

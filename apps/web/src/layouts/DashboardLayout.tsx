@@ -193,7 +193,7 @@ export function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f2e8] font-sans text-[#101a35] antialiased selection:bg-[#f2dfb5] selection:text-[#102a43] lg:flex lg:flex-row">
+    <div className="min-h-screen bg-[#f5f0e6] font-sans text-[#132f46] antialiased selection:bg-[#f2dfb5] selection:text-[#102a43] lg:flex lg:flex-row">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
@@ -205,7 +205,7 @@ export function DashboardLayout() {
 
       {/* Workspace navigation shared by students, teachers and admins. */}
       <aside id="workspace-menu"
-        className={`dw-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,290px)] shrink-0 flex-col justify-between overflow-y-auto bg-[#102a43] text-white transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[250px] lg:translate-x-0 lg:visible ${
+        className={`dw-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,290px)] shrink-0 flex-col justify-between overflow-y-auto text-white transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:translate-x-0 lg:visible ${
           sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -241,12 +241,12 @@ export function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       className={`group relative flex min-h-11 items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                         isActive
-                          ? 'bg-gradient-to-r from-[#946313] to-[#744b12] font-bold text-white shadow-[0_10px_24px_-14px_rgba(116,75,18,.8)]'
+                          ? 'bg-[#f5ebd5] font-bold text-navy-950'
                           : 'text-white/70 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-white' : 'text-[#d8c19a] group-hover:text-white'}`} />
+                        <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#8b5b17]' : 'text-[#d8c19a] group-hover:text-white'}`} />
                         <span>{item.label}</span>
                       </div>
 
@@ -254,7 +254,7 @@ export function DashboardLayout() {
                       {item.badge && (
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                           isActive
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-[#e4d0a6] text-navy-950'
                             : 'bg-white/10 text-white/70'
                         }`}>
                           {item.badge}
@@ -263,7 +263,7 @@ export function DashboardLayout() {
 
                       {/* Left vertical active bar */}
                       {isActive && (
-                        <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-white" />
+                        <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#b48231]" />
                       )}
                     </Link>
                   );
@@ -288,11 +288,11 @@ export function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'bg-white/20 font-bold text-white'
+                          ? 'bg-[#f5ebd5] font-bold text-navy-950'
                           : 'text-white/70 hover:bg-white/10 hover:text-white'
                       }`}
                     >
-                      <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#e5b751]' : 'text-[#d8c19a] group-hover:text-white'}`} />
+                      <Icon className={`h-4 w-4 transition-colors ${isActive ? 'text-[#8b5b17]' : 'text-[#d8c19a] group-hover:text-white'}`} />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -343,7 +343,7 @@ export function DashboardLayout() {
       {/* 2. MAIN CONTENT BODY */}
       <div ref={workspace} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Workspace header */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#e5d8bf] bg-[#fffcf6]/90 px-3 backdrop-blur-xl sm:h-[76px] sm:px-5 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#dfd2bb] bg-[#fffdf8]/95 px-3 shadow-[0_12px_30px_-28px_#102a43] backdrop-blur-xl sm:h-[76px] sm:px-5 lg:px-8">
           {/* Left: Mobile Toggle & Search Bar */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md sm:gap-4">
             <button
@@ -359,7 +359,7 @@ export function DashboardLayout() {
 
             {/* Pill Search Input with Keyboard Badge */}
             <div className="relative hidden w-full max-w-sm sm:block">
-              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98a0ab]" />
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#657989]" />
               <input
                 type="text"
                 placeholder={t('dash.searchPlaceholder')}
@@ -374,7 +374,7 @@ export function DashboardLayout() {
                 }}
                 aria-label={t('dash.searchPlaceholder')}
                 aria-expanded={searchMatches.length > 0}
-                className="w-full rounded-full border border-[#1a3c58]/5 bg-[#102a43] py-2.5 pl-10 pr-12 text-xs text-white placeholder:text-white/55 shadow-sm transition-all focus:border-[#c49a4a] focus:outline-none focus:ring-4 focus:ring-[#c49a4a]/15"
+                className="w-full rounded-full border border-[#d9c7a5] bg-[#f7f2e8] py-2.5 pl-10 pr-12 text-sm text-navy-950 placeholder:text-[#647781] shadow-sm transition-all focus:border-[#b48231] focus:outline-none focus:ring-4 focus:ring-[#b48231]/15"
               />
               {searchMatches.length > 0 && (
                 <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#e5d8bf] bg-white p-1.5 shadow-card">
@@ -437,7 +437,7 @@ export function DashboardLayout() {
 
             {/* User Profile Pill matching screenshot */}
             <div className="flex items-center gap-2 pl-0 sm:pl-1">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-[#c49a4a] to-[#1a3c58] text-sm font-extrabold text-white shadow-card sm:h-10 sm:w-10">
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-[#f8efdc] bg-navy-950 text-sm font-extrabold text-[#e6c77f] shadow-card sm:h-10 sm:w-10">
                 {/* 3D avatar representation */}
                 <span className="text-xs font-bold">
                   {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
@@ -445,7 +445,7 @@ export function DashboardLayout() {
               </div>
               <div className="hidden lg:block max-w-40 truncate text-left leading-tight">
                 <p className="text-xs font-bold text-dark">{user?.firstName} {user?.lastName}</p>
-                <p className="text-[11px] text-gray-400">{user?.email}</p>
+                <p className="text-[11px] text-[#657989]">{user?.email}</p>
               </div>
             </div>
           </div>

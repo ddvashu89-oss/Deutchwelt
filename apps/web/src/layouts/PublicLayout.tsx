@@ -58,17 +58,17 @@ export function PublicLayout() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f7f2e8] font-sans text-gray-900 antialiased">
+    <div className="dw-public-shell flex min-h-screen flex-col font-sans antialiased">
       {/* Announcement ribbon */}
-      <div className="border-b border-white/10 bg-navy-950 px-4 py-2 text-center text-xs font-medium text-white">
+      <div className="border-b border-[#d7ad58]/25 bg-navy-950 px-4 py-2 text-center text-xs font-medium text-white">
         <span className="inline-flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-sm bg-mint text-forest-950 text-[11px] font-bold tracking-wider uppercase border border-mint/30">
+          <span className="px-2 py-0.5 rounded-sm bg-[#e6c77f] text-navy-950 text-[11px] font-bold tracking-wider uppercase border border-[#e6c77f]/30">
             {t('nav.ribbon.badge')}
           </span>
           <span>{t('nav.ribbon.text')}</span>
           <Link
             to="/courses"
-            className="underline decoration-mint underline-offset-2 font-bold text-mint hover:text-white transition-colors ml-1 hidden sm:inline"
+            className="underline decoration-[#e6c77f] underline-offset-2 font-bold text-[#e6c77f] hover:text-white transition-colors ml-1 hidden sm:inline"
           >
             {t('nav.ribbon.cta')}
           </Link>
@@ -76,22 +76,23 @@ export function PublicLayout() {
       </div>
 
       {/* Main Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#e5d8bf] bg-[#fffcf6]/95 shadow-xs backdrop-blur-xl">
+      <header className="dw-public-header sticky top-0 z-40 border-b border-[#e5d8bf] backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8 h-16 xl:h-20 flex items-center justify-between">
           <Logo size="md" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-4">
+          <nav className="dw-public-nav hidden xl:flex items-center gap-1">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   to={link.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'border-b-2 border-germanRed pb-0.5 font-bold text-navy-950'
-                      : 'text-gray-600 hover:text-navy-950'
+                      ? 'font-bold text-navy-950'
+                      : 'text-navy-700 hover:bg-[#f4ead5] hover:text-navy-950'
                   }`}
                 >
                   {link.label}
@@ -107,14 +108,14 @@ export function PublicLayout() {
             {user ? (
               <Link to={getDashboardLink()} className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-navy-800 hover:shadow-lg">
                   <span>{t('nav.dashboard')}</span>
-                  <ArrowRight className="w-4 h-4 text-mint" />
+                  <ArrowRight className="w-4 h-4 text-[#e6c77f]" />
                 </Link>
             ) : (
               <>
-                <Link to="/login" className="text-center px-4 py-2 rounded-full border border-[#e5d8bf] bg-[#fffcf6] hover:bg-[#f4ead5] text-navy-900 text-sm font-semibold transition-all shadow-xs">
+                <Link to="/login" className="text-center px-4 py-2 rounded-full border border-[#d9c7a5] bg-[#fffcf6] hover:bg-[#f4ead5] text-navy-900 text-sm font-semibold transition-all shadow-xs">
                     {t('nav.login')}
                   </Link>
-                <Link to="/register" className="inline-flex items-center gap-1.5 rounded-full bg-germanRed px-5 py-2 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-germanRed-600 hover:shadow-lg">
+                <Link to="/register" className="inline-flex items-center gap-1.5 rounded-full bg-navy-950 px-5 py-2 text-center text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-navy-800 hover:shadow-lg">
                     <span>{t('nav.register')}</span>
                   </Link>
               </>
@@ -146,7 +147,7 @@ export function PublicLayout() {
                   key={link.href}
                   to={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-base font-semibold text-gray-800 hover:text-forest-900 py-2 border-b border-gray-100"
+                  className="text-base font-semibold text-navy-900 hover:text-[#8b5b17] py-2 border-b border-[#dfd2bb]"
                 >
                   {link.label}
                 </Link>
@@ -155,7 +156,7 @@ export function PublicLayout() {
 
             <div className="pt-2 flex flex-col gap-2">
               {user ? (
-                <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="text-center w-full py-3 rounded-full bg-forest-900 text-white text-sm font-bold shadow-md">
+                <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="text-center w-full py-3 rounded-full bg-navy-950 text-white text-sm font-bold shadow-md">
                     {t('nav.mobile.dashboard')}
                   </Link>
               ) : (
@@ -163,7 +164,7 @@ export function PublicLayout() {
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="text-center w-full py-2.5 rounded-full border border-gray-200 text-gray-800 text-sm font-bold">
                       {t('nav.login')}
                     </Link>
-                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full rounded-full bg-germanRed py-2.5 text-center text-sm font-bold text-white">
+                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full rounded-full bg-navy-950 py-2.5 text-center text-sm font-bold text-white">
                       {t('nav.mobile.startFree')}
                     </Link>
                 </>
@@ -179,7 +180,7 @@ export function PublicLayout() {
       </main>
 
       {/* Cinematic Forest Dark Footer */}
-      <footer className="border-t-4 border-germanRed bg-navy-950 pb-8 pt-12 text-white">
+      <footer className="border-t-4 border-[#b48231] bg-navy-950 pb-8 pt-12 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-5">
             {/* Brand column */}
