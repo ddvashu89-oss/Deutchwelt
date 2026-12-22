@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminInsights } from './AdminInsights.js';
+import { CefrDonutChart, CourseEnrollmentChart, RegistrationChart } from './AdminAnalyticsCharts.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { api, ApiError } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -21,33 +22,6 @@ const metrics = [
   { key: 'totalEnrollments', label: 'ops.enrollments', icon: BookOpen },
   { key: 'totalCompletedLessons', label: 'ops.lessons', icon: TrendingUp }
 ];
-
-function Distribution({ title, rows, field }: { title: string; rows: any; field: string }) {
-  const { t, language } = useLanguage();
-  const valid = Array.isArray(rows) && rows.length > 0 && rows.every(row => typeof row?.[field] === 'string' && Number.isFinite(row.count));
-  const max = valid ? Math.max(1, ...rows.map(row => row.count)) : 1;
-  return (
-    <section className="dw-card min-w-0 p-4 sm:p-5">
-      <h2 className="dw-section-title text-base sm:text-lg">{title}</h2>
-      {valid ? (
-        <ul className="mt-5 space-y-4">
-          {rows.map((row: any) => {
-            const raw = row[field];
-            const day = new Date(`${raw}T12:00:00Z`);
-            const label = field === 'level' ? raw.split(' ')[0] : Number.isNaN(day.getTime()) ? raw : day.toLocaleDateString(language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-            return (
-              <li key={raw} className="grid grid-cols-[3.5rem_minmax(0,1fr)_2rem] items-center gap-3 text-xs">
-                <span className="font-semibold text-slate-600">{label}</span>
-                <div className="h-2 overflow-hidden rounded-full bg-[#ede1cb]"><div className="h-full rounded-full bg-gradient-to-r from-[#946313] to-[#c18d2f]" style={{ width: `${row.count / max * 100}%` }} /></div>
-                <strong className="text-right text-navy-900">{row.count}</strong>
-              </li>
-            );
-          })}
-        </ul>
-      ) : <p className="mt-5 rounded-xl bg-[#f7f2e8] p-4 text-sm text-slate-500">{t('ops.noData')}</p>}
-    </section>
-  );
-}
 
 export function AdminDashboard() {
   const { t, language } = useLanguage();
@@ -103,7 +77,7 @@ export function AdminDashboard() {
         ))}
       </nav>
 
-      {status === 'loading' && <div className="space-y-3"><LoadingState title={language === 'de' ? 'Dashboard wird geladen' : 'Loading academy dashboard'} compact /><div aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="dw-skeleton h-28 rounded-2xl border border-[#e5d8bf]" />)}</div></div>}
+      {status === 'loading' && <div className="space-y-3"><LoadingState title={language === 'de' ? 'Dashboard wird geladen' : 'Loading academy dashboard'} compact /><div aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(item => <div key={item.key} className="dw-skeleton h-28 rounded-2xl border border-[#e5d8bf]" />)}</div><div aria-hidden="true" className="grid gap-4 lg:grid-cols-2"><div className="dw-skeleton h-80 rounded-[20px]"/><div className="dw-skeleton h-80 rounded-[20px]"/></div></div>}
       {status === 'error' && <div role="alert" className="dw-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-semibold text-rose-700">{accessDenied
           ? (language === 'de' ? 'Dieses Konto hat keinen Admin-Zugriff. Melden Sie sich mit einem Admin-Konto an.' : 'This account does not have admin access. Sign in with an admin account.')
@@ -124,7 +98,8 @@ export function AdminDashboard() {
             </div>
           ))}
         </dl>
-        <div className="grid gap-4 lg:grid-cols-2"><Distribution title={t('ops.trend')} rows={data.registrationTrend} field="date" /><Distribution title={t('adash.chartCefr')} rows={data.levelDistribution} field="level" /></div>
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2"><RegistrationChart rows={data.registrationTrend} language={language} /><CefrDonutChart rows={data.levelDistribution} language={language} /></div>
+        <CourseEnrollmentChart rows={data.courseEnrollmentBreakdown} language={language} />
         <div className="grid gap-4 md:grid-cols-2">
           <Link to="/admin/courses" className="dw-card dw-card-interactive flex items-center gap-4 p-5"><span className="dw-action-icon h-12 w-12"><BookOpen /></span><span><strong className="block text-navy-900">{t('adash.addCourse')}</strong><small className="text-slate-500">{Number.isFinite(data.totalCourses) ? `${data.totalCourses} ${t('ops.courseCount')}` : t('ops.noData')}</small></span><ChevronRight className="ml-auto h-5 w-5 text-slate-300" /></Link>
           <div className="dw-card flex items-center gap-4 p-5"><span className="dw-action-icon dw-action-icon-gold h-12 w-12"><CircleDollarSign /></span><span><strong className="block text-navy-900">{language === 'de' ? 'Zahlungen' : 'Payments'}</strong><small className="text-slate-500">{language === 'de' ? 'Zahlungsverwaltung wird vorbereitet' : 'Payment management is being prepared'}</small></span></div>

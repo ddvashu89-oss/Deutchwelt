@@ -14,6 +14,16 @@ type Insights = {
 const section = 'dw-card min-w-0 p-5 sm:p-6';
 const link = 'inline-flex items-center gap-1 text-xs font-bold text-navy-800 hover:text-germanRed';
 
+function CapacityRing({ current, max, language }: { current: number; max: number; language: string }) {
+  const percent = max > 0 ? Math.min(100, Math.max(0, current / max * 100)) : 0;
+  return <div className="mt-3 flex items-center gap-3" aria-label={`${current} / ${max} ${language === 'de' ? 'Plätze belegt' : 'seats filled'}`}>
+    <div aria-hidden="true" className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#7654d6 ${percent}%, #e9e3da 0)` }}>
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-[#fffdf9] text-[10px] font-bold text-navy-950">{Math.round(percent)}%</span>
+    </div>
+    <div className="min-w-0"><strong className="block text-sm text-navy-950">{current} / {max}</strong><span className="text-xs text-slate-600">{language === 'de' ? 'Plätze belegt' : 'Seats filled'}</span></div>
+  </div>;
+}
+
 export function AdminInsights({ insights }: { insights: Insights }) {
   const { language } = useLanguage();
   const de = language === 'de';
@@ -54,7 +64,7 @@ export function AdminInsights({ insights }: { insights: Insights }) {
     </div>
     <section className={section}>
       <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><CalendarDays className="h-5 w-5 text-[#946313]"/><h2 className="dw-section-title text-lg">{de ? 'Kursgruppen' : 'Batch overview'}</h2></div><Link className={link} to="/admin/batches">{de ? 'Kursgruppen öffnen' : 'Manage batches'}<ArrowRight className="h-4 w-4"/></Link></div>
-      {insights.batches.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{insights.batches.map(batch => <article key={batch.id} className="rounded-xl border border-[#e5d8bf] bg-[#fffcf6] p-4"><div className="flex items-center justify-between gap-2"><h3 className="font-bold text-navy-950">{batch.name} · {batch.level}</h3><span className="text-xs text-slate-500">{batch.isActive ? (de?'Aktiv':'Active') : (de?'Inaktiv':'Inactive')}</span></div><p className="mt-2 text-sm text-slate-700">{batch.activeCount}/{batch.maxStudents} {de ? 'Plätze belegt' : 'seats filled'} · {batch.remaining} {de?'frei':'open'}</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ede1cb]"><div className="h-full bg-[#946313]" style={{width:`${Math.min(100,batch.maxStudents ? batch.activeCount / batch.maxStudents * 100 : 0)}%`}}/></div><p className="mt-2 text-xs text-slate-600">{de ? 'Ø Kursfortschritt' : 'Average course progress'} · {batch.averageProgress ?? 0}%</p><p className="mt-2 text-xs text-slate-600">{batch.teachers.length ? batch.teachers.join(', ') : (de?'Keine Lehrkraft zugewiesen':'No teacher assigned')}</p>{batch.nextClass && <p className="mt-1 text-xs text-slate-600">{de?'Nächster Unterricht':'Next class'} · {new Date(batch.nextClass).toLocaleString(language)}</p>}</article>)}</div> : <p className="mt-4 text-sm text-slate-500">{de ? 'Noch keine Kursgruppen.' : 'No batches yet.'}</p>}
+      {insights.batches.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{insights.batches.map(batch => <article key={batch.id} className="rounded-xl border border-[#e5d8bf] bg-[#fffcf6] p-4"><div className="flex items-center justify-between gap-2"><h3 className="font-bold text-navy-950">{batch.name} · {batch.level}</h3><span className="text-xs text-slate-500">{batch.isActive ? (de?'Aktiv':'Active') : (de?'Inaktiv':'Inactive')}</span></div><p className="mt-2 text-sm text-slate-700">{batch.activeCount}/{batch.maxStudents} {de ? 'Plätze belegt' : 'seats filled'} · {batch.remaining} {de?'frei':'open'}</p><CapacityRing current={batch.activeCount} max={batch.maxStudents} language={language} /><p className="mt-2 text-xs text-slate-600">{de ? 'Ø Kursfortschritt' : 'Average course progress'} · {batch.averageProgress ?? 0}%</p><p className="mt-2 text-xs text-slate-600">{batch.teachers.length ? batch.teachers.join(', ') : (de?'Keine Lehrkraft zugewiesen':'No teacher assigned')}</p>{batch.nextClass && <p className="mt-1 text-xs text-slate-600">{de?'Nächster Unterricht':'Next class'} · {new Date(batch.nextClass).toLocaleString(language)}</p>}</article>)}</div> : <p className="mt-4 text-sm text-slate-500">{de ? 'Noch keine Kursgruppen.' : 'No batches yet.'}</p>}
     </section>
   </div>;
 }
