@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminInsights } from './AdminInsights.js';
 import { CefrDonutChart, CourseEnrollmentChart, RegistrationChart } from './AdminAnalyticsCharts.js';
+import { retryDashboardRequest } from './retryDashboardRequest.js';
 import { useLanguage } from '../../context/LanguageContext.js';
 import { api, ApiError } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -40,10 +41,17 @@ export function AdminDashboard() {
     setAccessDenied(false);
     setInsightsError(false);
     setInsights(null);
-    api.get<any>('/admin/dashboard-insights').then(response => { if (current && response.success) setInsights(response.insights); }).catch(() => { if (current) setInsightsError(true); });
-    api.get<any>('/admin/analytics').then(response => {
+    retryDashboardRequest(async () => {
+      const response = await api.get<any>('/admin/dashboard-insights');
+      if (!response.success || !response.insights) throw new Error('Daily overview unavailable');
+      return response.insights;
+    }, () => current).then(value => { if (current) setInsights(value); }).catch(() => { if (current) setInsightsError(true); });
+    retryDashboardRequest(async () => {
+      const response = await api.get<any>('/admin/analytics');
       if (!response.success || !response.analytics || typeof response.analytics !== 'object' || Array.isArray(response.analytics)) throw Error();
-      if (current) { setData(response.analytics); setStatus('ready'); }
+      return response.analytics;
+    }, () => current).then(value => {
+      if (current) { setData(value); setStatus('ready'); }
     }).catch((error: unknown) => {
       if (current) {
         setAccessDenied(error instanceof ApiError && (error.statusCode === 401 || error.statusCode === 403));
