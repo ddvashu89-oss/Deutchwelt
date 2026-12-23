@@ -1,4 +1,5 @@
 import multer from 'multer';
+import type { RequestHandler } from 'express';
 import path from 'path';
 import fs from 'fs';
 import os from 'node:os';
@@ -178,17 +179,23 @@ const applicationStorage = multer.diskStorage({
   }
 });
 const applicationExtensions = new Set(['.pdf', '.doc', '.docx', '.odt', '.jpg', '.jpeg', '.png']);
-export const uploadApplicationDocuments = multer({
+export function isAllowedApplicationDocument(fileName: string, mimeType: string) {
+  const ext = path.extname(fileName).toLowerCase();
+  return applicationExtensions.has(ext) && (
+    mimeType === 'application/pdf' ||
+    mimeType === 'application/msword' ||
+    mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+    mimeType === 'application/vnd.oasis.opendocument.text' ||
+    mimeType === 'image/jpeg' || mimeType === 'image/png'
+  );
+}
+export const uploadApplicationDocuments: RequestHandler = multer({
   storage: applicationStorage,
-  limits: { fileSize: 5 * 1024 * 1024, files: 4 },
+  // Text-only multipart fields avoid the hosting firewall's rejection of file
+  // parts. A 5 MB document needs up to 6.7 MB when base64 encoded.
+  limits: { fileSize: 5 * 1024 * 1024, fieldSize: 7 * 1024 * 1024, files: 4, fields: 5, parts: 9 },
   fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const allowedMime = file.mimetype === 'application/pdf' ||
-      file.mimetype === 'application/msword' ||
-      file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-      file.mimetype === 'application/vnd.oasis.opendocument.text' ||
-      ['image/jpeg', 'image/png'].includes(file.mimetype);
-    if (applicationExtensions.has(ext) && allowedMime) return cb(null, true);
+    if (isAllowedApplicationDocument(file.originalname, file.mimetype)) return cb(null, true);
     cb(new AppError('Upload a PDF, Word document, ODT, JPG, or PNG file.', 400));
   }
 }).fields([{ name: 'cv', maxCount: 1 }, { name: 'certificates', maxCount: 3 }]);

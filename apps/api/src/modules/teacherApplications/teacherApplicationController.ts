@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { TeacherApplicationStatus, UserRole } from '@deutschwelt/shared';
 import { teacherApplicationSchema } from '@deutschwelt/shared';
 import { prisma, isDatabaseConnected } from '../../services/prisma.js';
@@ -11,6 +13,7 @@ import { uploadDriveFile, streamDriveFile, trashDriveFile, driveFileUrl, isGoogl
 import { sendTransactionalEmail } from '../../services/emailDelivery.js';
 import { env } from '../../config/env.js';
 import { recordAuditLog } from '../../services/auditService.js';
+import { isAllowedApplicationDocument } from '../../middleware/upload.js';
 
 type ApplicationDocument = { driveFileId?: string; fileName: string; mimeType: string; sizeBytes: number; localData?: string };
 type ApplicationDocuments = { cv: ApplicationDocument; certificates: ApplicationDocument[] };
@@ -50,6 +53,48 @@ async function sendApplicationEmail(email: string, language: string | undefined,
 async function removeTemporaryFiles(files: UploadedFiles) {
   for (const file of [...(files.cv || []), ...(files.certificates || [])]) {
     await fs.unlink(file.path).catch(() => undefined);
+  }
+}
+
+async function decodeApplicationDocument(value: unknown): Promise<Express.Multer.File> {
+  let encoded: unknown;
+  try { encoded = JSON.parse(String(value)); }
+  catch { throw new AppError('Check the attached document and try again.', 400, 'APPLICATION_DOCUMENT_INVALID'); }
+  if (!encoded || typeof encoded !== 'object') {
+    throw new AppError('Check the attached document and try again.', 400, 'APPLICATION_DOCUMENT_INVALID');
+  }
+  const { name, mimeType, data } = encoded as Record<string, unknown>;
+  const fileName = typeof name === 'string' ? name.split(/[\\/]/).pop()?.trim() || '' : '';
+  if (!fileName || fileName.length > 255 || /[\x00-\x1f\x7f]/.test(fileName) ||
+      typeof mimeType !== 'string' || !isAllowedApplicationDocument(fileName, mimeType) ||
+      typeof data !== 'string' || data.length > 7 * 1024 * 1024 || data.length < 4) {
+    throw new AppError('Upload a PDF, Word document, ODT, JPG, or PNG file under 5 MB.', 400, 'APPLICATION_DOCUMENT_INVALID');
+  }
+  const contents = Buffer.from(data, 'base64');
+  if (!contents.length || contents.length > 5 * 1024 * 1024 || contents.toString('base64') !== data) {
+    throw new AppError('The attached document is invalid or exceeds 5 MB.', 400, 'APPLICATION_DOCUMENT_INVALID');
+  }
+  const temporaryPath = path.join(os.tmpdir(), 'deutschwelt-teacher-applications', `application-${crypto.randomUUID()}${path.extname(fileName).toLowerCase()}`);
+  await fs.mkdir(path.dirname(temporaryPath), { recursive: true });
+  await fs.writeFile(temporaryPath, contents, { flag: 'wx', mode: 0o600 });
+  return { path: temporaryPath, originalname: fileName, mimetype: mimeType, size: contents.length } as Express.Multer.File;
+}
+
+async function attachEncodedDocuments(body: Record<string, unknown>, files: UploadedFiles) {
+  if (body.cvEncoded !== undefined) {
+    if (files.cv?.length || typeof body.cvEncoded !== 'string') {
+      throw new AppError('Attach one CV only.', 400, 'APPLICATION_DOCUMENT_INVALID');
+    }
+    files.cv = [await decodeApplicationDocument(body.cvEncoded)];
+  }
+  if (body.certificatesEncoded !== undefined) {
+    if (files.certificates?.length) throw new AppError('Attach certificates only once.', 400, 'APPLICATION_DOCUMENT_INVALID');
+    const values = Array.isArray(body.certificatesEncoded) ? body.certificatesEncoded : [body.certificatesEncoded];
+    if (values.length > 3 || values.some(value => typeof value !== 'string')) {
+      throw new AppError('Attach up to three certificates.', 400, 'APPLICATION_DOCUMENT_INVALID');
+    }
+    files.certificates = [];
+    for (const value of values) files.certificates.push(await decodeApplicationDocument(value));
   }
 }
 
@@ -98,6 +143,7 @@ export async function submitTeacherApplication(req: Request, res: Response, next
     catch { return next(new AppError('Application details are missing or invalid.', 400, 'APPLICATION_INVALID')); }
     const parsed = teacherApplicationSchema.safeParse(payload);
     if (!parsed.success) return next(new AppError(parsed.error.issues[0]?.message || 'Check the application form.', 400, 'APPLICATION_INVALID'));
+    await attachEncodedDocuments(req.body, files);
     if (!files.cv?.[0]) return next(new AppError('Upload your CV to submit the application.', 400, 'CV_REQUIRED'));
 
     const application = parsed.data;

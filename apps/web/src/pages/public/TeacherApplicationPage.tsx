@@ -44,6 +44,32 @@ const copy = {
 };
 
 const proficiencyValues = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'NATIVE'];
+const documentMimeTypes: Record<string, string> = {
+  pdf: 'application/pdf', doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  odt: 'application/vnd.oasis.opendocument.text',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png'
+};
+
+function encodeDocument(file: File): Promise<string> {
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  if (!documentMimeTypes[extension] || file.size === 0 || file.size > 5 * 1024 * 1024) {
+    return Promise.reject(new Error('Upload a PDF, Word document, ODT, JPG, or PNG file under 5 MB.'));
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the attached document. Please try again.'));
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== 'string' || !result.includes(',')) {
+        reject(new Error('Could not read the attached document. Please try again.'));
+        return;
+      }
+      resolve(JSON.stringify({ name: file.name, mimeType: documentMimeTypes[extension], data: result.slice(result.indexOf(',') + 1) }));
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export function TeacherApplicationPage() {
   const { language } = useLanguage();
@@ -73,9 +99,9 @@ export function TeacherApplicationPage() {
       };
       const body = new FormData();
       body.append('application', JSON.stringify(payload));
-      body.append('cv', cv);
-      certificates.forEach(file => body.append('certificates', file));
-      await api.upload('/teacher-applications', body);
+      body.append('cvEncoded', await encodeDocument(cv));
+      for (const file of certificates) body.append('certificatesEncoded', await encodeDocument(file));
+      await api.uploadTeacherApplication(body);
       setSubmitted(true);
     } catch (err: any) {
       setError(err.message || text.error);

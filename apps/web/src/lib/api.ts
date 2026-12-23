@@ -137,5 +137,20 @@ export const api = {
       },
       body: formData
     });
+  },
+
+  async uploadTeacherApplication<T>(formData: FormData): Promise<T> {
+    // The production hosting firewall rejects multipart file parts. Teacher
+    // documents are encoded as text fields and go directly to the same API,
+    // avoiding the Vercel function's smaller request-body limit.
+    const url = typeof window !== 'undefined' && window.location.origin === 'https://deutchwelt.vercel.app'
+      ? 'https://deutschwelt-api.vecosis.shop/api/v1/teacher-applications'
+      : `${API_BASE}/teacher-applications`;
+    return request<T>(url, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Accept': 'application/json' },
+      body: formData
+    });
   }
 };
